@@ -18,7 +18,8 @@ interface AsnDeepLinkPageProps {
 
 /**
  * Debug-only parameters the checker reads straight from the URL
- * (see `hasSourceInfoFlag`); they have to survive the canonical redirect.
+ * (see `hasSourceInfoFlag`); they change what is rendered, so they survive the
+ * canonical redirect.
  */
 const SOURCE_INFO_PARAMS = ["source-info", "sourceInfo"] as const;
 
@@ -30,6 +31,13 @@ function readAsn(value: string) {
   }
 }
 
+/**
+ * The redirect targets the canonical entity URL, so every other search
+ * parameter is dropped on purpose: the deep link consumes none of them, and
+ * carrying tracking or presentation parameters across would keep minting URLs
+ * that differ only in the query string. The debug flag is the single exception
+ * because it changes what the checker renders.
+ */
 function sourceInfoQuery(params: Record<string, SearchParamValue>): string {
   return SOURCE_INFO_PARAMS.some((key) => key in params)
     ? "?source-info=1"

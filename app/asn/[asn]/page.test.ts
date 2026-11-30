@@ -48,6 +48,12 @@ describe("/asn/[asn] canonical URL", () => {
     ).resolves.toEqual(["/asn/AS13335?source-info=1"]);
   });
 
+  it("drops parameters the canonical deep link does not read", async () => {
+    await expect(
+      redirectFor("as13335", { utm_source: "newsletter", tab: "routing" }),
+    ).resolves.toEqual(["/asn/AS13335"]);
+  });
+
   it("serves the canonical form and invalid input without redirecting", async () => {
     for (const asn of ["AS13335", "not-an-asn", "4294967296"]) {
       redirects.length = 0;

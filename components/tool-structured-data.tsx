@@ -59,8 +59,9 @@ export function ToolStructuredData({
       t.reputationScoreLabel,
     ],
   };
-  // A one-item list that restates the description adds no information, so the
-  // property is omitted entirely instead of emitted as a duplicate.
+  // Blank entries and capabilities that only restate the description add no
+  // information, so they are filtered out. When nothing survives, the property
+  // is omitted rather than emitted as an empty or duplicated list.
   const features = capabilitiesByTool[tool].filter(
     (capability) => capability.trim() && capability !== description,
   );
