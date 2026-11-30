@@ -116,9 +116,12 @@ function getJsonLd(locale: Parameters<typeof getSiteDescription>[0]) {
         url: siteConfig.url,
         logo: {
           "@type": "ImageObject",
-          url: `${siteConfig.url}/apple-icon.png`,
-          width: 180,
-          height: 180,
+          // 512px is the largest raster mark the project ships. Engines render
+          // the logo at small sizes but fetch a source big enough for knowledge
+          // panel use; the 180px touch icon was below that comfort margin.
+          url: `${siteConfig.url}/icon-512.png`,
+          width: 512,
+          height: 512,
           caption: `${siteConfig.name} – ${getToolTranslation(locale).brandTagline}`,
         },
       },

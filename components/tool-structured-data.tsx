@@ -33,37 +33,37 @@ export function ToolStructuredData({
   const t = getToolTranslation(locale);
   const baseT = getTranslation(locale);
   const ui = getUiCopy(locale);
-  const featuresByTool: Record<ToolKey, string[]> = {
-    home: [baseT.homeSubtitle, baseT.detectedConnectionType, baseT.reverseDns],
-    check: [baseT.checkSubtitle, baseT.asNumber, baseT.reverseDns],
-    asn: [t.asnSubtitle, t.asnPrefixes, t.asnRouting, t.asnPeeringDb],
+  // `featureList` names capabilities the tool actually provides. Table column
+  // headers ("Type", "Value") and empty-state sentences ("No records of the
+  // selected type were returned.") described the UI, not the tool, so they are
+  // not advertised to search engines as features.
+  const capabilitiesByTool: Record<ToolKey, string[]> = {
+    home: [baseT.detectedConnectionType, baseT.reverseDns],
+    check: [baseT.asNumber, baseT.reverseDns],
+    asn: [t.asnPrefixes, t.asnRouting, t.asnPeeringDb],
     ping: [
-      t.pingSubtitle,
       t.pingModeHelperTcp,
       t.pingModeHelperUdp,
       t.pingModeHelperDatabase,
     ],
-    dns: [t.dnsSubtitle, t.dnsTableType, t.dnsTableValue, t.dnsNoRecords],
-    whois: [
-      t.whoisSubtitle,
-      t.whoisRegistrar,
-      t.whoisNameservers,
-      t.noWhoisData,
-    ],
+    dns: [],
+    whois: [t.whoisRegistrar, t.whoisNameservers],
     cdn: [
-      t.cdnSubtitle,
       t.cdnMatchedSignals,
       t.cdnCnameChain,
       t.cdnInterestingHeaders,
     ],
     reputation: [
-      t.reputationSubtitle,
       t.reputationSectionThreats,
       t.reputationSectionSources,
       t.reputationScoreLabel,
     ],
   };
-  const features = featuresByTool[tool];
+  // A one-item list that restates the description adds no information, so the
+  // property is omitted entirely instead of emitted as a duplicate.
+  const features = capabilitiesByTool[tool].filter(
+    (capability) => capability.trim() && capability !== description,
+  );
   const language = getLocaleSchemaLanguage(locale);
 
   return (
@@ -79,14 +79,16 @@ export function ToolStructuredData({
         applicationSubCategory: ui.structuredDataCategory,
         operatingSystem: ui.structuredDataOperatingSystem,
         browserRequirements: ui.structuredDataBrowserRequirements,
-        featureList: features,
+        ...(features.length > 0 ? { featureList: features } : {}),
         isAccessibleForFree: true,
         inLanguage: language,
         offers: { "@type": "Offer", price: 0, priceCurrency: "EUR" },
         provider: { "@id": `${siteConfig.url}/#organization` },
         isPartOf: { "@id": `${siteConfig.url}/#website` },
         mainEntityOfPage: { "@id": `${url}#webpage` },
-        screenshot: {
+        // The shared brand card is an image of the app, not a screen capture,
+        // so it is published as `image` rather than claimed as a `screenshot`.
+        image: {
           "@type": "ImageObject",
           url: canonicalUrl(defaultOpenGraphImage),
           width: 1200,

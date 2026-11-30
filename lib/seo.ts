@@ -61,6 +61,26 @@ export function getSiteKeywords(locale: Locale): string[] {
   ];
 }
 
+/**
+ * Ordered, case-insensitive dedupe. A page's own keywords repeat the tool
+ * title that `getSiteKeywords` already contributes, and the emitted
+ * `<meta name="keywords">` reads as noise when a term appears twice.
+ */
+function dedupeKeywords(values: string[]): string[] {
+  const seen = new Set<string>();
+  const keywords: string[] = [];
+
+  for (const value of values) {
+    const trimmed = value.trim();
+    const key = trimmed.toLowerCase();
+    if (!trimmed || seen.has(key)) continue;
+    seen.add(key);
+    keywords.push(trimmed);
+  }
+
+  return keywords;
+}
+
 function getOpenGraphImageAlt(locale: Locale): string {
   return `${siteConfig.name} – ${getToolTranslation(locale).brandTagline}`;
 }
@@ -103,7 +123,7 @@ export function createPageMetadata({
       absolute: documentTitle(title),
     },
     description,
-    keywords: [...getSiteKeywords(locale), ...keywords],
+    keywords: dedupeKeywords([...getSiteKeywords(locale), ...keywords]),
     applicationName: siteConfig.name,
     authors: [{ name: siteConfig.name, url: siteConfig.url }],
     creator: siteConfig.name,
