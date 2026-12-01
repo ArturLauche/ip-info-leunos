@@ -66,6 +66,21 @@ describe("createPageMetadata", () => {
     });
   });
 
+  it("merges page keywords into the site list without repeating a term", () => {
+    const metadata = createPageMetadata({
+      title: "DNS Lookup",
+      description: "Query public DNS records.",
+      path: "/dns",
+      keywords: ["DNS Lookup", "dns lookup", "A", "AAAA"],
+    });
+    const keywords = metadata.keywords as string[];
+
+    expect(keywords).toContain("A");
+    expect(
+      keywords.filter((keyword) => keyword.toLowerCase() === "dns lookup"),
+    ).toHaveLength(1);
+  });
+
   it("can mark a soft-404 route as non-indexable while still following links", () => {
     const metadata = createPageMetadata({
       title: "ASN Information",
