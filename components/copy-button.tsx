@@ -37,7 +37,7 @@ export function CopyButton({
   const copyAttempt = useRef(0);
 
   const valueKey = typeof text === "string" ? text : copyKey;
-  // Invalidate pending writes as soon as a different value is committed.
+  // Invalidate pending feedback as soon as a different value is committed.
   useLayoutEffect(() => {
     setCopied(false);
     return () => {
@@ -48,18 +48,19 @@ export function CopyButton({
 
   const handleCopy = async () => {
     const attempt = ++copyAttempt.current;
+    const isCurrent = () => attempt === copyAttempt.current;
     clearTimeout(resetTimer.current);
     setCopied(false);
 
     try {
       await writeClipboardText(typeof text === "function" ? text() : text);
-      if (attempt !== copyAttempt.current) return;
+      if (!isCurrent()) return;
 
       setCopied(true);
-      void notify("success", copiedLabel);
+      void notify("success", copiedLabel, isCurrent);
       resetTimer.current = setTimeout(() => setCopied(false), 2000);
     } catch {
-      if (attempt === copyAttempt.current) void notify("error", failedLabel);
+      if (isCurrent()) void notify("error", failedLabel, isCurrent);
     }
   };
 
