@@ -22,6 +22,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useToolLookup } from "@/hooks/use-tool-lookup";
 import { useSegmentHighlight } from "@/hooks/use-segment-highlight";
 import { formatDnsRecordValue, type DnsRecord } from "@/lib/dns-records";
+import type { DnsLookupErrorCode } from "@/lib/dns-errors";
 import { getApiErrorMessage } from "@/lib/api/error-message";
 import type { ToolTranslation } from "@/lib/tool-i18n";
 import type { UiCopy } from "@/lib/ui-copy";
@@ -34,30 +35,26 @@ interface DnsAddress {
   family: number;
 }
 
-type DnsErrorCode = "timeout" | "not_found" | "temporary" | "unknown";
-
 export interface DnsResult {
   target: string;
   addresses: DnsAddress[];
   records: DnsRecord[];
   lookupError?: string | null;
-  lookupErrorCode?: DnsErrorCode | null;
+  lookupErrorCode?: DnsLookupErrorCode | null;
   recordErrors?: Array<{
     type: string;
     error?: string;
-    errorCode?: DnsErrorCode;
+    errorCode?: DnsLookupErrorCode;
   }>;
 }
 
 function formatDnsError(
-  code: DnsErrorCode | null | undefined,
+  code: DnsLookupErrorCode | null | undefined,
   ui: UiCopy,
 ): string {
   switch (code) {
     case "timeout":
       return ui.dnsErrorTimeout;
-    case "not_found":
-      return ui.dnsErrorNotFound;
     case "temporary":
       return ui.dnsErrorTemporary;
     default:
@@ -65,24 +62,36 @@ function formatDnsError(
   }
 }
 
-/** A completed lookup that produced no usable record or address. */
-function isEmptyLookup(result: DnsResult): boolean {
-  return Boolean(result.lookupError) && result.records.length === 0;
-}
-
-/**
- * Text announced to assistive technology when a lookup finishes. An empty
- * lookup states the reason, since the warning mark alone is only visual.
- */
-export function describeDnsResult(
+export function getDnsResultPresentation(
   result: DnsResult,
   t: ToolTranslation,
   ui: UiCopy,
-): string {
-  const heading = `${t.dnsRecordsFor} ${result.target}`;
-  return isEmptyLookup(result)
-    ? `${heading}: ${formatDnsError(result.lookupErrorCode, ui)}`
-    : heading;
+) {
+  const title = `${t.dnsRecordsFor} ${result.target}`;
+  const notes = (result.recordErrors ?? [])
+    .filter(({ errorCode }) => errorCode !== "not_found")
+    .map(({ type, errorCode }) => ({
+      label: type,
+      message: formatDnsError(errorCode, ui),
+    }));
+
+  if (
+    result.lookupErrorCode !== "not_found" &&
+    (result.lookupErrorCode || result.lookupError)
+  ) {
+    notes.unshift({
+      label: t.resolvedAddresses,
+      message: formatDnsError(result.lookupErrorCode, ui),
+    });
+  }
+
+  const announcement = notes.length
+    ? `${title}. ${t.dnsRecordNotes}. ${notes.map(({ label, message }) => `${label}: ${message}`).join(" ")}`
+    : result.records.length
+      ? title
+      : `${title}. ${t.dnsNoRecords}`;
+
+  return { title, notes, announcement };
 }
 
 interface DnsCheckerProps {
@@ -118,6 +127,8 @@ export function DnsChecker({ initialTarget = "" }: DnsCheckerProps) {
     return result.records.filter((record) => record.type === selectedType);
   }, [result, selectedType]);
 
+  const presentation = result ? getDnsResultPresentation(result, t, ui) : null;
+
   return (
     <div className="flex w-full flex-col gap-6">
       <ToolSearchForm
@@ -128,7 +139,7 @@ export function DnsChecker({ initialTarget = "" }: DnsCheckerProps) {
         submitLabel={t.dnsLookupButton}
         loadingLabel={t.lookupInProgress}
         loading={loading}
-        resultMessage={result ? describeDnsResult(result, t, ui) : undefined}
+        resultMessage={presentation?.announcement}
         onCancel={cancel}
         cancelLabel={t.cancelLookup}
         onSubmit={run}
@@ -154,11 +165,25 @@ export function DnsChecker({ initialTarget = "" }: DnsCheckerProps) {
         <ErrorPanel message={error} onRetry={retry} retryLabel={t.errorRetry} />
       )}
 
-      {result && (
+      {result && presentation && (
         <ResultPanel
-          title={`${t.dnsRecordsFor} ${result.target}`}
-          status={isEmptyLookup(result) ? "warning" : "success"}
+          title={presentation.title}
+          status={presentation.notes.length > 0 ? "warning" : "success"}
         >
+          {presentation.notes.length > 0 && (
+            <Alert variant="warning" role="note">
+              <TriangleAlert aria-hidden="true" />
+              <AlertTitle>{t.dnsRecordNotes}</AlertTitle>
+              <AlertDescription>
+                <ul className="space-y-1">
+                  {presentation.notes.map(({ label, message }) => (
+                    <li key={label}>{label}: {message}</li>
+                  ))}
+                </ul>
+              </AlertDescription>
+            </Alert>
+          )}
+
           <div className="border-b pb-4">
             <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               {t.resolvedAddresses}
@@ -178,9 +203,7 @@ export function DnsChecker({ initialTarget = "" }: DnsCheckerProps) {
                 ))
               ) : (
                 <li className="text-sm text-muted-foreground">
-                  {result.lookupError
-                    ? formatDnsError(result.lookupErrorCode, ui)
-                    : t.noAddressResult}
+                  {t.noAddressResult}
                 </li>
               )}
             </ul>
@@ -272,22 +295,6 @@ export function DnsChecker({ initialTarget = "" }: DnsCheckerProps) {
             </pre>
           )}
 
-          {result.recordErrors && result.recordErrors.length > 0 && (
-            <Alert variant="warning">
-              <TriangleAlert />
-              <AlertTitle>{t.dnsRecordNotes}</AlertTitle>
-              <AlertDescription>
-                <ul className="space-y-1">
-                  {result.recordErrors.map((entry) => (
-                    <li key={`${entry.type}-${entry.error}`}>
-                      <span className="font-mono">{entry.type}</span>:{" "}
-                      {formatDnsError(entry.errorCode, ui)}
-                    </li>
-                  ))}
-                </ul>
-              </AlertDescription>
-            </Alert>
-          )}
         </ResultPanel>
       )}
     </div>

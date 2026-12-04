@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 interface ResultPanelProps {
   title: ReactNode;
   children: ReactNode;
-  /** "warning" marks a completed lookup that found nothing usable. */
+  /** "warning" marks a lookup with an incomplete or unusable result. */
   status?: "success" | "warning";
 }
 
