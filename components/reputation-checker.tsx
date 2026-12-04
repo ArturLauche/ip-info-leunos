@@ -196,7 +196,7 @@ function coverageText(checkedCount: number, unavailableCount: number, t: ToolT, 
     : checked;
 }
 
-function errorMessage(error: unknown, t: ToolT, locale: Locale) {
+function errorMessage(error: unknown, t: ToolT) {
   if (error instanceof ApiClientError) {
     if (error.code === "bad_request" || error.code === "invalid_target")
       return t.reputationInvalidIp;
@@ -210,7 +210,7 @@ function errorMessage(error: unknown, t: ToolT, locale: Locale) {
       "sources" in error.details &&
       Array.isArray(error.details.sources)
     ) {
-      return `${t.errorUpstream} ${coverageText(0, 0, t, locale)}.`;
+      return t.reputationNoChecksCompleted;
     }
   }
 
@@ -479,7 +479,7 @@ export function ReputationChecker({ initialIp = "" }: ReputationCheckerProps) {
     useToolLookup<ReputationSummary>({
       buildApiUrl: (ip) => `/api/reputation?ip=${encodeURIComponent(ip)}`,
       buildHref: (ip) => `/reputation?ip=${encodeURIComponent(ip)}`,
-      mapError: (checkError) => errorMessage(checkError, t, locale),
+      mapError: (checkError) => errorMessage(checkError, t),
       // The summary embeds ip-api country/region/city names, so a language
       // switch must re-run the lookup rather than re-render stale names.
       refreshKey: locale,

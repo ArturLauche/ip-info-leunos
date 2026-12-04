@@ -397,6 +397,7 @@ export const toolsEastern: Record<
     reputationChecking: "Sprawdzanie...",
     reputationNetworkError:
       "Błąd sieci podczas kontaktowania ze sprawdzeniem reputacji.",
+    reputationNoChecksCompleted: "Nie udało się ukończyć żadnego sprawdzenia reputacji.",
     reputationRateLimitError:
       "Zbyt wiele sprawdzeń reputacji. Odczekaj przed ponowną próbą.",
     reputationInvalidIp:
@@ -975,6 +976,7 @@ export const toolsEastern: Record<
     reputationChecking: "Verificando...",
     reputationNetworkError:
       "Erro de rede ao contatar a verificação de reputação.",
+    reputationNoChecksCompleted: "Não foi possível concluir nenhuma verificação de reputação.",
     reputationRateLimitError:
       "Muitas verificações de reputação. Aguarde antes de tentar novamente.",
     reputationInvalidIp: "Digite um endereço IP público válido (IPv4 ou IPv6).",
@@ -1559,6 +1561,7 @@ export const toolsEastern: Record<
     reputationChecking: "A verificar...",
     reputationNetworkError:
       "Ocorreu um erro de rede ao contactar a verificação de reputação.",
+    reputationNoChecksCompleted: "Não foi possível concluir nenhuma verificação de reputação.",
     reputationRateLimitError:
       "Demasiadas verificações de reputação. Aguarde antes de tentar novamente.",
     reputationInvalidIp:
@@ -2130,6 +2133,7 @@ export const toolsEastern: Record<
     reputationChecking: "確認中...",
     reputationNetworkError:
       "レピュテーションチェックへのネットワークエラーです。",
+    reputationNoChecksCompleted: "レピュテーションチェックを完了できませんでした。",
     reputationRateLimitError:
       "レピュテーションチェックが多すぎます。しばらく待ってから再試行してください。",
     reputationInvalidIp:
@@ -2693,6 +2697,7 @@ export const toolsEastern: Record<
     reputationCheckButton: "평판 확인",
     reputationChecking: "확인 중...",
     reputationNetworkError: "평판 확인 중 네트워크 오류가 발생했습니다.",
+    reputationNoChecksCompleted: "평판 확인을 완료하지 못했습니다.",
     reputationRateLimitError:
       "평판 확인이 너무 많습니다. 잠시 후 다시 시도해 주세요.",
     reputationInvalidIp: "유효한 공개 IP 주소(IPv4 또는 IPv6)를 입력해 주세요.",
@@ -3274,6 +3279,7 @@ export const toolsEastern: Record<
     reputationChecking: "Проверка...",
     reputationNetworkError:
       "Произошла сетевая ошибка при обращении к проверке репутации.",
+    reputationNoChecksCompleted: "Не удалось завершить ни одной проверки репутации.",
     reputationRateLimitError:
       "Слишком много проверок репутации. Подождите перед повторной попыткой.",
     reputationInvalidIp:

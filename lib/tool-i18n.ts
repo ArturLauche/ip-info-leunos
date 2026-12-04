@@ -351,6 +351,7 @@ type ToolTranslation = {
   reputationCheckButton: string;
   reputationChecking: string;
   reputationNetworkError: string;
+  reputationNoChecksCompleted: string;
   reputationRateLimitError: string;
   reputationInvalidIp: string;
   reputationBlockedIp: string;
@@ -768,6 +769,7 @@ const en: ToolTranslation = {
   reputationChecking: "Checking...",
   reputationNetworkError:
     "Network error while contacting the reputation check.",
+  reputationNoChecksCompleted: "No reputation checks completed.",
   reputationRateLimitError:
     "Too many reputation checks. Please wait before trying again.",
   reputationInvalidIp: "Please enter a valid public IP address (IPv4 or IPv6).",
@@ -1331,6 +1333,7 @@ const de: ToolTranslation = {
   reputationCheckButton: "Reputation prüfen",
   reputationChecking: "Prüfung läuft...",
   reputationNetworkError: "Netzwerkfehler bei der Reputationsprüfung.",
+  reputationNoChecksCompleted: "Es konnte keine Reputationsprüfung abgeschlossen werden.",
   reputationRateLimitError:
     "Zu viele Reputationsprüfungen. Bitte warte kurz und versuche es dann erneut.",
   reputationInvalidIp:

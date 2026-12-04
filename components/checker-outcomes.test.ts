@@ -103,19 +103,25 @@ describe("reputation verdict coverage", () => {
     expectLiveText(html, `IP Reputation Check: 192.0.2.8. ${verdict}. ${statement}.`);
   });
 
-  it("reports the zero-check API failure without a clean verdict", () => {
+  it.each([
+    ["en", "No reputation checks completed."],
+    ["de", "Es konnte keine Reputationsprüfung abgeschlossen werden."],
+  ] as const)("reports incomplete reputation checks despite available metadata in %s", (locale, message) => {
     const error = new ApiClientError("upstream_error", "upstream failed", {
       sources: [
+        { id: "ip-api", status: "available" },
         { id: "spamhaus-zen", status: "unavailable" },
         { id: "greynoise", status: "not_configured" },
       ],
     });
     lookup.mockImplementationOnce(({ mapError }) => ({
       error: mapError(error),
+      retry: vi.fn(),
       querySync: { query: "", revision: 0 },
     }));
-    const html = renderToStaticMarkup(withI18n(createElement(ReputationChecker)));
-    expect(html).toMatch(/role="alert".*0 sources checked/);
+    const html = renderToStaticMarkup(withI18n(createElement(ReputationChecker), locale));
+    expect(html.match(/role="alert".*?<span[^>]*>([^<]*)<\/span>/)?.[1]).toBe(message);
+    expect(html).not.toContain("0 sources checked");
     expect(html).not.toContain("No malicious activity detected");
   });
 });
