@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { getToolTranslation } from "@/lib/tool-i18n";
 import { getUiCopy } from "@/lib/ui-copy";
-import { describeDnsResult, DnsChecker } from "./dns-checker";
+import { DnsChecker, getDnsResultPresentation } from "./dns-checker";
 import { withI18n } from "./i18n-test-utils";
 import { ResultPanel } from "./result-panel";
 import { ToolSearchForm } from "./tool-search-form";
@@ -66,31 +66,63 @@ describe("ResultPanel", () => {
   });
 });
 
-describe("describeDnsResult", () => {
+describe("DNS result presentation", () => {
   const ui = getUiCopy("en");
   const found = {
     target: "example.com",
-    addresses: [],
-    records: [{ type: "A", value: "93.184.216.34" }],
+    addresses: [{ address: "192.0.2.8", family: 4 }],
+    records: [{ type: "TXT", value: ["example"] }],
   };
+  const ptrMiss = { ...found, target: "192.0.2.8", records: [] };
 
-  it("announces the target for a lookup that found records", () => {
-    expect(describeDnsResult(found, t, ui)).toBe("DNS records for example.com");
+  it("announces clean results without warning notes", () => {
+    expect(getDnsResultPresentation(found, t, ui)).toMatchObject({
+      notes: [],
+      announcement: "DNS records for example.com",
+    });
   });
 
-  it("states why an empty lookup found nothing, since the warning mark is only visual", () => {
-    const message = describeDnsResult(
-      { target: "nope.example", addresses: [], records: [], lookupError: "ENOTFOUND", lookupErrorCode: "not_found" },
-      t,
-      ui,
+  it("treats a valid record-only response as clean", () => {
+    expect(
+      getDnsResultPresentation({ ...found, addresses: [], lookupErrorCode: "not_found" }, t, ui),
+    ).toMatchObject({ notes: [], announcement: "DNS records for example.com" });
+  });
+
+  it("uses the same structured errors for notes and speech, even with records", () => {
+    const { notes, announcement } = getDnsResultPresentation(
+      {
+        ...found,
+        addresses: [],
+        lookupErrorCode: "temporary",
+        recordErrors: [{ type: "MX", errorCode: "timeout" }],
+      },
+      t, ui,
     );
 
-    expect(message).toBe(`DNS records for nope.example: ${ui.dnsErrorNotFound}`);
+    expect(notes).toEqual([
+      { label: t.resolvedAddresses, message: ui.dnsErrorTemporary },
+      { label: "MX", message: ui.dnsErrorTimeout },
+    ]);
+    expect(announcement).toContain(`${t.resolvedAddresses}: ${ui.dnsErrorTemporary}`);
+    expect(announcement).toContain(`MX: ${ui.dnsErrorTimeout}`);
   });
 
-  it("keeps the plain heading when records exist even if the address lookup failed", () => {
-    expect(
-      describeDnsResult({ ...found, lookupError: "ETIMEOUT", lookupErrorCode: "timeout" }, t, ui),
-    ).toBe("DNS records for example.com");
+  it("announces normal empty hostname and PTR lookups without warning notes", () => {
+    const empty = { ...found, addresses: [], records: [], lookupErrorCode: "not_found" as const };
+    for (const fixture of [ptrMiss, empty]) {
+      expect(getDnsResultPresentation(fixture, t, ui)).toMatchObject({
+        notes: [],
+        announcement: `DNS records for ${fixture.target}. ${t.dnsNoRecords}`,
+      });
+    }
+  });
+
+  it("warns and announces the cause when a PTR query times out", () => {
+    const { notes, announcement } = getDnsResultPresentation(
+      { ...ptrMiss, recordErrors: [{ type: "PTR", errorCode: "timeout" }] },
+      t, ui,
+    );
+    expect(notes).toEqual([{ label: "PTR", message: ui.dnsErrorTimeout }]);
+    expect(announcement).toContain(`PTR: ${ui.dnsErrorTimeout}`);
   });
 });

@@ -34,8 +34,13 @@ export function markToasterUnmounted() {
   mounted = createMountedPromise();
 }
 
-export async function notify(kind: ToastKind, message: string): Promise<void> {
+export async function notify(
+  kind: ToastKind,
+  message: string,
+  isCurrent?: () => boolean,
+): Promise<void> {
   for (const request of mountRequests) request();
   const [{ toast }] = await Promise.all([import("sonner"), mounted]);
+  if (isCurrent && !isCurrent()) return;
   toast[kind](message);
 }

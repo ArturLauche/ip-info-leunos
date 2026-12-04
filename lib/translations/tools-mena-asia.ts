@@ -396,6 +396,7 @@ export const toolsMenaAsia: Record<
     reputationChecking: "Перевірка триває…",
     reputationNetworkError:
       "Помилка мережі під час звернення до перевірки репутації.",
+    reputationNoChecksCompleted: "Не вдалося завершити жодної перевірки репутації.",
     reputationRateLimitError:
       "Забагато перевірок репутації. Зачекайте перед повторною спробою.",
     reputationInvalidIp: "Введіть коректну публічну IP-адресу (IPv4 або IPv6).",
@@ -934,6 +935,7 @@ export const toolsMenaAsia: Record<
     reputationCheckButton: "检查信誉",
     reputationChecking: "正在检查…",
     reputationNetworkError: "联系信誉检查时发生网络错误。",
+    reputationNoChecksCompleted: "未能完成任何信誉检查。",
     reputationRateLimitError: "信誉检查次数过多，请稍后再试。",
     reputationInvalidIp: "请输入有效的公共 IP 地址（IPv4 或 IPv6）。",
     reputationBlockedIp: "无法检查私有、保留和内部 IP 范围。",
@@ -1458,6 +1460,7 @@ export const toolsMenaAsia: Record<
     reputationCheckButton: "檢查聲譽",
     reputationChecking: "正在檢查…",
     reputationNetworkError: "聯絡聲譽檢查時發生網路錯誤。",
+    reputationNoChecksCompleted: "未能完成任何聲譽檢查。",
     reputationRateLimitError: "聲譽檢查次數過多，請稍後再試。",
     reputationInvalidIp: "請輸入有效的公開 IP 位址（IPv4 或 IPv6）。",
     reputationBlockedIp: "無法檢查私人、保留和內部 IP 範圍。",
@@ -2028,6 +2031,7 @@ export const toolsMenaAsia: Record<
     reputationCheckButton: "فحص السمعة",
     reputationChecking: "جارٍ الفحص…",
     reputationNetworkError: "حدث خطأ في الشبكة أثناء الاتصال بفحص السمعة.",
+    reputationNoChecksCompleted: "لم يكتمل أي فحص للسمعة.",
     reputationRateLimitError:
       "تم تنفيذ عدد كبير من فحوصات السمعة. انتظر قبل المحاولة مرة أخرى.",
     reputationInvalidIp: "يرجى إدخال عنوان IP عام صالح (IPv4 أو IPv6).",
@@ -2584,6 +2588,7 @@ export const toolsMenaAsia: Record<
     reputationChecking: "जाँच जारी है…",
     reputationNetworkError:
       "प्रतिष्ठा जाँच से संपर्क करते समय नेटवर्क त्रुटि हुई।",
+    reputationNoChecksCompleted: "प्रतिष्ठा की कोई भी जाँच पूरी नहीं हो सकी।",
     reputationRateLimitError:
       "बहुत अधिक प्रतिष्ठा जाँचें। फिर से प्रयास से पहले प्रतीक्षा करें।",
     reputationInvalidIp:
@@ -3152,6 +3157,7 @@ export const toolsMenaAsia: Record<
     reputationChecking: "Memeriksa…",
     reputationNetworkError:
       "Kesalahan jaringan saat menghubungi pemeriksaan reputasi.",
+    reputationNoChecksCompleted: "Tidak ada pemeriksaan reputasi yang berhasil diselesaikan.",
     reputationRateLimitError:
       "Terlalu banyak pemeriksaan reputasi. Harap tunggu sebelum mencoba lagi.",
     reputationInvalidIp:

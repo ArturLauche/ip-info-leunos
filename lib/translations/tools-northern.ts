@@ -392,6 +392,7 @@ export const toolsNorthern: Record<
     reputationChecking: "Kontroluji…",
     reputationNetworkError:
       "Při kontaktování kontroly reputace došlo k chybě sítě.",
+    reputationNoChecksCompleted: "Nepodařilo se dokončit žádnou kontrolu reputace.",
     reputationRateLimitError:
       "Příliš mnoho kontrol reputace. Před dalším pokusem počkejte.",
     reputationInvalidIp: "Zadejte platnou veřejnou IP adresu (IPv4 nebo IPv6).",
@@ -970,6 +971,7 @@ export const toolsNorthern: Record<
     reputationChecking: "Kontrollerar…",
     reputationNetworkError:
       "Nätverksfel när reputationskontrollen kontaktades.",
+    reputationNoChecksCompleted: "Ingen kontroll av IP-adressens rykte kunde slutföras.",
     reputationRateLimitError:
       "För många IP-reputationskontroller. Vänta lite innan du försöker igen.",
     reputationInvalidIp:
@@ -1548,6 +1550,7 @@ export const toolsNorthern: Record<
     reputationChecking: "Kontrollerer…",
     reputationNetworkError:
       "Der opstod en netværksfejl under kontakt til omdømmekontrollen.",
+    reputationNoChecksCompleted: "Ingen omdømmekontroller kunne gennemføres.",
     reputationRateLimitError:
       "For mange omdømmekontroller. Vent lidt, før du prøver igen.",
     reputationInvalidIp:
@@ -2126,6 +2129,7 @@ export const toolsNorthern: Record<
     reputationChecking: "Kontrollerer…",
     reputationNetworkError:
       "Nettverksfeil under kontakt med reputasjonskontrollen.",
+    reputationNoChecksCompleted: "Ingen kontroller av IP-omdømme kunne fullføres.",
     reputationRateLimitError:
       "For mange reputasjonskontroller. Vent litt før du prøver igjen.",
     reputationInvalidIp:
@@ -2706,6 +2710,7 @@ export const toolsNorthern: Record<
     reputationChecking: "Tarkistetaan…",
     reputationNetworkError:
       "Verkkovirhe maineen tarkistusta yhteyttä otettaessa.",
+    reputationNoChecksCompleted: "Yhtään maineentarkistusta ei saatu valmiiksi.",
     reputationRateLimitError:
       "Liikaa IP-maineen tarkistuksia. Odota hetki ennen uutta yritystä.",
     reputationInvalidIp: "Anna kelvollinen julkinen IP-osoite (IPv4 tai IPv6).",
@@ -3294,6 +3299,7 @@ export const toolsNorthern: Record<
     reputationChecking: "Έλεγχος…",
     reputationNetworkError:
       "Σφάλμα δικτύου κατά την επικοινωνία με τον έλεγχο φήμης.",
+    reputationNoChecksCompleted: "Δεν ολοκληρώθηκε κανένας έλεγχος φήμης.",
     reputationRateLimitError:
       "Πάρα πολλοί έλεγχοι φήμης. Περιμένετε λίγο πριν δοκιμάσετε ξανά.",
     reputationInvalidIp:
@@ -3879,6 +3885,7 @@ export const toolsNorthern: Record<
     reputationChecking: "Se verifică…",
     reputationNetworkError:
       "Eroare de rețea la contactarea verificării reputației.",
+    reputationNoChecksCompleted: "Nu s-a putut finaliza nicio verificare a reputației.",
     reputationRateLimitError:
       "Prea multe verificări de reputație. Așteaptă puțin înainte de a încerca din nou.",
     reputationInvalidIp: "Introdu o adresă IP publică validă (IPv4 sau IPv6).",
@@ -4452,6 +4459,7 @@ export const toolsNorthern: Record<
     reputationCheckButton: "İtibarı kontrol et",
     reputationChecking: "Kontrol ediliyor…",
     reputationNetworkError: "İtibar kontrolüne bağlanırken ağ hatası oluştu.",
+    reputationNoChecksCompleted: "Hiçbir itibar kontrolü tamamlanamadı.",
     reputationRateLimitError:
       "Çok fazla itibar kontrolü yaptınız. Tekrar denemeden önce bekleyin.",
     reputationInvalidIp:

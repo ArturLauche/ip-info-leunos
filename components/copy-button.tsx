@@ -1,24 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { writeClipboardText } from "@/lib/clipboard";
 import { notify } from "@/lib/notify";
 import { cn } from "@/lib/utils";
 
-/** Shared clipboard feedback for technical values and complete results. */
-export function CopyButton({
-  text,
-  label,
-  copiedLabel,
-  failedLabel,
-  className,
-  showLabel = false,
-  visibleLabel,
-}: {
-  /** A function defers building large text until the button is pressed. */
-  text: string | (() => string);
+type CopyButtonProps = {
   label: string;
   copiedLabel: string;
   failedLabel: string;
@@ -26,27 +15,52 @@ export function CopyButton({
   showLabel?: boolean;
   /** Short text shown with `showLabel`; `label` remains the accessible name. */
   visibleLabel?: string;
-}) {
+} & (
+  | { text: string; copyKey?: never }
+  // Deferred text only runs on click. The key changes when its output changes.
+  | { text: () => string; copyKey: unknown }
+);
+
+/** Shared clipboard feedback for technical values and complete results. */
+export function CopyButton({
+  text,
+  copyKey,
+  label,
+  copiedLabel,
+  failedLabel,
+  className,
+  showLabel = false,
+  visibleLabel,
+}: CopyButtonProps) {
   const [copied, setCopied] = useState(false);
   const resetTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const copyAttempt = useRef(0);
 
-  // Reset the confirmation when a *different value* is shown. A function
-  // `text` gets a new identity on every parent render, so it is not a key.
-  const resetKey = typeof text === "string" ? text : null;
-  useEffect(() => {
+  const valueKey = typeof text === "string" ? text : copyKey;
+  // Invalidate pending feedback as soon as a different value is committed.
+  useLayoutEffect(() => {
     setCopied(false);
-    return () => clearTimeout(resetTimer.current);
-  }, [resetKey]);
+    return () => {
+      copyAttempt.current += 1;
+      clearTimeout(resetTimer.current);
+    };
+  }, [valueKey]);
 
   const handleCopy = async () => {
+    const attempt = ++copyAttempt.current;
+    const isCurrent = () => attempt === copyAttempt.current;
+    clearTimeout(resetTimer.current);
+    setCopied(false);
+
     try {
       await writeClipboardText(typeof text === "function" ? text() : text);
+      if (!isCurrent()) return;
+
       setCopied(true);
-      void notify("success", copiedLabel);
-      clearTimeout(resetTimer.current);
+      void notify("success", copiedLabel, isCurrent);
       resetTimer.current = setTimeout(() => setCopied(false), 2000);
     } catch {
-      void notify("error", failedLabel);
+      if (isCurrent()) void notify("error", failedLabel, isCurrent);
     }
   };
 

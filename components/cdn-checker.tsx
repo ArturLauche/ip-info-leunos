@@ -13,7 +13,6 @@ import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToolLookup } from "@/hooks/use-tool-lookup";
 import Link from "next/link";
-import { useMemo } from "react";
 import {
   CircleCheck,
   Shield,
@@ -127,6 +126,15 @@ interface CdnCheckerProps {
   initialTarget?: string;
 }
 
+function summarizeCdnResult(result: CdnResult, t: ToolTranslation, ui: UiCopy) {
+  if (!result.reachable) return t.cdnSummaryUnreachable;
+  if (result.reasonCode === "generic_proxy_headers") return ui.cdnProviderUnknownProxy;
+  if (!result.usesCdn) return t.cdnSummaryNoMatch;
+  return result.detectedCdn
+    ? `${t.cdnSummaryDetected}: ${result.detectedCdn}`
+    : t.cdnSummaryDetected;
+}
+
 export function CdnChecker({ initialTarget = "" }: CdnCheckerProps) {
   const { tool: t, ui } = useI18n();
 
@@ -139,12 +147,7 @@ export function CdnChecker({ initialTarget = "" }: CdnCheckerProps) {
       initialQuery: initialTarget,
     });
 
-  const summary = useMemo(() => {
-    if (!result) return null;
-    if (!result.reachable) return t.cdnSummaryUnreachable;
-    if (!result.usesCdn) return t.cdnSummaryNoMatch;
-    return result.detectedCdn || t.cdnSummaryDetected;
-  }, [result, t]);
+  const summary = result ? summarizeCdnResult(result, t, ui) : null;
 
   return (
     <div className="flex w-full flex-col gap-6">
@@ -156,7 +159,7 @@ export function CdnChecker({ initialTarget = "" }: CdnCheckerProps) {
         submitLabel={t.cdnAnalyzeButton}
         loadingLabel={t.cdnAnalyzing}
         loading={loading}
-        resultMessage={result ? `${t.cdnTargetLabel}: ${result.target}` : undefined}
+        resultMessage={result ? `${t.cdnTargetLabel}: ${result.target}. ${summary}` : undefined}
         onCancel={cancel}
         cancelLabel={t.cancelLookup}
         onSubmit={run}
@@ -195,7 +198,7 @@ export function CdnChecker({ initialTarget = "" }: CdnCheckerProps) {
         <div className="tool-reveal flex flex-col gap-4">
           <Card className="gap-3 py-5">
             <div className="flex flex-wrap items-center gap-3 px-5">
-              {result.usesCdn ? (
+              {result.reachable && result.usesCdn && result.reasonCode !== "generic_proxy_headers" ? (
                 <CircleCheck className="size-5 text-success" />
               ) : (
                 <Shield className="size-5 text-muted-foreground" />
@@ -209,14 +212,14 @@ export function CdnChecker({ initialTarget = "" }: CdnCheckerProps) {
               </Badge>
             </div>
             <p className="px-5 text-sm text-muted-foreground">
-              {formatCdnReason(result.reasonCode, ui)}
+              {result.reachable ? formatCdnReason(result.reasonCode, ui) : ui.cdnReasonUnreachable}
             </p>
           </Card>
 
-          {!result.usesCdn && result.resolvedIps.length > 0 && (
+          {(!result.reachable || !result.usesCdn) && result.resolvedIps.length > 0 && (
             <Card className="gap-2 border bg-muted/30 py-5">
               <p className="px-5 text-sm font-medium text-foreground">
-                {t.cdnNoProviderMatch}
+                {result.reachable ? t.cdnNoProviderMatch : t.resolvedAddresses}
               </p>
               <p className="px-5 text-sm text-muted-foreground">
                 {t.cdnInspectIpsHint}
@@ -258,25 +261,27 @@ export function CdnChecker({ initialTarget = "" }: CdnCheckerProps) {
             />
           </div>
 
-          <Card className="gap-3 py-5">
-            <p className="flex items-center gap-2 px-5 text-sm font-medium text-foreground">
-              <Binary className="size-4 text-primary" />
-              {t.cdnMatchedSignals}
-            </p>
-            {result.matchedSignals.length > 0 ? (
-              <div className="flex flex-wrap gap-1.5 px-5">
-                {result.matchedSignals.map((signal) => (
-                  <Badge key={signal} variant="secondary" className="font-mono">
-                    {formatCdnSignal(signal, ui)}
-                  </Badge>
-                ))}
-              </div>
-            ) : (
-              <p className="px-5 text-sm text-muted-foreground">
-                {t.cdnNoSignals}
+          {result.reachable && (
+            <Card className="gap-3 py-5">
+              <p className="flex items-center gap-2 px-5 text-sm font-medium text-foreground">
+                <Binary className="size-4 text-primary" />
+                {t.cdnMatchedSignals}
               </p>
-            )}
-          </Card>
+              {result.matchedSignals.length > 0 ? (
+                <div className="flex flex-wrap gap-1.5 px-5">
+                  {result.matchedSignals.map((signal) => (
+                    <Badge key={signal} variant="secondary" className="font-mono">
+                      {formatCdnSignal(signal, ui)}
+                    </Badge>
+                  ))}
+                </div>
+              ) : (
+                <p className="px-5 text-sm text-muted-foreground">
+                  {t.cdnNoSignals}
+                </p>
+              )}
+            </Card>
+          )}
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <Card className="gap-3 py-5">

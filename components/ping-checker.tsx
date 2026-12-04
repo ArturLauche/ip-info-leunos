@@ -645,6 +645,7 @@ export function PingChecker({
                   </Button>
                   <CopyButton
                     text={() => JSON.stringify(result.details, null, 2)}
+                    copyKey={result.details}
                     label={t.copyRawOutput}
                     copiedLabel={core.copiedToClipboard}
                     failedLabel={core.copyFailed}

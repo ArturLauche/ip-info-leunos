@@ -185,12 +185,33 @@ function formatDateTime(iso: string | null | undefined, locale: Locale) {
   }).format(parsed);
 }
 
+function coverageText(checkedCount: number, unavailableCount: number, t: ToolT, locale: Locale) {
+  const checked = formatTemplate(t.reputationCoverageChecked, {
+    count: formatNumber(checkedCount, locale),
+  });
+  return unavailableCount > 0
+    ? `${checked} · ${formatTemplate(t.reputationCoverageUnavailable, {
+        count: formatNumber(unavailableCount, locale),
+      })}`
+    : checked;
+}
+
 function errorMessage(error: unknown, t: ToolT) {
   if (error instanceof ApiClientError) {
     if (error.code === "bad_request" || error.code === "invalid_target")
       return t.reputationInvalidIp;
     if (error.code === "target_blocked") return t.reputationBlockedIp;
     if (error.code === "rate_limited") return t.reputationRateLimitError;
+    // The route returns this source report when no reputation check completed.
+    if (
+      error.code === "upstream_error" &&
+      error.details &&
+      typeof error.details === "object" &&
+      "sources" in error.details &&
+      Array.isArray(error.details.sources)
+    ) {
+      return t.reputationNoChecksCompleted;
+    }
   }
 
   return getApiErrorMessage(error, t, t.reputationNetworkError);
@@ -504,6 +525,14 @@ export function ReputationChecker({ initialIp = "" }: ReputationCheckerProps) {
     return { activeSources: active, hiddenSources: hidden };
   }, [result]);
 
+  const noChecks = result?.coverage.checkedCount === 0;
+  const verdict = result
+    ? noChecks ? t.reputationFactUnavailable : headlineLabel(result, t)
+    : null;
+  const coverage = result
+    ? coverageText(result.coverage.checkedCount, result.coverage.unavailableCount, t, locale)
+    : null;
+
   return (
     <div className="flex w-full flex-col gap-6">
       <ToolSearchForm
@@ -514,7 +543,7 @@ export function ReputationChecker({ initialIp = "" }: ReputationCheckerProps) {
         submitLabel={t.reputationCheckButton}
         loadingLabel={t.reputationChecking}
         loading={loading}
-        resultMessage={result ? `${t.reputationTitle}: ${result.ip}` : undefined}
+        resultMessage={result ? `${t.reputationTitle}: ${result.ip}. ${verdict}. ${coverage}.` : undefined}
         onCancel={cancel}
         cancelLabel={t.cancelLookup}
         onSubmit={run}
@@ -553,15 +582,20 @@ export function ReputationChecker({ initialIp = "" }: ReputationCheckerProps) {
         <div className="tool-reveal flex flex-col gap-6">
           {/* Verdict */}
           <Card className="gap-0 overflow-hidden py-0">
-            <div className="flex flex-wrap items-center gap-3 px-5 py-5">
-              <RiskIcon level={result.level} />
+            <div className="flex flex-wrap items-center gap-3 px-5 pt-5 pb-2">
+              {noChecks ? (
+                <Shield className="size-6 text-warning" aria-hidden="true" />
+              ) : (
+                <RiskIcon level={result.level} />
+              )}
               <p className="font-mono text-lg font-semibold break-all text-foreground">
                 {result.ip}
               </p>
-              <Badge variant={riskVariant(result.level)} className="uppercase">
-                {headlineLabel(result, t)}
+              <Badge variant={noChecks ? "warning" : riskVariant(result.level)} className="uppercase">
+                {verdict}
               </Badge>
             </div>
+            <p className="px-5 pb-4 text-sm text-muted-foreground">{coverage}</p>
             {result.contextCategories.length > 0 && (
               <p className="px-5 pb-5 text-sm text-muted-foreground">
                 {result.contextCategories
@@ -569,7 +603,7 @@ export function ReputationChecker({ initialIp = "" }: ReputationCheckerProps) {
                   .join(" · ")}
               </p>
             )}
-            <dl className="app-reputation-verdict-stats grid grid-cols-2 gap-4 border-t bg-muted/30 px-5 py-4 sm:grid-cols-3 lg:grid-cols-5">
+            <dl className="app-reputation-verdict-stats grid grid-cols-2 gap-4 border-t bg-muted/30 px-5 py-4 sm:grid-cols-3">
               <div>
                 <dt className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                   {t.reputationScoreLabel}
@@ -585,14 +619,6 @@ export function ReputationChecker({ initialIp = "" }: ReputationCheckerProps) {
                   </p>
                 )}
               </div>
-              <div>
-                <dt className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  {t.reputationFactChecked}
-                </dt>
-                <dd className="mt-1 text-sm font-semibold text-foreground tabular-nums">
-                  {formatNumber(result.coverage.checkedCount, locale)}
-                </dd>
-              </div>
               {result.coverage.matchedCount > 0 && (
                 <div>
                   <dt className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
@@ -600,16 +626,6 @@ export function ReputationChecker({ initialIp = "" }: ReputationCheckerProps) {
                   </dt>
                   <dd className="mt-1 text-sm font-semibold text-foreground tabular-nums">
                     {formatNumber(result.coverage.matchedCount, locale)}
-                  </dd>
-                </div>
-              )}
-              {result.coverage.unavailableCount > 0 && (
-                <div>
-                  <dt className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                    {t.reputationFactUnavailable}
-                  </dt>
-                  <dd className="mt-1 text-sm font-semibold text-foreground tabular-nums">
-                    {formatNumber(result.coverage.unavailableCount, locale)}
                   </dd>
                 </div>
               )}

@@ -396,6 +396,7 @@ export const toolsWestern: Record<"es" | "fr" | "it" | "nl", ToolTranslation> =
       reputationChecking: "Comprobando…",
       reputationNetworkError:
         "Error de red al contactar con la comprobación de reputación.",
+      reputationNoChecksCompleted: "No se pudo completar ninguna comprobación de reputación.",
       reputationRateLimitError:
         "Demasiadas comprobaciones de reputación. Espera antes de volver a intentarlo.",
       reputationInvalidIp:
@@ -980,6 +981,7 @@ export const toolsWestern: Record<"es" | "fr" | "it" | "nl", ToolTranslation> =
       reputationChecking: "Vérification…",
       reputationNetworkError:
         "Erreur réseau lors de la communication avec la vérification de réputation.",
+      reputationNoChecksCompleted: "Aucune vérification de réputation n’a pu aboutir.",
       reputationRateLimitError:
         "Trop de vérifications de réputation. Patientez avant de réessayer.",
       reputationInvalidIp:
@@ -1570,6 +1572,7 @@ export const toolsWestern: Record<"es" | "fr" | "it" | "nl", ToolTranslation> =
       reputationChecking: "Controllo…",
       reputationNetworkError:
         "Errore di rete durante la comunicazione con il controllo della reputazione.",
+      reputationNoChecksCompleted: "Non è stato possibile completare alcun controllo di reputazione.",
       reputationRateLimitError:
         "Troppi controlli di reputazione. Attendi prima di riprovare.",
       reputationInvalidIp:
@@ -2152,6 +2155,7 @@ export const toolsWestern: Record<"es" | "fr" | "it" | "nl", ToolTranslation> =
       reputationChecking: "Bezig met controleren…",
       reputationNetworkError:
         "Netwerkfout tijdens het contact met de reputatiecontrole.",
+      reputationNoChecksCompleted: "Er kon geen reputatiecontrole worden voltooid.",
       reputationRateLimitError:
         "Te veel reputatiecontroles. Wacht even voordat je het opnieuw probeert.",
       reputationInvalidIp:
