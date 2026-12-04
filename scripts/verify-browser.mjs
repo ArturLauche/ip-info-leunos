@@ -126,6 +126,43 @@ try {
     assert.ok(evaluate("document.body.innerText.includes('v=DKIM1; p=MIIBIjANBg')"));
   });
 
+  check("DNS clipboard feedback follows the active filter and the latest attempt", () => {
+    evaluate(`(() => {
+      const attempts = [];
+      const descriptor = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: { writeText: text => new Promise(resolve => attempts.push({text, resolve})) },
+      });
+      window.__clipboard = attempts;
+      window.__restoreClipboard = () => {
+        if (descriptor) Object.defineProperty(navigator, 'clipboard', descriptor);
+        else delete navigator.clipboard;
+      };
+    })()`);
+    const copied = "!!document.querySelector('button[aria-label=\"Copy raw output\"] .lucide-check')";
+    try {
+      clickRole("button", "Copy raw output");
+      evaluate("window.__clipboard[0].resolve()");
+      waitFor(copied);
+      clickRole("radio", "All");
+      assert.equal(evaluate(copied), false);
+
+      clickRole("button", "Copy raw output");
+      clickRole("radio", "A");
+      clickRole("button", "Copy raw output");
+      evaluate("window.__clipboard[1].resolve()");
+      assert.equal(evaluate(copied), false);
+      evaluate("window.__clipboard[2].resolve()");
+      waitFor(copied);
+      assert.deepEqual(evaluate("window.__clipboard.map(({text}) => JSON.parse(text).map(({type}) => type))"), [
+        ["TXT"], ["A", "TXT"], ["A"],
+      ]);
+    } finally {
+      evaluate("window.__restoreClipboard()");
+    }
+  });
+
   check("cancelled slow lookups cannot overwrite a newer result", () => {
     evaluate("window.__plan.push({delay:1800},{delay:100})");
     submit("old.example.com");

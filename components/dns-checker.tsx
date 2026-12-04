@@ -277,6 +277,7 @@ export function DnsChecker({ initialTarget = "" }: DnsCheckerProps) {
               {/* Copies exactly the records shown (current type filter). */}
               <CopyButton
                 text={() => JSON.stringify(visibleRecords, null, 2)}
+                copyKey={visibleRecords}
                 label={t.copyRawOutput}
                 copiedLabel={core.copiedToClipboard}
                 failedLabel={core.copyFailed}

@@ -11,6 +11,7 @@ describe("CopyButton", () => {
     const html = renderToStaticMarkup(
       createElement(CopyButton, {
         text,
+        copyKey: "large-export",
         label: "Copy",
         copiedLabel: "Copied",
         failedLabel: "Failed",
