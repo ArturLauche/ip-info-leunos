@@ -40,7 +40,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useSegmentHighlight } from "@/hooks/use-segment-highlight";
 import { useRouter } from "next/navigation";
-import { FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import { FormEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import {
   CircleCheck,
   Loader2,
@@ -161,6 +161,17 @@ interface PingCheckerProps {
   initialDatabaseType?: DatabaseType;
 }
 
+function databaseDestination(
+  mode: PingMode,
+  target: string,
+  port: string,
+  databaseType: DatabaseType,
+) {
+  return mode === "database"
+    ? JSON.stringify([target.trim(), Number(port), databaseType])
+    : null;
+}
+
 export function PingChecker({
   initialTarget = "example.com",
   initialPort = "80",
@@ -180,6 +191,7 @@ export function PingChecker({
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [database, setDatabase] = useState("");
+  const authDestination = useRef<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [thrownError, setThrownError] = useState<{ value: unknown } | null>(null);
   const [result, setResult] = useState<PingResult | null>(null);
@@ -197,12 +209,13 @@ export function PingChecker({
   // Values we last pushed into the URL ourselves via router.replace on submit.
   // Lets the sync effect distinguish our own URL update (which must not cancel
   // the in-flight request) from external navigation (command palette, links).
-  const selfSubmitted = useRef<{
-    target: string;
-    port: string;
-    mode: PingMode;
-    databaseType: DatabaseType;
-  } | null>(null);
+  const selfSubmitted = useRef<string | null>(null);
+  const initialHref = buildPingHref({
+    mode: initialMode,
+    target: initialTarget,
+    port: initialPort,
+    databaseType: initialDatabaseType,
+  });
   const { tool: t, ui, core } = useI18n();
   // Derived from the raw error on every render so the message follows locale
   // switches made while it is on screen (same pattern as useToolLookup).
@@ -210,6 +223,21 @@ export function PingChecker({
     ? getApiErrorMessage(thrownError.value, t, t.pingNetworkError)
     : null;
   const isDatabase = mode === "database";
+  const destination = databaseDestination(mode, target, port, databaseType);
+
+  // Keep the binding while auth is switched off, since the fields are retained
+  // for reuse on the same destination. A committed change clears them too.
+  const commitDestination = useCallback((nextDestination: string | null) => {
+    if (authDestination.current === null) return false;
+    if (authDestination.current === nextDestination) return true;
+
+    authDestination.current = null;
+    setUseAuth(false);
+    setUsername("");
+    setPassword("");
+    setDatabase("");
+    return false;
+  }, []);
 
   // Sync the URL-backed fields when they change on the same route (e.g. the
   // command palette navigating /ping → /ping?target=…); the component stays
@@ -218,21 +246,18 @@ export function PingChecker({
   // land after the target changed.
   useEffect(() => {
     const self = selfSubmitted.current;
-    if (
-      self &&
-      self.target === initialTarget &&
-      self.port === initialPort &&
-      self.mode === initialMode &&
-      (initialMode !== "database" || self.databaseType === initialDatabaseType)
-    ) {
+    selfSubmitted.current = null;
+    if (self === initialHref) {
       // This prop change is the echo of our own submit — keep the request alive.
-      selfSubmitted.current = null;
       return;
     }
 
     // External navigation: abort the obsolete request before invalidating
     // its sequence guard so it stops consuming server time after discard.
     abortRef.current?.abort();
+    commitDestination(
+      databaseDestination(initialMode, initialTarget, initialPort, initialDatabaseType),
+    );
     setTarget(initialTarget);
     setPort(initialPort);
     portEdited.current =
@@ -243,7 +268,7 @@ export function PingChecker({
     setLoading(false);
     setThrownError(null);
     setResult(null);
-  }, [initialTarget, initialPort, initialMode, initialDatabaseType]);
+  }, [initialTarget, initialPort, initialMode, initialDatabaseType, initialHref, commitDestination]);
 
   const modeLabels: Record<PingMode, string> = {
     tcp: "TCP",
@@ -262,19 +287,32 @@ export function PingChecker({
   const onModeChange = (nextMode: PingMode) => {
     setMode(nextMode);
 
+    let nextPort = port;
     if (!portEdited.current || !port.trim()) {
-      setPort(defaultPingPort(nextMode, databaseType));
+      nextPort = defaultPingPort(nextMode, databaseType);
+      setPort(nextPort);
       portEdited.current = false;
     }
-    if (nextMode !== "database") setUseAuth(false);
+    commitDestination(databaseDestination(nextMode, target, nextPort, databaseType));
   };
 
   const onDatabaseTypeChange = (nextType: DatabaseType) => {
     setDatabaseType(nextType);
+    let nextPort = port;
     if (mode === "database" && (!portEdited.current || !port.trim())) {
-      setPort(defaultPingPort("database", nextType));
+      nextPort = defaultPingPort("database", nextType);
+      setPort(nextPort);
       portEdited.current = false;
     }
+    commitDestination(databaseDestination(mode, target, nextPort, nextType));
+  };
+
+  const onAuthChange = (enabled: boolean) => {
+    if (enabled) {
+      commitDestination(destination);
+      authDestination.current = destination;
+    }
+    setUseAuth(enabled);
   };
 
   const cancel = () => {
@@ -289,6 +327,8 @@ export function PingChecker({
     event.preventDefault();
     if (loading) return;
 
+    // Implicit submission (Enter) can happen before either input blurs.
+    const authMatchesDestination = commitDestination(destination);
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
@@ -298,10 +338,10 @@ export function PingChecker({
     setResult(null);
     setShowDetails(false);
 
-    selfSubmitted.current = { target, port, mode, databaseType };
-    router.replace(buildPingHref({ mode, target, port, databaseType }), {
-      scroll: false,
-    });
+    const href = buildPingHref({ mode, target, port, databaseType });
+    // A replacement with the same props cannot produce a sync effect.
+    selfSubmitted.current = href === initialHref ? null : href;
+    router.replace(href, { scroll: false });
 
     try {
       const response = await fetch("/api/ping", {
@@ -315,7 +355,7 @@ export function PingChecker({
             port,
             timeoutMs,
             databaseType,
-            useAuth,
+            useAuth: useAuth && authMatchesDestination,
             username,
             password,
             database,
@@ -402,6 +442,7 @@ export function PingChecker({
                     autoCapitalize="off"
                     value={target}
                     onChange={(event) => setTarget(event.target.value)}
+                    onBlur={() => commitDestination(destination)}
                     placeholder="example.com"
                     autoComplete="off"
                     spellCheck={false}
@@ -423,6 +464,7 @@ export function PingChecker({
                       portEdited.current = true;
                       setPort(event.target.value);
                     }}
+                    onBlur={() => commitDestination(destination)}
                     placeholder="443"
                     inputMode="numeric"
                     className="font-mono"
@@ -467,7 +509,7 @@ export function PingChecker({
                     id="ping-use-auth"
                     className="app-ping-auth-switch shrink-0"
                     checked={useAuth}
-                    onCheckedChange={setUseAuth}
+                    onCheckedChange={onAuthChange}
                   />
                 </div>
                 <ModeExpand open={useAuth}>
