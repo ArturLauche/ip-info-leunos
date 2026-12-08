@@ -2,6 +2,7 @@
  * Production-browser regressions with deterministic API fixtures.
  * Install agent-browser outside this project, then run:
  *   node scripts/verify-browser.mjs http://localhost:3001
+ *   node scripts/verify-browser.mjs http://localhost:3001 --ping-auth
  * The API unit tests separately exercise the real server-side boundaries.
  */
 import assert from "node:assert/strict";
@@ -10,7 +11,9 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-const baseUrl = process.argv[2] ?? "http://localhost:3001";
+const args = process.argv.slice(2);
+const pingAuthOnly = args.includes("--ping-auth");
+const baseUrl = args.find((arg) => arg !== "--ping-auth") ?? "http://localhost:3001";
 const artifacts = mkdtempSync(join(tmpdir(), "ip-info-browser-"));
 const session = `ip-info-verify-${process.pid}`;
 const passed = [];
@@ -106,7 +109,92 @@ function submit(query) {
   browser("click", "button[type=submit]");
 }
 
-try {
+function verifyPingAuth() {
+  const credentials = {
+    enabled: true,
+    username: "dummy-user",
+    password: "dummy-password",
+    database: "dummy-database",
+  };
+  const target = "database.invalid";
+  const postgresUrl = `/ping?mode=database&target=${target}&port=5432&db=postgres`;
+  const mysqlUrl = `/ping?mode=database&target=${target}&port=5432&db=mysql`;
+
+  function armAuth() {
+    browser("click", "#ping-use-auth");
+    browser("fill", "#ping-username", credentials.username);
+    browser("fill", "#ping-password", credentials.password);
+    browser("fill", "#ping-database", credentials.database);
+  }
+
+  function assertAuthCleared() {
+    waitFor("document.querySelector('#ping-use-auth').getAttribute('aria-checked') === 'false'");
+    assert.deepEqual(evaluate(`["username", "password", "database"].map(
+      name => document.getElementById("ping-" + name).value
+    )`), ["", "", ""]);
+  }
+
+  function assertRequest(index, expected) {
+    waitFor(`window.__calls.length === ${index + 1}`);
+    const call = evaluate(`window.__calls[${index}]`);
+    assert.equal(call.url, "/api/ping");
+    assert.deepEqual(JSON.parse(call.body), {
+      mode: "database", target, port: 5432, timeoutMs: 3000, databaseType: "postgres",
+      ...expected,
+    });
+  }
+
+  browser("set", "viewport", "1440", "1000");
+  // Fail closed if a page ever attempts a real Ping API request.
+  browser("network", "route", "**/api/ping", "--abort");
+  try {
+    check("Ping commits a changed port on Enter and clears authorization before sending", () => {
+      open(postgresUrl);
+      installFixtures();
+      armAuth();
+      browser("fill", "#ping-port", "5433");
+      assert.equal(evaluate("document.querySelector('#ping-use-auth').getAttribute('aria-checked')"), "true");
+      browser("press", "Enter");
+      assertRequest(0, { port: 5433 });
+      assertAuthCleared();
+    });
+
+    check("Ping retains auth for its own URL echo and retry, then clears it on same-route history navigation", () => {
+      open(mysqlUrl);
+      installFixtures();
+      browser("press", "Control+k");
+      waitFor("document.activeElement?.getAttribute('role') === 'combobox'");
+      browser("fill", "input[role=combobox]", "ping");
+      browser("press", "Enter");
+      browser("wait", "--url", "**/ping");
+      waitFor("document.querySelector('#ping-target').value === 'example.com'");
+      clickRole("tab", "Database");
+      browser("fill", "#ping-target", target);
+      browser("fill", "#ping-timeout", "3200");
+      armAuth();
+
+      evaluate("window.__plan.push({ raw: 'Synthetic retry fixture' })");
+      browser("click", "button[type=submit]");
+      browser("wait", "--url", `**${postgresUrl}`);
+      assertRequest(0, { timeoutMs: 3200, auth: credentials });
+      clickRole("button", "Try again");
+      assertRequest(1, { timeoutMs: 3200, auth: credentials });
+      waitFor("window.__completed === 2");
+
+      browser("back");
+      browser("wait", "--url", `**${mysqlUrl}`);
+      assertAuthCleared();
+      assert.equal(evaluate("document.querySelector('#ping-timeout').value"), "3200");
+      browser("click", "button[type=submit]");
+      assertRequest(2, { timeoutMs: 3200, databaseType: "mysql" });
+      assertHealthy();
+    });
+  } finally {
+    browser("network", "unroute", "**/api/ping");
+  }
+}
+
+function verifyBrowser() {
   browser("set", "viewport", "1440", "1000");
   open("/dns");
   browser("snapshot", "-i");
@@ -511,6 +599,8 @@ try {
     assert.equal(evaluate("document.querySelector('#ping-port').value"), "53");
   });
 
+  verifyPingAuth();
+
   check("a delayed URL update cannot restart a cancelled IP lookup or overwrite a draft", () => {
     open("/check");
     browser("snapshot", "-i");
@@ -594,6 +684,11 @@ try {
     }
   });
 
+}
+
+try {
+  if (pingAuthOnly) verifyPingAuth();
+  else verifyBrowser();
   const errors = browser("errors");
   assert.deepEqual(errors.errors ?? [], [], "No uncaught browser errors");
   writeFileSync(join(artifacts, "results.json"), JSON.stringify({baseUrl, passed, errors}, null, 2));
