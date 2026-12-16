@@ -213,7 +213,7 @@ object DiagnosticsModelBuilder {
                     else -> Value.Flag(link.privateDnsActive)
                 },
             ),
-            copyText = link.privateDnsServerName,
+            copyText = link.privateDnsServerName.takeIf { link.privateDnsActive == true },
         )
         link.searchDomains?.takeIf { it.isNotBlank() }?.let {
             items += DiagnosticsItem.Field(FieldKey.SEARCH_DOMAINS, listOf(Value.Text(it)), copyText = it)

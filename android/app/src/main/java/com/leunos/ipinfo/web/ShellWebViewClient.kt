@@ -10,8 +10,6 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 
-enum class LoadError { UNREACHABLE, SERVER, SECURE_CONNECTION, OTHER }
-
 /**
  * Navigation policy and page-lifecycle callbacks. Main-frame navigations are checked against
  * [TrustedOrigin] on every hop (including server redirects); anything else leaves the app via Android's

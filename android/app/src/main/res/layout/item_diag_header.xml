@@ -6,6 +6,7 @@
     android:layout_marginTop="16dp"
     android:background="?attr/colorSurfaceVariant"
     android:accessibilityHeading="true"
+    android:focusable="true"
     android:paddingStart="12dp"
     android:paddingTop="8dp"
     android:paddingEnd="12dp"

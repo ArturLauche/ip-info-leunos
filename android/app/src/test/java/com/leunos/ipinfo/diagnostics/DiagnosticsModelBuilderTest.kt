@@ -127,6 +127,15 @@ class DiagnosticsModelBuilderTest {
     }
 
     @Test
+    fun privateDnsOnlyOffersTheNameWhenItIsActuallyDisplayed() {
+        for (active in listOf(true, false, null)) {
+            val entry = wifiEntry().copy(link = link.copy(privateDnsActive = active, privateDnsServerName = "dns.example"))
+            val field = DiagnosticsModelBuilder.build(snapshot(entry), granted, 34).fld(FieldKey.PRIVATE_DNS)
+            assertEquals(if (active == true) "dns.example" else null, field.copyText)
+        }
+    }
+
+    @Test
     fun missingLinkDataBecomesUnavailableNotInvented() {
         val bare = link.copy(addresses = emptyList(), dnsServers = emptyList(), routes = emptyList(), interfaceName = null, privateDnsActive = null, mtu = null)
         val model = DiagnosticsModelBuilder.build(snapshot(NetworkEntry(1, true, setOf(Transport.ETHERNET), caps(), bare, null)), granted, 34)
