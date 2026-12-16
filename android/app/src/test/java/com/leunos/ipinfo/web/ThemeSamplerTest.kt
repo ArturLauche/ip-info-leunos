@@ -31,12 +31,14 @@ class ThemeSamplerTest {
     @Test
     fun paletteMirrorsTheWebsiteTokens() {
         val dark = ChromePalette.forBackground(0xFF0A0A0A.toInt())
-        assertEquals(0xFFFAFAFA.toInt(), dark.foreground)
-        assertEquals(0xFFFAFAFA.toInt(), dark.primary)
+        assertEquals(0xFFEDEDED.toInt(), dark.foreground)
+        assertEquals(0xFFEDEDED.toInt(), dark.primary)
+        assertEquals(0xFFA6A6A6.toInt(), dark.muted)
         assertFalse(dark.isLight)
         val light = ChromePalette.forBackground(0xFFFFFFFF.toInt())
-        assertEquals(0xFF0A0A0A.toInt(), light.foreground)
+        assertEquals(0xFF171717.toInt(), light.foreground)
         assertEquals(0xFF171717.toInt(), light.primary)
+        assertEquals(0xFF606060.toInt(), light.muted)
         assertTrue(light.isLight)
     }
 

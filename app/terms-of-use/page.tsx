@@ -49,10 +49,10 @@ function renderParagraph(
           <ObfuscatedEmail
             user={emailParts.user}
             domain={emailParts.domain}
-            className="font-medium text-foreground underline-offset-4 hover:text-primary hover:underline"
+            className="font-medium text-foreground underline decoration-muted-foreground underline-offset-4 hover:decoration-current"
           />
         ) : (
-          <span className="italic text-muted-foreground/80">
+          <span className="italic text-muted-foreground">
             {emailFallback}
           </span>
         ))}
@@ -89,21 +89,21 @@ export default async function TermsOfUsePage() {
           isPartOf: { "@id": `${siteConfig.url}/#website` },
         }}
       />
-      <article className="mx-auto w-full max-w-3xl">
-        <p className="text-xs text-muted-foreground">
+      <article className="w-full [overflow-wrap:anywhere]">
+        <p className="border-b pb-4 text-xs text-muted-foreground tabular-nums">
           {content.lastUpdatedLabel}: {content.lastUpdated}
         </p>
 
-        <div className="mt-6 space-y-8">
+        <div className="divide-y">
           {content.sections.map((section) => (
-            <section key={section.heading} className="space-y-3">
-              <h2 className="text-lg font-semibold tracking-tight text-foreground">
+            <section key={section.heading} className="space-y-3 py-6">
+              <h2 className="text-base font-semibold tracking-tight text-foreground">
                 {section.heading}
               </h2>
               {section.paragraphs?.map((paragraph, index) => (
                 <p
                   key={index}
-                  className="text-sm leading-relaxed text-muted-foreground"
+                  className="text-[0.9375rem] leading-7 text-foreground/85"
                 >
                   {renderParagraph(
                     paragraph,
@@ -119,7 +119,7 @@ export default async function TermsOfUsePage() {
                   {section.bullets.map((bullet, index) => (
                     <li
                       key={index}
-                      className="list-disc text-sm leading-relaxed text-muted-foreground marker:text-muted-foreground/60"
+                      className="list-disc text-[0.9375rem] leading-7 text-foreground/85 marker:text-muted-foreground/60"
                     >
                       {bullet}
                     </li>

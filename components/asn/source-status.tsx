@@ -64,7 +64,7 @@ export function SourceStatusList({
             {status === "available" ? (
               <span className="sr-only">{label}</span>
             ) : (
-              <span className={cn(status === "not_configured" ? "text-muted-foreground/80" : statusTone(status))}>
+              <span className={statusTone(status)}>
                 {label}
               </span>
             )}

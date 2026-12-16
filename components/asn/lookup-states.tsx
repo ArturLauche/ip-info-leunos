@@ -13,7 +13,7 @@ const EXAMPLE_ASNS = ["AS13335", "AS15169", "AS3320"];
 
 export function ExampleAsns({ t, sourceInfo = false }: { t: ToolTranslation; sourceInfo?: boolean }) {
   return (
-    <div className="flex flex-wrap items-center justify-center gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       <span className="text-xs text-muted-foreground">{t.asnExamplesLabel}</span>
       {EXAMPLE_ASNS.map((asn) => (
         <Link
@@ -36,8 +36,8 @@ export function ExampleAsns({ t, sourceInfo = false }: { t: ToolTranslation; sou
 export function NotFoundState({ result, t }: { result: AsnProfile; t: ToolTranslation }) {
   return (
     <Card className="gap-0 overflow-hidden p-0">
-      <div className="flex items-start gap-4 p-5 sm:p-6">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground ring-1 ring-border ring-inset">
+      <div className="flex items-start gap-4 p-4 sm:p-5">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground ring-1 ring-border ring-inset">
           <SearchX className="size-5" aria-hidden />
         </span>
         <div className="flex min-w-0 flex-col gap-1">
@@ -46,7 +46,7 @@ export function NotFoundState({ result, t }: { result: AsnProfile; t: ToolTransl
           <p className="max-w-xl text-sm leading-relaxed text-muted-foreground">{t.asnNotFoundDescription}</p>
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 border-t border-border/60 bg-muted/30 px-5 py-2.5 text-xs sm:px-6">
+      <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 border-t border-border/60 bg-muted/30 px-5 py-2.5 text-xs sm:px-5">
         <span className="text-muted-foreground">{t.asnSourcesLabel}</span>
         <SourceStatusList sources={result.sources} t={t} />
       </div>

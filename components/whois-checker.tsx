@@ -40,11 +40,11 @@ function SummaryRow({ label, value }: { label: string; value?: string }) {
   if (!value) return null;
 
   return (
-    <div className="app-whois-row grid grid-cols-1 items-baseline gap-1.5 py-2.5 sm:grid-cols-[190px_1fr] sm:gap-6">
-      <dt className="text-xs font-medium break-words uppercase tracking-wider text-muted-foreground">
+    <div className="app-whois-row grid grid-cols-1 items-baseline gap-1.5 py-2.5 sm:grid-cols-[minmax(9rem,22%)_minmax(0,1fr)] sm:gap-4">
+      <dt className="text-[13px] font-medium break-words text-muted-foreground">
         {label}
       </dt>
-      <dd className="min-w-0 font-mono text-sm break-all text-foreground">
+      <dd className="min-w-0 font-mono text-[13px] leading-5 [overflow-wrap:anywhere] text-foreground">
         {value}
       </dd>
     </div>
@@ -67,7 +67,7 @@ export function WhoisChecker({ initialTarget = "" }: WhoisCheckerProps) {
     });
 
   return (
-    <div className="flex w-full flex-col gap-6">
+    <div className="flex w-full flex-col gap-4">
       <ToolSearchForm
         initialValue={querySync.query}
         syncKey={querySync.revision}
@@ -110,21 +110,21 @@ export function WhoisChecker({ initialTarget = "" }: WhoisCheckerProps) {
 
       {result && (
         <ResultPanel title={`${t.whoisFor} ${result.target}`}>
-          <dl className="divide-y divide-border">
-            <div className="app-whois-row grid grid-cols-1 items-baseline gap-1.5 py-2.5 first:pt-0 last:pb-0 sm:grid-cols-[190px_1fr] sm:gap-6">
-              <dt className="text-xs font-medium break-words uppercase tracking-wider text-muted-foreground">
+          <dl className="divide-y divide-border/70">
+            <div className="app-whois-row grid grid-cols-1 items-baseline gap-1.5 py-2.5 first:pt-0 last:pb-0 sm:grid-cols-[minmax(9rem,22%)_minmax(0,1fr)] sm:gap-4">
+              <dt className="text-[13px] font-medium break-words text-muted-foreground">
                 {t.queriedServer}
               </dt>
-              <dd className="min-w-0 font-mono text-sm break-all text-foreground">
+              <dd className="min-w-0 font-mono text-[13px] leading-5 [overflow-wrap:anywhere] text-foreground">
                 {result.server}
               </dd>
             </div>
             {result.refer && (
-              <div className="app-whois-row grid grid-cols-1 items-baseline gap-1.5 py-2.5 last:pb-0 sm:grid-cols-[190px_1fr] sm:gap-6">
-                <dt className="text-xs font-medium break-words uppercase tracking-wider text-muted-foreground">
+              <div className="app-whois-row grid grid-cols-1 items-baseline gap-1.5 py-2.5 last:pb-0 sm:grid-cols-[minmax(9rem,22%)_minmax(0,1fr)] sm:gap-4">
+                <dt className="text-[13px] font-medium break-words text-muted-foreground">
                   {t.referralSource}
                 </dt>
-                <dd className="min-w-0 font-mono text-sm break-all text-foreground">
+                <dd className="min-w-0 font-mono text-[13px] leading-5 [overflow-wrap:anywhere] text-foreground">
                   {result.refer}
                 </dd>
               </div>
@@ -161,9 +161,9 @@ export function WhoisChecker({ initialTarget = "" }: WhoisCheckerProps) {
           {result.summary &&
             (result.summary.status.length > 0 ||
               result.summary.nameservers.length > 0) && (
-              <div className="grid gap-6 border-t pt-4 md:grid-cols-2">
+              <div className="grid gap-4 border-t pt-4 md:grid-cols-2">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  <p className="text-[13px] font-medium text-muted-foreground">
                     {t.whoisStatusLabel}
                   </p>
                   <div className="mt-2.5 flex flex-wrap gap-1.5">
@@ -183,7 +183,7 @@ export function WhoisChecker({ initialTarget = "" }: WhoisCheckerProps) {
                   </div>
                 </div>
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  <p className="text-[13px] font-medium text-muted-foreground">
                     {t.whoisNameservers}
                   </p>
                   <ul className="mt-2.5 space-y-1 text-sm text-muted-foreground">
@@ -229,8 +229,9 @@ export function WhoisChecker({ initialTarget = "" }: WhoisCheckerProps) {
 
           {showRaw && (
             <pre
+              dir="ltr"
               id="whois-raw-result"
-              className="tool-section-reveal max-h-[32rem] overflow-auto rounded-lg border bg-muted/40 p-3 font-mono text-xs break-words whitespace-pre-wrap text-foreground"
+              className="max-h-[32rem] overflow-auto overscroll-contain rounded-md border bg-muted p-4 font-mono text-xs break-words whitespace-pre-wrap text-foreground"
               tabIndex={0}
             >
               {result.raw || t.noWhoisData}

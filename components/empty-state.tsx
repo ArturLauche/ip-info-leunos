@@ -12,12 +12,7 @@ interface EmptyStateProps {
   className?: string;
 }
 
-/**
- * Shared "no query yet" surface for the tools: a grid-textured card with an
- * icon tile, a title and a one-line hint. Centralises the polished ASN /
- * reputation empty state so every tool opens with the same considered first
- * impression instead of a bare void.
- */
+/** A quiet network diagram pairs the current tool with its input hint. */
 export function EmptyState({
   icon: Icon,
   title,
@@ -28,22 +23,30 @@ export function EmptyState({
   return (
     <Card
       className={cn(
-        "app-empty-state bg-grid items-center gap-3 overflow-hidden p-8 text-center sm:p-12",
+        "app-empty-state flex-row items-center justify-between gap-6 overflow-hidden border-dashed p-5 sm:px-7 sm:py-8",
         className,
       )}
     >
-      <span className="flex size-12 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-inset ring-primary/20">
-        <Icon aria-hidden="true" className="size-6" />
-      </span>
-      <h2 className="text-lg font-semibold tracking-tight text-foreground">
-        {title}
-      </h2>
-      {description && (
-        <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
-          {description}
-        </p>
-      )}
-      {children && <div className="mt-1">{children}</div>}
+      <div className="min-w-0 max-w-xl">
+        <h2 className="text-base font-semibold tracking-tight">{title}</h2>
+        {description && (
+          <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{description}</p>
+        )}
+        {children && <div className="mt-4">{children}</div>}
+      </div>
+      <div className="relative hidden w-56 shrink-0 items-center justify-center md:flex" aria-hidden>
+        <svg viewBox="0 0 224 112" fill="none" className="w-full stroke-input">
+          <path d="M12 56h200M40 16h16c24 0 16 40 44 40h24c28 0 20 40 44 40h16M40 96h16c24 0 16-40 44-40h24c28 0 20-40 44-40h16" />
+          {[12, 40, 184, 212].map((x) =>
+            (x === 12 || x === 212 ? [56] : [16, 96]).map((y) => (
+              <circle key={x + "-" + y} cx={x} cy={y} r="3.5" className="fill-muted stroke-muted-foreground" />
+            )),
+          )}
+        </svg>
+        <span className="absolute grid size-11 place-items-center rounded-lg border border-input bg-card">
+          <Icon className="size-5" />
+        </span>
+      </div>
     </Card>
   );
 }

@@ -12,126 +12,93 @@
  */
 
 :root {
-  --radius: 0.65rem;
-
-  /*
-   * Motion easing tokens. Tuned to feel calm and smooth rather than snappy:
-   * `smooth` decelerates and accelerates gently (for elements that move or
-   * morph between states), `out-soft` is a soft decelerate for enter/reveal.
-   */
-  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
-  --ease-out-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
-  --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
-
-  /* Shared scale for selection, overlay and page motion. */
+  --radius: 0.5rem;
+  --rail-width: 14rem;
+  --ease-smooth: ease;
+  --ease-fluid: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --motion-press: 100ms;
   --motion-fast: 120ms;
   --motion-base: 180ms;
   --motion-slow: 240ms;
-  --motion-route: 220ms;
-  --route-distance: 5px;
-  --motion-stagger: 18ms;
-  /* Loop period of the loading sheen. */
-  --motion-sheen: 1800ms;
 
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-
-  --destructive: oklch(0.577 0.21 27);
-  --destructive-foreground: oklch(0.985 0.01 20);
-
-  --success: oklch(0.56 0.12 152);
-  --success-foreground: oklch(0.985 0.01 152);
-  --warning: oklch(0.62 0.13 65);
-  --warning-foreground: oklch(0.985 0.01 65);
-  --info: oklch(0.55 0.13 250);
-  --info-foreground: oklch(0.985 0.01 250);
-
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-
+  --background: #fff;
+  --foreground: #171717;
+  --card: #fff;
+  --card-foreground: var(--foreground);
+  --popover: #fff;
+  --popover-foreground: var(--foreground);
+  --primary: var(--foreground);
+  --primary-foreground: #fff;
+  --secondary: #f2f2f2;
+  --secondary-foreground: var(--foreground);
+  --muted: #f6f6f6;
+  --muted-foreground: #606060;
+  --accent: #efefef;
+  --accent-foreground: var(--foreground);
+  --destructive: #b42327;
+  --destructive-foreground: #fff;
+  --success: #117144;
+  --success-foreground: #fff;
+  --warning: #884900;
+  --warning-foreground: #fff;
+  --info: #135caa;
+  --info-foreground: #fff;
+  --border: #e5e5e5;
+  --input: #ccc;
+  --ring: #525252;
+  --plot: #aeaeae;
   --chart-1: oklch(0.205 0 0);
   --chart-2: oklch(0.45 0 0);
   --chart-3: oklch(0.6 0 0);
   --chart-4: oklch(0.75 0 0);
   --chart-5: oklch(0.85 0 0);
 
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.96 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --sidebar: #fafafa;
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: #eaeaea;
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-
-  --primary: oklch(0.985 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-
-  --destructive: oklch(0.7 0.19 22);
-  --destructive-foreground: oklch(0.985 0.01 20);
-
-  --success: oklch(0.72 0.16 155);
-  --success-foreground: oklch(0.18 0.03 155);
-  --warning: oklch(0.79 0.14 75);
-  --warning-foreground: oklch(0.2 0.04 70);
-  --info: oklch(0.7 0.13 245);
-  --info-foreground: oklch(0.18 0.03 245);
-
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-
+  --background: #0a0a0a;
+  --foreground: #ededed;
+  --card: #111;
+  --card-foreground: var(--foreground);
+  --popover: #191919;
+  --popover-foreground: var(--foreground);
+  --primary: var(--foreground);
+  --primary-foreground: #0a0a0a;
+  --secondary: #242424;
+  --secondary-foreground: var(--foreground);
+  --muted: #191919;
+  --muted-foreground: #a6a6a6;
+  --accent: #242424;
+  --accent-foreground: var(--foreground);
+  --destructive: #ff8585;
+  --destructive-foreground: #240808;
+  --success: #59d9a0;
+  --success-foreground: #061a12;
+  --warning: #f5b85b;
+  --warning-foreground: #251505;
+  --info: #82baff;
+  --info-foreground: #101f32;
+  --border: #2b2b2b;
+  --input: #424242;
+  --ring: #c5c5c5;
+  --plot: #606060;
   --chart-1: oklch(0.985 0 0);
   --chart-2: oklch(0.8 0 0);
   --chart-3: oklch(0.65 0 0);
   --chart-4: oklch(0.5 0 0);
   --chart-5: oklch(0.4 0 0);
 
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.985 0 0);
-  --sidebar-primary-foreground: oklch(0.205 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --sidebar: #101010;
+  --sidebar-accent: #262626;
 }
 
 @theme inline {
@@ -193,7 +160,33 @@
   }
 
   html {
-    scroll-behavior: smooth;
+    scroll-padding-block-start: 4rem;
+  }
+
+  :where(h1, h2, h3) {
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+  }
+
+  :where(button, a, input, select, [role='switch']) {
+    touch-action: manipulation;
+  }
+
+  :where(code, table, .font-mono) {
+    font-variant-numeric: tabular-nums;
+  }
+
+  :where(button, a, input, select, [tabindex]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  @media (pointer: coarse) {
+    :where(button:not([role='switch']), [data-slot='button'], [role='menuitem'], [role='option']) {
+      min-block-size: 2.75rem;
+    }
+    :where(button[aria-label]:not([role='switch'])) { min-inline-size: 2.75rem; }
+
   }
 
   body {
@@ -237,59 +230,15 @@
 }
 
 @layer components {
-  /* Subtle grid texture for hero/empty surfaces. */
-  .bg-grid {
-    background-image:
-      linear-gradient(to right, color-mix(in oklab, var(--foreground) 6%, transparent) 1px, transparent 1px),
-      linear-gradient(to bottom, color-mix(in oklab, var(--foreground) 6%, transparent) 1px, transparent 1px);
-    background-size: 36px 36px;
+  .tool-nav-highlight,
+  .tool-nav-item-fallback {
+    border-radius: calc(var(--radius) - 2px);
+    background: var(--sidebar-accent);
   }
 
-  /*
-   * Sliding selection frame for the sidebar / mobile nav. The fill, inset
-   * hairline and top sheen read as a framed chip; the capsule on the left is
-   * inset inside that chip so it no longer sits as a flush hairline on the
-   * sidebar edge. Transform only runs while the frame is already visible in
-   * the same group — otherwise it would slide back to the first row on hide.
-   */
-  .tool-nav-highlight {
-    pointer-events: none;
-    border-radius: var(--radius);
-    background-color: var(--sidebar-accent);
-    box-shadow:
-      inset 0 1px 0 0 color-mix(in oklab, var(--foreground) 14%, transparent),
-      inset 0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent);
-  }
+  .tool-nav-highlight { pointer-events: none; }
 
-  .tool-nav-highlight::before {
-    content: "";
-    position: absolute;
-    inset-inline-start: 0.4rem;
-    top: 50%;
-    width: 3px;
-    height: 1.125rem;
-    translate: 0 -50%;
-    border-radius: 9999px;
-    background-color: var(--sidebar-primary);
-  }
-
-  .tool-nav-highlight[data-animate="true"] {
-    transition: opacity var(--motion-base) var(--ease-smooth);
-  }
-
-  .tool-nav-highlight[data-animate="true"][data-slide="true"] {
-    transition:
-      transform var(--motion-slow) var(--ease-fluid),
-      height var(--motion-slow) var(--ease-fluid),
-      opacity var(--motion-base) var(--ease-smooth);
-  }
-
-  /*
-   * Sliding selection chip for segmented controls (ping test mode). Matches
-   * the active TabsTrigger surface so the pill can travel between items
-   * instead of the background popping on and off. Transform only runs once
-   * the chip is already visible — otherwise it would slide in from 0,0.
-   */
+  /* Keep measurements physical in RTL. Resizing the target is immediate. */
   .tool-segment-highlight {
     pointer-events: none;
     position: absolute;
@@ -301,42 +250,13 @@
     z-index: 0;
     border-radius: calc(var(--radius) - 2px);
     background-color: var(--card);
-    box-shadow:
-      0 1px 2px 0 rgb(0 0 0 / 0.08),
-      inset 0 1px 0 0 color-mix(in oklab, var(--foreground) 8%, transparent),
-      inset 0 0 0 1px color-mix(in oklab, var(--foreground) 16%, transparent);
+    box-shadow: 0 0 0 1px var(--border), 0 1px 2px rgb(0 0 0 / 8%);
   }
 
-  /*
-   * `--input` is already a 15% white wash in dark mode. Mixing it again at 30%
-   * collapses to ~4% opacity and the pill disappears — mix against `--muted`
-   * so the chip is an opaque, lifted surface on the track.
-   */
   .dark .tool-segment-highlight {
-    background-color: color-mix(in oklab, var(--foreground) 14%, var(--muted));
-    box-shadow:
-      inset 0 1px 0 0 color-mix(in oklab, var(--foreground) 16%, transparent),
-      inset 0 0 0 1px color-mix(in oklab, var(--foreground) 14%, transparent);
+    background-color: #303030;
   }
 
-  .tool-segment-highlight[data-animate="true"] {
-    transition: opacity var(--motion-base) var(--ease-smooth);
-  }
-
-  .tool-segment-highlight[data-animate="true"][data-slide="true"] {
-    transition:
-      transform var(--motion-slow) var(--ease-fluid),
-      width var(--motion-slow) var(--ease-fluid),
-      height var(--motion-slow) var(--ease-fluid),
-      border-radius var(--motion-slow) var(--ease-fluid),
-      opacity var(--motion-base) var(--ease-smooth);
-  }
-
-  /*
-   * Sliding underline for tab bars that sit on a card edge (ASN details).
-   * Same measure-and-slide model as the segment chip above: it rides the
-   * container's bottom hairline and only animates once it is already visible.
-   */
   .tool-tab-indicator {
     pointer-events: none;
     position: absolute;
@@ -348,83 +268,57 @@
     background-color: var(--foreground);
   }
 
-  .tool-tab-indicator[data-animate="true"] {
-    transition: opacity var(--motion-base) var(--ease-smooth);
+  :is(.tool-tab-indicator, .tool-segment-highlight, .tool-nav-highlight)[data-slide='true'][data-animate='true'] {
+    transition: transform var(--motion-base) var(--ease-fluid);
   }
 
-  .tool-tab-indicator[data-animate="true"][data-slide="true"] {
-    transition:
-      transform var(--motion-slow) var(--ease-fluid),
-      width var(--motion-slow) var(--ease-fluid),
-      opacity var(--motion-base) var(--ease-smooth);
+  .tool-nav-highlight:has(~ a:focus-visible),
+  .tool-segment-highlight:has(~ * :focus-visible),
+  .tool-tab-indicator:has(~ * :focus-visible) {
+    transition: none;
   }
 
-  .tool-nav-item-fallback {
-    background-color: var(--sidebar-accent);
-    box-shadow:
-      inset 0 1px 0 0 color-mix(in oklab, var(--foreground) 14%, transparent),
-      inset 0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent);
-  }
-
-  .tool-nav-icon {
-    transition:
-      color var(--motion-base) var(--ease-smooth),
-      background-color var(--motion-base) var(--ease-smooth),
-      box-shadow var(--motion-base) var(--ease-smooth);
-  }
-
-  /*
-   * Shared reveal for asynchronously loaded results (IP lookups, DNS, WHOIS,
-   * ASN, reputation, …). Rather than fading the whole block in at once, the
-   * direct children lift in with a short, capped stagger so a result settles
-   * section by section, on the same decelerating curve as the page. The
-   * container remounts on every lookup, so the stagger replays each time.
-   */
-  .tool-reveal > * {
-    animation: tool-reveal var(--motion-slow) var(--ease-fluid) backwards;
-  }
-
-  .tool-reveal > *:nth-child(2) { animation-delay: var(--motion-stagger); }
-  .tool-reveal > *:nth-child(n + 3) { animation-delay: calc(2 * var(--motion-stagger)); }
-
-  /*
-   * Loading placeholder. A soft band sweeps across each block instead of the
-   * block pulsing; transform-only, and tinted with the foreground so it reads
-   * in both themes. Static under reduced motion.
-   */
-  .tool-skeleton {
+  .ip-plot {
     position: relative;
-    overflow: hidden;
+    width: 100%;
+    max-width: 27rem;
+    aspect-ratio: 12 / 5;
+    margin: auto;
+    direction: ltr;
   }
 
-  .tool-skeleton::after {
+  .ip-plot::before {
     content: "";
     position: absolute;
     inset: 0;
-    background-image: linear-gradient(
-      90deg,
-      transparent,
-      color-mix(in oklab, var(--foreground) 7%, transparent),
-      transparent
-    );
-    transform: translateX(-100%);
-    animation: tool-skeleton-sheen var(--motion-sheen) var(--ease-smooth) infinite;
+    background: var(--plot);
+    mask: url('/land.svg') center / contain no-repeat;
   }
 
-  [dir='rtl'] .tool-skeleton::after {
-    animation-direction: reverse;
+  .ip-point {
+    position: absolute;
+    translate: -50% -50%;
+    inline-size: 10px;
+    block-size: 10px;
+    background: var(--success);
+    border: 2px solid var(--card);
+    border-radius: 50%;
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--success) 25%, transparent);
   }
 
-  /*
-   * Ping mode-specific fields expand on a 0fr→1fr grid so database/auth
-   * controls ease in instead of jumping the form height.
-   */
+  .tool-skeleton {
+    max-inline-size: 100%;
+    background-color: var(--accent);
+  }
+
+  /* Only the optional credentials change intrinsic height. */
   .ping-mode-expand {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: 0fr;
     opacity: 0;
     transition:
-      grid-template-rows var(--motion-slow) var(--ease-smooth),
+      grid-template-rows var(--motion-base) var(--ease-fluid),
       opacity var(--motion-base) var(--ease-smooth);
   }
 
@@ -434,18 +328,62 @@
   }
 
   .ping-mode-expand > .ping-mode-expand-inner {
-    overflow: hidden;
+    min-width: 0;
     min-height: 0;
+    overflow: hidden;
+    overflow: clip;
+    /* Allow focus rings to extend past the edges of the fields. */
+    overflow-clip-margin: 4px;
   }
 
-  /*
-   * Tabbed section content (ASN routing / prefixes / peering / sources).
-   * The wrapper remounts on section change, so the reveal replays each time:
-   * a short fade plus a small lift on the shared soft-deceleration curve,
-   * matching the sliding segment chip beside it.
-   */
-  .tool-section-reveal {
-    animation: tool-section-reveal var(--motion-base) var(--ease-out-soft) backwards;
+}
+
+[data-slot='button']:enabled:active:not(:focus-visible) {
+  transition-duration: var(--motion-press);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot='button']:enabled:active:not(:focus-visible) {
+    transform: scale(.98);
+  }
+
+  .copy-confirmation {
+    transition: opacity var(--motion-fast) ease, transform var(--motion-base) var(--ease-fluid);
+    @starting-style {
+      opacity: 0;
+      transform: scale(.92);
+    }
+  }
+
+  .lookup-spinner {
+    animation-delay: 180ms;
+  }
+}
+
+/* Keep dismissal inside the toast, even at watch widths and in RTL. */
+.toaster [data-sonner-toast][data-styled='true'] {
+  padding-block: 0.375rem;
+  padding-inline: 0.875rem 0.375rem;
+  gap: 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+.toaster [data-sonner-toast][data-styled='true'] [data-close-button] {
+  position: static;
+  order: 1;
+  margin-inline-start: auto;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  border-radius: calc(var(--radius) - 2px);
+  transform: none;
+}
+
+@media (pointer: coarse) {
+  .toaster [data-sonner-toast][data-styled='true'] [data-close-button] {
+    width: 2.75rem;
+    height: 2.75rem;
   }
 }
 
@@ -457,7 +395,26 @@
 
 .tool-overlay[data-state="closed"] {
   animation-duration: var(--motion-fast);
-  animation-timing-function: var(--ease-smooth);
+  animation-timing-function: var(--ease-fluid);
+  pointer-events: none;
+}
+
+.tool-overlay { overscroll-behavior: contain; }
+.app-nav-sheet[data-state] { animation-timing-function: var(--ease-drawer); }
+.app-nav-sheet[data-state='open'], .app-language-panel[data-state='open'] { animation-duration: var(--motion-slow); }
+.tool-overlay.command-scrim { animation: none; }
+
+/* Radix locks scrolling on the body. Keep its scrollbar compensation there
+   so long results don't inherit a new custom property on every open/close. */
+.app-shell {
+  --removed-body-scroll-bar-size: 0px;
+}
+
+/* A fixed, full-screen Radix scrim already intercepts background clicks.
+   Keep pointer-events stable below it to avoid restyling every table cell.
+   Menus and selects without a scrim retain their normal pointer isolation. */
+body:has(> [data-slot='dialog-overlay'], > [data-slot='sheet-overlay']) .app-shell {
+  pointer-events: auto;
 }
 
 /* Keep the new title in place. The previous title dissolves over it at its
@@ -470,73 +427,21 @@
   position: fixed;
   z-index: 1;
   background: var(--background);
-  animation: route-depart var(--motion-fast) var(--ease-smooth) both;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .tool-page-current[data-arriving] > main {
-    animation: route-arrive var(--motion-route) var(--ease-fluid);
-  }
+  animation: route-depart var(--motion-press) var(--ease-fluid) both;
 }
 
 @keyframes route-depart {
   to { opacity: 0; }
 }
 
-@keyframes route-arrive {
-  from { opacity: 0.72; transform: translateY(var(--route-distance)); }
-}
-
-@keyframes tool-reveal {
-  from {
-    opacity: 0;
-    transform: translateY(3px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes tool-section-reveal {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 0.25rem, 0);
-  }
-
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-@keyframes tool-skeleton-sheen {
-  to {
-    transform: translateX(100%);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
   .tool-route-exit { display: none; }
 
   *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    animation-delay: 0s !important;
-    transition-duration: 0s !important;
+    animation: none !important;
+    transition-property: color, background-color, border-color, opacity !important;
+    transition-duration: 60ms !important;
     transition-delay: 0s !important;
-  }
-
-  .tool-reveal,
-  .tool-reveal > *,
-  .tool-section-reveal,
-  .tool-skeleton::after {
-    animation: none;
   }
 }
 
@@ -586,8 +491,7 @@
     padding-block: calc(0.75rem + var(--display-round-block)) 0.75rem;
   }
 
-  .app-page-icon,
-  .app-page-eyebrow {
+  .app-page-icon {
     display: none;
   }
 
@@ -643,9 +547,26 @@
     gap: 0.375rem;
   }
 
-  .app-ip-value-row {
-    width: 100%;
-    flex-wrap: wrap;
+  /* Put copy next to the protocol label and give the address a full line. */
+  .app-ip-address-row:has(.app-ip-value-row) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    justify-items: start;
+    row-gap: 0;
+  }
+
+  .app-ip-value-row { display: contents; }
+
+  .app-ip-value-row button {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .app-ip-value-row .app-ip-value {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    font-size: 0.875rem;
+    text-wrap: balance;
   }
 
   .app-ip-value {
@@ -659,6 +580,7 @@
   }
 
   .app-detail-row {
+    display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: 0.125rem;
@@ -666,6 +588,7 @@
   }
 
   .app-detail-value {
+    max-width: 100%;
     text-align: start;
   }
 
@@ -682,18 +605,7 @@
     padding: 1.25rem;
   }
 
-  .app-search-form {
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-
-  .app-search-form > * {
-    width: 100%;
-  }
-
-  .app-search-form button {
-    width: 100%;
-  }
+  .app-search-form button { width: 100%; }
 
   .app-nav-sheet {
     width: min(18rem, calc(100vw - 0.5rem));
@@ -863,10 +775,21 @@ html[data-display-shape='round'] .app-ip-value {
 /* Foldables in a book/laptop posture: navigation gets the first segment and
  * the page gets the second, so neither is split by the hinge. */
 @media (horizontal-viewport-segments: 2) and (min-width: 480px) {
+  :root {
+    --rail-width: env(viewport-segment-width 0 0, 20rem);
+    --panel-start: env(viewport-segment-left 1 0, 50vw);
+    --panel-width: env(viewport-segment-width 1 0, 50vw);
+  }
+
+  :root[dir='rtl'] {
+    --rail-width: env(viewport-segment-width 1 0, 20rem);
+    --panel-start: 0px;
+    --panel-width: env(viewport-segment-width 0 0, 50vw);
+  }
+
   .app-sidebar {
     display: flex;
-    width: env(viewport-segment-width 0 0, 20rem);
-    max-width: env(viewport-segment-width 0 0, 20rem);
+    width: var(--rail-width);
   }
 
   .app-mobile-nav {
@@ -874,12 +797,30 @@ html[data-display-shape='round'] .app-ip-value {
   }
 
   .app-content {
-    padding-inline-start: env(viewport-segment-left 1 0, 20rem);
+    padding-inline-start: calc(100% - var(--panel-width));
+  }
+
+  .app-page-header-inner,
+  .app-page-main,
+  .app-page-footer-inner {
+    padding-inline: 1rem;
+  }
+
+  .app-language-panel,
+  .app-command-panel {
+    left: calc(var(--panel-start) + var(--panel-width) / 2);
+    width: calc(var(--panel-width) - 1.5rem);
+  }
+
+  .app-dialog-shortcuts {
+    display: none;
   }
 
   /* The page lives in one segment, so viewport-width breakpoints would make
    * two-column blocks narrower than their content. Keep the single-column
    * reading order and restore the stacked hero divider. */
+  .app-ip-map { display: none; }
+
   .app-ip-hero-grid,
   .app-ip-details-grid,
   .app-ping-fields,
@@ -894,6 +835,12 @@ html[data-display-shape='round'] .app-ip-value {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .app-ping-auth-grid > * {
+    grid-column: auto;
+  }
+
+  .app-ping-modes,
+  .app-reputation-tabs,
   .app-reputation-verdict-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -903,18 +850,13 @@ html[data-display-shape='round'] .app-ip-value {
     padding: 1rem;
   }
 
-  .app-ip-value-row {
-    flex-wrap: wrap;
-  }
-
   .app-ip-value {
     font-size: 1rem;
   }
 
-  .app-ip-hero-summary {
-    border-block-start-width: 1px;
-    border-inline-end-width: 0;
-  }
+  .app-search-form { flex-direction: column; }
+  .app-search-form > div { flex: auto; }
+  .app-empty-state > [aria-hidden] { display: none; }
 }
 
 /* A vertically folded two-screen device gets one segment for the top bar and
@@ -925,15 +867,13 @@ html[data-display-shape='round'] .app-ip-value {
     align-items: center;
     min-height: max(
       0px,
-      calc(env(viewport-segment-height 0 0, 3.5rem) - 3.5rem)
+      calc(env(viewport-segment-top 0 1, 3.5rem) - 3.5rem)
     );
   }
-}
 
-@media (max-width: 767px) {
-  :root { --route-distance: 3px; }
-}
-
-html[data-device-posture='folded'] {
-  --route-distance: 3px;
+  .app-language-panel,
+  .app-command-panel {
+    top: 1rem;
+    max-height: calc(env(viewport-segment-height 0 0, 50dvh) - 2rem);
+  }
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Monitor, MoonStar, Sun } from "lucide-react";
+import { Check, Monitor, MoonStar, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 
 import { Button } from "@/components/ui/button";
@@ -36,7 +36,7 @@ export function ModeToggle({ labels, align = "end" }: ModeToggleProps) {
   ] as const;
 
   return (
-    <DropdownMenu>
+    <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="icon" aria-label={labels.toggle} type="button">
           <Sun className="size-4 opacity-100 transition-opacity dark:opacity-0" aria-hidden="true" />
@@ -50,11 +50,13 @@ export function ModeToggle({ labels, align = "end" }: ModeToggleProps) {
           return (
             <DropdownMenuItem
               key={option.value}
-              onClick={() => setTheme(option.value)}
+              onSelect={() => setTheme(option.value)}
+              aria-current={isActive ? "true" : undefined}
               className={cn(isActive && "bg-accent text-accent-foreground")}
             >
               <Icon className="size-4" aria-hidden="true" />
               {option.label}
+              {isActive && <Check className="ms-auto size-4" aria-hidden /> }
             </DropdownMenuItem>
           );
         })}

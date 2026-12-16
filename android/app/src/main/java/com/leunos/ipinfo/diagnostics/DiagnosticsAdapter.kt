@@ -7,6 +7,7 @@ import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import com.leunos.ipinfo.R
 import com.leunos.ipinfo.databinding.ItemDiagFieldBinding
 import com.leunos.ipinfo.databinding.ItemDiagHeaderBinding
 import com.leunos.ipinfo.databinding.ItemDiagNoticeBinding
@@ -45,14 +46,15 @@ class DiagnosticsAdapter(
         fun bind(row: DiagnosticsRow.Field) {
             binding.label.text = row.label
             binding.value.text = row.value
-            binding.value.alpha = if (row.unavailable) 0.6f else 1f
+            val color = if (row.unavailable) R.color.brand_muted_foreground else R.color.brand_foreground
+            binding.value.setTextColor(binding.root.context.getColor(color))
             val copyable = row.copyText != null
             binding.copyIcon.isVisible = copyable
             binding.root.isClickable = copyable
             binding.root.isFocusable = copyable
             binding.root.setOnClickListener(if (copyable) View.OnClickListener { onCopy(row) } else null)
             binding.root.contentDescription = if (copyable) {
-                binding.root.context.getString(com.leunos.ipinfo.R.string.diag_copy_description, row.label, row.value)
+                binding.root.context.getString(R.string.diag_copy_description, row.label, row.value)
             } else {
                 null
             }

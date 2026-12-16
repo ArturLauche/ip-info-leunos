@@ -20,7 +20,7 @@ import { ShowMoreButton } from "./show-more-button";
 import { SortableTableHead, type SortableColumn } from "./sortable-column-header";
 
 function Country({ code, locale }: { code: string; locale: Locale }) {
-  if (!code) return <span className="text-muted-foreground/50">—</span>;
+  if (!code) return <span className="text-muted-foreground">—</span>;
   const upper = code.toUpperCase();
   const name = countryName(upper, locale);
 
@@ -56,7 +56,7 @@ function FacilityName({ entry, t }: { entry: PeeringDbFacility; t: ToolTranslati
  * it is emphasised and links to its own profile.
  */
 function LocalAsn({ value, ownAsn, t }: { value: number | null; ownAsn?: number; t: ToolTranslation }) {
-  if (value === null || value === undefined) return <span className="text-muted-foreground/50">—</span>;
+  if (value === null || value === undefined) return <span className="text-muted-foreground">—</span>;
   if (value === ownAsn) {
     return (
       <span className="font-mono text-xs text-muted-foreground tabular-nums" title={t.asnSameAsn}>
@@ -135,7 +135,7 @@ export function FacilitySection({
           />
 
           {/* Desktop: dense data table */}
-          <div className="hidden overflow-hidden rounded-lg border border-border/70 md:block">
+          <div className="hidden overflow-hidden rounded-lg border border-border/70 @2xl/asn:block">
             <Table id={tableId} aria-labelledby={headingId}>
               <TableHeader>
                 <TableRow className="bg-muted/40 hover:bg-muted/40">
@@ -151,7 +151,7 @@ export function FacilitySection({
                       <FacilityName entry={entry} t={t} />
                     </TableCell>
                     <TableCell className={cn("py-2.5 text-sm text-foreground/80", cellTint("city"))}>
-                      {entry.city || <span className="text-muted-foreground/50">—</span>}
+                      {entry.city || <span className="text-muted-foreground">—</span>}
                     </TableCell>
                     <TableCell className={cn("py-2.5", cellTint("country"))}>
                       <Country code={entry.country} locale={locale} />
@@ -166,7 +166,7 @@ export function FacilitySection({
           </div>
 
           {/* Phones: name first, then structured geography and local ASN */}
-          <ul id={listId} className="flex flex-col md:hidden">
+          <ul id={listId} className="flex flex-col @2xl/asn:hidden">
             {visible.map((entry, idx) => (
               <li
                 key={`${entry.id}-${idx}`}

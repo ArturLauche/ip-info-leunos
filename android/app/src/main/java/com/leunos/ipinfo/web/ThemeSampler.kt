@@ -41,14 +41,14 @@ data class ChromePalette(
     val isLight: Boolean,
 ) {
     companion object {
-        private const val LIGHT_FOREGROUND = 0xFF0A0A0A.toInt()
-        private const val DARK_FOREGROUND = 0xFFFAFAFA.toInt()
+        private const val LIGHT_FOREGROUND = 0xFF171717.toInt()
+        private const val DARK_FOREGROUND = 0xFFEDEDED.toInt()
 
         fun forBackground(background: Int): ChromePalette =
             if (ThemeSampler.isLight(background)) {
-                ChromePalette(background, LIGHT_FOREGROUND, 0xFF737373.toInt(), 0xFF171717.toInt(), 0xFFFAFAFA.toInt(), 0xFFE5E5E5.toInt(), true)
+                ChromePalette(background, LIGHT_FOREGROUND, 0xFF606060.toInt(), LIGHT_FOREGROUND, 0xFFFFFFFF.toInt(), 0xFFE5E5E5.toInt(), true)
             } else {
-                ChromePalette(background, DARK_FOREGROUND, 0xFFA3A3A3.toInt(), 0xFFFAFAFA.toInt(), 0xFF171717.toInt(), 0xFF2E2E2E.toInt(), false)
+                ChromePalette(background, DARK_FOREGROUND, 0xFFA6A6A6.toInt(), DARK_FOREGROUND, DEFAULT_BACKGROUND, 0xFF2B2B2B.toInt(), false)
             }
 
         /** The website's default theme is dark. */

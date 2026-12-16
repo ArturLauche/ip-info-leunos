@@ -30,7 +30,7 @@ export function MobileSortControl<K extends string>({
   const directionLabel = `${t.asnSortLabel}: ${direction === "asc" ? t.asnSortAscending : t.asnSortDescending}`;
 
   return (
-    <div className="flex items-center gap-2 md:hidden">
+    <div className="flex items-center gap-2 @2xl/asn:hidden">
       <label htmlFor={id} className="shrink-0 text-xs text-muted-foreground">
         {t.asnSortLabel}
       </label>

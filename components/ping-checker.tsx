@@ -380,7 +380,7 @@ export function PingChecker({
   };
 
   return (
-    <div className="flex w-full flex-col gap-6">
+    <div className="flex w-full flex-col gap-4">
       <LiveRegion>
         {result
           ? `${result.ok ? t.pingStatusSuccess : t.pingStatusFailed}: ${result.target}:${result.port}`
@@ -388,7 +388,7 @@ export function PingChecker({
       </LiveRegion>
       <form ref={formRef} onSubmit={onSubmit} autoComplete="off">
         <Card className="gap-0 overflow-hidden py-0">
-          <div className="flex flex-col p-5">
+          <div className="flex flex-col p-4 sm:p-5">
             <div className="flex flex-col gap-5">
               <div>
                 <div className="flex flex-col gap-2.5">
@@ -431,7 +431,7 @@ export function PingChecker({
                 </ModeExpand>
               </div>
 
-              <div className="app-ping-fields grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="app-ping-fields grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
                 <div className="flex flex-col gap-2">
                   <Label htmlFor="ping-target">{t.pingTargetHost}</Label>
                   <Input
@@ -460,10 +460,11 @@ export function PingChecker({
                     step={1}
                     required
                     value={port}
-                    onChange={(event) => {
+                    // Pasting the current preset still counts as an explicit choice.
+                    onInput={() => {
                       portEdited.current = true;
-                      setPort(event.target.value);
                     }}
+                    onChange={(event) => setPort(event.target.value)}
                     onBlur={() => commitDestination(destination)}
                     placeholder="443"
                     inputMode="numeric"
@@ -505,15 +506,17 @@ export function PingChecker({
                     />
                     {t.pingUseAuth}
                   </Label>
-                  <Switch
-                    id="ping-use-auth"
-                    className="app-ping-auth-switch shrink-0"
-                    checked={useAuth}
-                    onCheckedChange={onAuthChange}
-                  />
+                  <span className="relative inline-block shrink-0 leading-none">
+                    <Switch
+                      id="ping-use-auth"
+                      className="app-ping-auth-switch align-middle"
+                      checked={useAuth}
+                      onCheckedChange={onAuthChange}
+                    />
+                  </span>
                 </div>
                 <ModeExpand open={useAuth}>
-                  <div className="app-ping-auth-grid grid gap-4 pt-5 sm:grid-cols-2">
+                  <div className="app-ping-auth-grid grid grid-cols-1 gap-3 pt-4 sm:grid-cols-2">
                     <div className="flex flex-col gap-2">
                       <Label htmlFor="ping-username">{t.pingUsername}</Label>
                       <Input
@@ -556,12 +559,12 @@ export function PingChecker({
             </ModeExpand>
           </div>
 
-          <div className="flex flex-col gap-3 border-t bg-muted/30 px-5 py-4 sm:flex-row sm:items-center sm:justify-end">
+          <div className="flex flex-col gap-3 border-t bg-muted/50 px-4 py-3 sm:flex-row sm:items-center sm:justify-end">
             {loading && (
               <Button
                 type="button"
                 variant="outline"
-                className="h-11"
+                className="h-10"
                 onClick={cancel}
               >
                 {t.cancelLookup}
@@ -570,11 +573,11 @@ export function PingChecker({
             <Button
               type="submit"
               disabled={loading}
-              className="h-11 w-full shrink-0 sm:w-auto sm:min-w-44"
+              className="h-10 w-full shrink-0 sm:w-auto sm:min-w-36"
             >
               {loading ? (
                 <>
-                  <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                  <Loader2 className="lookup-spinner size-4 animate-spin" aria-hidden="true" />
                   {t.pingRunning}
                 </>
               ) : (
@@ -596,7 +599,7 @@ export function PingChecker({
       {loading && !result && (
         <div role="status" aria-busy="true">
           <span className="sr-only">{t.pingRunning}</span>
-          <Skeleton className="h-40 rounded-xl" aria-hidden="true" />
+          <Skeleton className="h-40 rounded-lg" aria-hidden="true" />
         </div>
       )}
 
@@ -615,8 +618,8 @@ export function PingChecker({
       )}
 
       {result && (
-        <Card className="tool-reveal gap-0 overflow-hidden py-0">
-          <div className="flex flex-wrap items-center gap-2 border-b bg-muted/30 px-5 py-3.5">
+        <Card className="gap-0 overflow-hidden py-0">
+          <div className="flex flex-wrap items-center gap-2 border-b bg-muted/30 px-4 py-3">
             {result.ok ? (
               <CircleCheck className="size-4 shrink-0 text-success" />
             ) : (
@@ -634,17 +637,17 @@ export function PingChecker({
             </Badge>
           </div>
 
-          <div className="flex flex-col gap-4 p-5">
+          <div className="flex flex-col gap-4 p-4">
             <p
               key={`${result.messageKey ?? "legacy"}-${result.message}`}
-              className="text-sm leading-relaxed text-foreground motion-safe:animate-in motion-safe:fade-in motion-safe:duration-(--motion-base)"
+              className="text-sm leading-relaxed text-foreground"
             >
               {formatPingMessage(result, t, ui)}
             </p>
 
-            <dl className="app-ping-result-stats grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <dl className="app-ping-result-stats grid grid-cols-1 gap-3 border-y py-3 sm:grid-cols-3">
               <div>
-                <dt className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <dt className="text-[13px] font-medium text-muted-foreground">
                   {t.pingModeLabel}
                 </dt>
                 <dd className="mt-1 font-mono text-sm text-foreground uppercase">
@@ -654,7 +657,7 @@ export function PingChecker({
                 </dd>
               </div>
               <div>
-                <dt className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <dt className="text-[13px] font-medium text-muted-foreground">
                   {t.pingLatencyLabel}
                 </dt>
                 <dd className="mt-1 font-mono text-sm text-foreground tabular-nums">
@@ -662,7 +665,7 @@ export function PingChecker({
                 </dd>
               </div>
               <div>
-                <dt className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <dt className="text-[13px] font-medium text-muted-foreground">
                   {t.pingTargetLabel}
                 </dt>
                 <dd className="mt-1 font-mono text-sm break-all text-foreground">
@@ -696,9 +699,10 @@ export function PingChecker({
                 </div>
                 {showDetails && (
                   <pre
+              dir="ltr"
                     id="ping-details"
                     tabIndex={0}
-                    className="tool-section-reveal max-h-96 overflow-auto rounded-lg border bg-muted/40 p-3 font-mono text-xs text-foreground"
+                    className="max-h-96 overflow-auto overscroll-contain rounded-md border bg-muted p-4 font-mono text-xs text-foreground"
                   >
                     {JSON.stringify(result.details, null, 2)}
                   </pre>
@@ -774,7 +778,7 @@ function PingModeTabs({
               key={value}
               value={value}
               className={cn(
-                "relative z-10 min-h-9 truncate px-1 py-1.5 text-xs transition-[color,background-color,box-shadow,border-color] duration-(--motion-base) ease-[var(--ease-smooth)] sm:text-sm",
+                "relative z-10 h-auto min-h-8 px-1 py-1.5 text-xs whitespace-normal [overflow-wrap:anywhere] transition-colors sm:text-[13px]",
                 view.visible &&
                   "data-[state=active]:bg-transparent data-[state=active]:shadow-none dark:data-[state=active]:border-transparent dark:data-[state=active]:bg-transparent",
               )}
@@ -792,7 +796,7 @@ function PingModeTabs({
             forceMount
             inert={mode !== value}
             className={cn(
-              "col-start-1 row-start-1 rounded-sm focus-visible:ring-2 focus-visible:ring-ring text-xs text-muted-foreground transition-opacity duration-(--motion-base) ease-[var(--ease-smooth)] motion-reduce:transition-none",
+              "col-start-1 row-start-1 rounded-sm focus-visible:ring-2 focus-visible:ring-ring text-xs text-muted-foreground motion-safe:transition-opacity",
               mode === value
                 ? "z-10 opacity-100"
                 : "pointer-events-none z-0 opacity-0 select-none",

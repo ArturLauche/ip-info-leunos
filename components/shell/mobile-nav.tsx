@@ -63,7 +63,7 @@ export function MobileNav({ active }: MobileNavProps) {
         </span>
       </Link>
 
-      <div className="flex items-center gap-1">
+      <div className="flex items-center gap-0.5">
         <CommandTrigger variant="icon" />
         <ModeToggle labels={themeLabels} />
         <Sheet open={open} onOpenChange={setOpen}>
@@ -82,14 +82,14 @@ export function MobileNav({ active }: MobileNavProps) {
             closeLabel={toolT.navClose}
             className="app-nav-sheet w-72 gap-0 p-0"
           >
-            <SheetHeader className="h-16 justify-center border-b border-sidebar-border px-5">
+            <SheetHeader className="min-h-16 shrink-0 justify-center border-b border-sidebar-border ps-5 pe-14 py-2">
               <SheetTitle className="flex items-center gap-3">
                 <BrandMark />
                 <span className="flex flex-col leading-tight text-start">
                   <span className="text-sm font-semibold tracking-tight text-foreground">
                     {siteConfig.name}
                   </span>
-                  <span className="text-[0.7rem] font-normal text-muted-foreground">
+                  <span className="text-xs font-normal text-muted-foreground">
                     {toolT.brandTagline}
                   </span>
                 </span>
@@ -98,7 +98,7 @@ export function MobileNav({ active }: MobileNavProps) {
                 {toolT.brandTagline}
               </SheetDescription>
             </SheetHeader>
-            <div className="flex-1 overflow-y-auto px-3 py-5">
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-5">
               <NavLinks
                 active={active}
                 onNavigate={() => setOpen(false)}

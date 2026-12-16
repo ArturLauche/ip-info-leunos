@@ -1,4 +1,4 @@
-import type { LucideIcon } from "lucide-react";
+import { Search, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { getTranslation, type Locale } from "@/lib/i18n";
@@ -8,11 +8,11 @@ import { getTermsContent } from "@/lib/terms";
 import { canonicalUrl } from "@/lib/site-config";
 import { buildPageBreadcrumbs } from "@/lib/structured-data";
 import {
-  getGroupTitle,
   getNavLabel,
   navGroups,
   type ToolKey,
 } from "@/components/shell/nav-config";
+import { Button } from "@/components/ui/button";
 import { PageStructuredData } from "@/components/page-structured-data";
 import { ToolStructuredData } from "@/components/tool-structured-data";
 
@@ -47,9 +47,6 @@ export function ToolPageShell({
 }: ToolPageShellProps) {
   const toolT = getToolTranslation(locale);
   const coreT = getTranslation(locale);
-  const group = navGroups.find((entry) =>
-    entry.items.some((item) => item.key === active),
-  );
   const activeItem = navGroups
     .flatMap((entry) => entry.items)
     .find((item) => item.key === active);
@@ -74,9 +71,10 @@ export function ToolPageShell({
     active && canonicalPath
       ? `${canonicalUrl(canonicalPath)}#web-application`
       : undefined;
-  const sectionLabel = group ? getGroupTitle(group.id, { tool: toolT }) : "";
   const privacyLabel = getPrivacyContent(locale).navLabel;
   const termsLabel = getTermsContent(locale).navLabel;
+
+  const width = active ? "max-w-6xl" : "max-w-3xl";
 
   return (
     <>
@@ -99,37 +97,34 @@ export function ToolPageShell({
           description={subtitle}
         />
       )}
-      <header
-        className="app-page-header border-b border-border/60"
-      >
-        <div className="app-page-header-inner mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-          <div className="flex min-w-0 items-start gap-3.5 sm:gap-4">
-            <span
-              className="app-page-icon flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-inset ring-primary/20 sm:size-12"
-            >
-              <Icon aria-hidden="true" className="size-5 sm:size-6" />
-            </span>
-            <div className="min-w-0 flex-1">
-              {sectionLabel && (
-                <p className="app-page-eyebrow text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  {sectionLabel}
-                </p>
+      <header className="app-page-header">
+        <div className={`app-page-header-inner mx-auto flex w-full ${width} flex-wrap items-center justify-between gap-3 px-4 pt-6 sm:px-6 sm:pt-8 lg:px-10`}>
+          <div className="min-w-0 flex-1 basis-72">
+            <h1 className="flex items-center gap-2.5 text-[1.375rem] leading-tight font-semibold tracking-tight text-foreground sm:text-[1.625rem]">
+              {active !== "home" && (
+                <Icon aria-hidden className="app-page-icon size-5 shrink-0 text-muted-foreground" />
               )}
-              <h1 className="mt-0.5 text-xl font-semibold tracking-tight text-foreground sm:mt-1 sm:text-3xl">
-                {title}
-              </h1>
-              <p className="app-page-subtitle mt-1.5 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:mt-2 sm:text-[0.95rem]">
-                {subtitle}
-              </p>
-            </div>
+              <span className="min-w-0">{active === "home" ? toolT.navMyIp : title}</span>
+            </h1>
+            <p className="app-page-subtitle mt-1.5 max-w-3xl text-sm leading-relaxed text-muted-foreground">
+              {subtitle}
+            </p>
           </div>
+          {active === "home" && (
+            <Button variant="outline" asChild className="hidden sm:inline-flex">
+              <Link href="/check">
+                <Search aria-hidden />
+                {coreT.checkTitle}
+              </Link>
+            </Button>
+          )}
         </div>
       </header>
 
       <main
         id="main-content"
         tabIndex={-1}
-        className="app-page-main mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8 outline-none"
+        className={`app-page-main mx-auto w-full ${width} flex-1 px-4 pt-5 pb-8 outline-none sm:px-6 sm:pt-6 lg:px-10`}
       >
         {children}
       </main>
@@ -137,7 +132,7 @@ export function ToolPageShell({
       <footer
         className="app-page-footer border-t border-border/60"
       >
-        <div className="app-page-footer-inner mx-auto flex w-full max-w-6xl flex-wrap items-center justify-end gap-4 px-4 py-4 sm:px-6 lg:px-8">
+        <div className={`app-page-footer-inner mx-auto flex w-full ${width} flex-wrap items-center justify-end gap-2 px-4 py-2 sm:px-6 lg:px-10`}>
           <Link
             href="/privacy-policy"
             className="rounded-md px-2 py-2 text-xs text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60"

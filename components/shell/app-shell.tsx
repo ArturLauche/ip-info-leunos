@@ -37,7 +37,7 @@ export function AppShell({ children }: AppShellProps) {
           {t.skipToContent}
         </a>
         <AppSidebar active={active} />
-        <div className="app-content flex min-h-dvh w-full min-w-0 flex-col overflow-x-clip lg:ps-64">
+        <div className="app-content flex min-h-dvh w-full min-w-0 flex-col overflow-x-clip lg:ps-(--rail-width)">
           <MobileNav active={active} />
           <PageTransition className="flex flex-1 flex-col">
             {children}

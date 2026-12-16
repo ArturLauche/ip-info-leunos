@@ -361,6 +361,21 @@ function verifyBrowser() {
     assertHealthy();
   });
 
+  check("keyboard dismissal returns to the search field and language trigger", () => {
+    open("/dns");
+    browser("click", "input[name=q]");
+    browser("press", "Control+k");
+    waitFor("document.activeElement?.getAttribute('role') === 'combobox'");
+    browser("press", "Escape");
+    waitFor("document.activeElement === document.querySelector('input[name=q]')");
+
+    const language = "aside button[aria-haspopup=dialog]";
+    browser("click", language);
+    waitFor("document.activeElement?.getAttribute('aria-controls') === 'language-list'");
+    browser("press", "Escape");
+    waitFor("document.activeElement === document.querySelector('aside button[aria-haspopup=dialog]')");
+  });
+
   check("interrupted route fades keep the live form interactive and retire every header", () => {
     open("/dns");
     browser("press", "Control+k");
@@ -447,6 +462,8 @@ function verifyBrowser() {
   check("offscreen headers stay offscreen on history navigation", () => {
     browser("click", "footer a[href='/privacy-policy']");
     browser("wait", "--url", "**/privacy-policy");
+    // The URL can update while the inert copy of the previous header is fading.
+    waitFor("document.querySelector('.tool-page-current main')?.scrollHeight > innerHeight && !document.querySelector('.tool-route-exit header')");
     evaluate("window.scrollTo({top:document.body.scrollHeight,behavior:'instant'})");
     assert.ok(evaluate("document.querySelector('.app-page-header').getBoundingClientRect().bottom <= 0"));
     evaluate(`(() => {

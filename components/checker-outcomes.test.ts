@@ -42,7 +42,8 @@ describe("CDN result outcomes", () => {
     ["unreachable", { reachable: false, reasonCode: "unreachable" }, "Target unreachable", true],
   ] as const)("shows and announces %s", (_, fixture, label, showIpLookup) => {
     const html = renderResult(CdnChecker, { ...result, ...fixture });
-    expect(html).toContain(`>${label}</p>`);
+    expect(html.match(/<h2[^>]*>([^<]*)<\/h2>/)?.[1]).toBe(label);
+    expect(html).toContain("<bdi>fixture.example</bdi>");
     expectLiveText(html, `Target: fixture.example. ${label}`);
     expect(html.includes(ipLookup)).toBe(showIpLookup);
   });

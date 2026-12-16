@@ -146,9 +146,8 @@ describe("BrowserFingerprint accessibility", () => {
 
     expect(html.split(HASH).length - 1).toBe(1);
     expect(html).toContain(`<span class="sr-only">${HASH}</span>`);
-    expect(html).toMatch(
-      /aria-hidden="true"[^>]*class="[^"]*tool-section-reveal/,
-    );
+    const hiddenGrid = html.match(/<div [^>]*aria-hidden="true"[^>]*>(.*?)<\/div>/)?.[1];
+    expect(hiddenGrid?.match(/data-fingerprint-group/g)).toHaveLength(8);
   });
 
   it("names the algorithm next to the value", () => {

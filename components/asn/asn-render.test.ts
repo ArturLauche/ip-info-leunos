@@ -381,8 +381,8 @@ describe("IxPresenceSection", () => {
     expect(html).toContain("14 connections · 7 exchanges");
     expect(html).toContain("2 of 14 listed");
     // Both presentations exist in the DOM; CSS picks one per breakpoint.
-    expect(html).toContain("md:hidden");
-    expect(html).toContain("md:block");
+    expect(html).toContain("@2xl/asn:hidden");
+    expect(html).toContain("@2xl/asn:block");
   });
 
   it("does not repeat an IPv4 address that PeeringDB also put in the IPv6 field", () => {
@@ -554,6 +554,6 @@ describe("LoadingSkeleton", () => {
     expect(html).toContain("Looking up");
     // Two cards: summary (identity + metrics band) and the tabbed detail card.
     expect(html.match(/data-slot="card"/g)?.length).toBe(2);
-    expect(html).toContain("md:grid-cols-4");
+    expect(html).toContain("@2xl/asn:grid-cols-4");
   });
 });

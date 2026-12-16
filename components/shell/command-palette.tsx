@@ -59,6 +59,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const returnFocus = useRef<HTMLElement | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
   const classification = useMemo(() => classifyQuery(query), [query]);
@@ -93,13 +94,11 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
     [actionItems, pageItems],
   );
 
-  // Reset the query and selection each time the palette opens, and focus input.
+  // Reset the query and selection each time the palette opens.
   useEffect(() => {
     if (!open) return;
     setQuery("");
     setActiveIndex(0);
-    const frame = requestAnimationFrame(() => inputRef.current?.focus());
-    return () => cancelAnimationFrame(frame);
   }, [open]);
 
   // Keep the highlighted row valid as the result set changes while typing.
@@ -116,6 +115,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
   }, [activeIndex]);
 
   const select = (item: ResolvedItem) => {
+    returnFocus.current = null;
     onOpenChange(false);
     router.push(item.href);
   };
@@ -151,7 +151,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
         // suggestions appear beneath it as the user opens or types.
         onMouseMove={() => setActiveIndex(index)}
         className={cn(
-          "flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-start outline-none transition-colors",
+          "flex w-full cursor-pointer items-center gap-3 rounded-md px-2.5 py-2 text-start outline-none",
           isActive
             ? "bg-accent text-accent-foreground"
             : "text-foreground hover:bg-accent/60",
@@ -159,7 +159,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
       >
         <span
           className={cn(
-            "flex size-8 shrink-0 items-center justify-center rounded-md border bg-background transition-colors",
+            "flex size-8 shrink-0 items-center justify-center rounded-md border bg-card",
             isActive ? "border-border" : "border-border/60",
           )}
         >
@@ -185,12 +185,26 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogPortal>
         {/* Plain dim scrim without blur; the surface below is opaque. */}
-        <DialogOverlay className="bg-black/30 backdrop-blur-none" />
+        <DialogOverlay className="command-scrim bg-black/45" />
         <DialogPrimitive.Content
+          onOpenAutoFocus={(event) => {
+            // A shortcut can originate in a query field or either navigation bar.
+            const origin = document.activeElement;
+            returnFocus.current = origin instanceof HTMLElement ? origin : null;
+            event.preventDefault();
+            inputRef.current?.focus({ preventScroll: true });
+          }}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            // A newly opened dialog or a destination page may already have focus.
+            if (document.activeElement === document.body) {
+              returnFocus.current?.focus({ preventScroll: true });
+              returnFocus.current = null;
+            }
+          }}
           className={cn(
             "app-command-panel fixed left-[50%] top-[12dvh] z-50 flex w-full max-w-[calc(100%-2rem)] translate-x-[-50%] flex-col overflow-hidden border bg-popover shadow-lg sm:max-w-xl",
             "max-h-[76dvh] rounded-xl",
-            "tool-overlay data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-98 data-[state=open]:zoom-in-98",
           )}
         >
           <DialogTitle className="sr-only">{t.commandTriggerLabel}</DialogTitle>
@@ -198,12 +212,13 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
             {t.commandPlaceholder}
           </DialogDescription>
 
-          <div className="flex items-center gap-3 border-b border-border/50 px-4">
+          <div className="flex items-center gap-3 border-b border-border px-4 focus-within:border-ring">
             <Search
               className="size-4 shrink-0 text-muted-foreground"
               aria-hidden
             />
             <input
+              name="command"
               ref={inputRef}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
@@ -229,7 +244,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
                 type="button"
                 variant="ghost"
                 size="icon"
-                className="size-11 shrink-0"
+                className="size-8 shrink-0"
                 aria-label={t.commandHintClose}
               >
                 <X aria-hidden="true" />
@@ -242,7 +257,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
             ref={listRef}
             role="listbox"
             aria-label={t.commandPlaceholder}
-            className="min-h-0 max-h-[min(60dvh,24rem)] overflow-y-auto p-2"
+            className="min-h-0 max-h-[min(60dvh,24rem)] overflow-y-auto overscroll-contain p-2"
           >
             {items.length > 0 && (
               <>
@@ -254,7 +269,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
                   >
                     <p
                       id="command-group-actions"
-                      className="px-3 py-1.5 text-[0.7rem] font-semibold uppercase tracking-wider text-muted-foreground/70"
+                      className="px-3 py-1.5 text-xs font-medium text-muted-foreground"
                     >
                       {t.commandGroupActions}
                     </p>
@@ -265,7 +280,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
                   <div role="group" aria-labelledby="command-group-pages">
                     <p
                       id="command-group-pages"
-                      className="px-3 py-1.5 text-[0.7rem] font-semibold uppercase tracking-wider text-muted-foreground/70"
+                      className="px-3 py-1.5 text-xs font-medium text-muted-foreground"
                     >
                       {t.commandGroupPages}
                     </p>
@@ -283,7 +298,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
             </p>
           )}
 
-          <div className="hidden items-center gap-4 border-t border-border/50 px-4 py-2.5 text-xs text-muted-foreground sm:flex">
+          <div className="app-dialog-shortcuts hidden items-center gap-4 border-t border-border/50 px-4 py-2.5 text-xs text-muted-foreground sm:flex">
             <span className="flex items-center gap-1.5">
               <Kbd>↑</Kbd>
               <Kbd>↓</Kbd>

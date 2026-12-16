@@ -21,20 +21,20 @@ export function AppSidebar({ active }: AppSidebarProps) {
 
   return (
     <aside
-      className="app-sidebar fixed inset-y-0 start-0 z-30 hidden w-64 flex-col border-e border-sidebar-border bg-sidebar lg:flex"
+      className="app-sidebar fixed inset-y-0 start-0 z-30 hidden w-(--rail-width) flex-col border-e border-sidebar-border bg-sidebar lg:flex"
       aria-label={toolT.sidebarLabel}
     >
-      <div className="flex h-16 items-center px-5">
+      <div className="flex min-h-18 items-center px-5 py-3">
         <Link
           href="/"
-          className="flex items-center gap-3 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+          className="flex items-center gap-2.5 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
         >
           <BrandMark />
           <span className="flex min-w-0 flex-col leading-tight">
-            <span className="app-brand-wordmark truncate text-sm font-semibold tracking-tight text-foreground">
+            <span className="app-brand-wordmark truncate text-base font-semibold tracking-tight text-foreground">
               {siteConfig.name}
             </span>
-            <span className="text-[0.7rem] text-muted-foreground">
+            <span className="text-xs text-muted-foreground">
               {toolT.brandTagline}
             </span>
           </span>
@@ -45,12 +45,12 @@ export function AppSidebar({ active }: AppSidebarProps) {
         <CommandTrigger />
       </div>
 
-      <div className="flex-1 overflow-y-auto px-3 py-4">
+      <div className="flex-1 overflow-y-auto px-3 py-6">
         <NavLinks active={active} />
       </div>
 
       <div className="border-t border-sidebar-border p-3">
-        <div className="flex items-center justify-between gap-2 px-2">
+        <div className="flex items-center justify-between gap-2">
           <LanguageSelector />
           <ModeToggle
             labels={{

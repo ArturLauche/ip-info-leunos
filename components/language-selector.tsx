@@ -25,8 +25,6 @@ import {
 import { persistLocalePreference } from "@/lib/locale-preference";
 import { cn } from "@/lib/utils";
 
-const PANEL_ID = "language-panel";
-
 /** Drops Latin combining marks so "espanol" can reach Español. */
 function foldDiacritics(value: string): string {
   return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -116,7 +114,7 @@ export function LocaleOptionRow({
       lang={candidate}
       dir={getLocaleDirection(candidate)}
       className={cn(
-        "flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-start outline-none transition-colors",
+        "flex w-full cursor-pointer items-center gap-3 rounded-md px-3 py-2 text-start outline-none",
         isActive
           ? "bg-accent text-accent-foreground"
           : "text-foreground hover:bg-accent/60",
@@ -225,125 +223,119 @@ export function LanguageSelector({ onLocaleSelected }: LanguageSelectorProps) {
   const hasMatches = matches.length > 0;
 
   return (
-    <>
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        onClick={() => setOpen(true)}
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        aria-controls={open ? PANEL_ID : undefined}
-        aria-label={triggerLabel}
-        title={triggerLabel}
-        className={cn("gap-2", isPending && "opacity-70")}
-      >
-        <Globe2 className="size-4" aria-hidden="true" />
-        <span className="max-w-28 truncate" lang={locale}>
-          {currentName}
-        </span>
-      </Button>
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogPrimitive.Trigger asChild>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          aria-label={triggerLabel}
+          title={triggerLabel}
+          className={cn("gap-2", isPending && "opacity-70")}
+        >
+          <Globe2 className="size-4" aria-hidden="true" />
+          <span className="max-w-28 truncate" lang={locale}>
+            {currentName}
+          </span>
+        </Button>
+      </DialogPrimitive.Trigger>
 
-      {/* The switch itself is announced by the shell's LocaleAnnouncer, which
-          stays mounted when this selector is hidden or its sheet closes. */}
+      {/* LocaleAnnouncer stays mounted after the mobile sheet closes. */}
+      <DialogPortal>
+        <DialogOverlay className="bg-black/45" />
+        <DialogPrimitive.Content
+          dir={getLocaleDirection(locale)}
+          className={cn(
+            "app-language-panel fixed left-[50%] top-[12dvh] z-50 flex w-full max-w-[calc(100%-2rem)] translate-x-[-50%] flex-col overflow-hidden border bg-popover shadow-lg sm:max-w-md",
+            "max-h-[76dvh] rounded-xl",
+            "tool-overlay data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-98 data-[state=open]:zoom-in-98",
+          )}
+        >
+          <DialogTitle className="sr-only">{selectorLabel}</DialogTitle>
+          <DialogDescription className="sr-only" lang={locale}>
+            {currentName}
+          </DialogDescription>
 
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogPortal>
-          <DialogOverlay className="bg-black/30 backdrop-blur-none" />
-          <DialogPrimitive.Content
-            id={PANEL_ID}
-            dir={getLocaleDirection(locale)}
-            className={cn(
-              "app-language-panel fixed left-[50%] top-[12dvh] z-50 flex w-full max-w-[calc(100%-2rem)] translate-x-[-50%] flex-col overflow-hidden border bg-popover shadow-lg sm:max-w-md",
-              "max-h-[76dvh] rounded-xl",
-              "tool-overlay data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-98 data-[state=open]:zoom-in-98",
-            )}
-          >
-            <DialogTitle className="sr-only">{selectorLabel}</DialogTitle>
-            <DialogDescription className="sr-only" lang={locale}>
-              {currentName}
-            </DialogDescription>
-
-            <div className="flex items-center gap-3 border-b border-border/50 px-4">
-              <Search
-                className="size-4 shrink-0 text-muted-foreground"
-                aria-hidden
-              />
-              <input
-                ref={inputRef}
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                onKeyDown={handleKeyDown}
-                placeholder={uiCopy.languageSearchPlaceholder}
-                role="combobox"
-                aria-label={uiCopy.languageSearchPlaceholder}
-                aria-expanded={hasMatches}
-                aria-autocomplete="list"
-                aria-controls={hasMatches ? "language-list" : undefined}
-                aria-activedescendant={
-                  activeLocale ? `language-option-${activeLocale}` : undefined
-                }
-                autoComplete="off"
-                autoCapitalize="off"
-                autoCorrect="off"
-                spellCheck={false}
-                className="h-12 min-w-0 w-full bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
-              />
-              <DialogPrimitive.Close asChild>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="size-11 shrink-0"
-                  aria-label={t.commandHintClose}
-                >
-                  <X aria-hidden="true" />
-                </Button>
-              </DialogPrimitive.Close>
-            </div>
-
-            {matches.length > 0 ? (
-              <div
-                id="language-list"
-                ref={listRef}
-                role="listbox"
-                aria-label={selectorLabel}
-                className="min-h-0 overflow-y-auto p-2"
+          <div className="flex items-center gap-3 border-b border-border px-4 focus-within:border-ring">
+            <Search
+              className="size-4 shrink-0 text-muted-foreground"
+              aria-hidden
+            />
+            <input
+              name="language"
+              ref={inputRef}
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              onKeyDown={handleKeyDown}
+              placeholder={uiCopy.languageSearchPlaceholder}
+              role="combobox"
+              aria-label={uiCopy.languageSearchPlaceholder}
+              aria-expanded={hasMatches}
+              aria-autocomplete="list"
+              aria-controls={hasMatches ? "language-list" : undefined}
+              aria-activedescendant={
+                activeLocale ? `language-option-${activeLocale}` : undefined
+              }
+              autoComplete="off"
+              autoCapitalize="off"
+              autoCorrect="off"
+              spellCheck={false}
+              className="h-12 min-w-0 w-full bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
+            />
+            <DialogPrimitive.Close asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="size-8 shrink-0"
+                aria-label={t.commandHintClose}
               >
-                {matches.map((candidate) => (
-                  <LocaleOptionRow
-                    key={candidate}
-                    candidate={candidate}
-                    isActive={candidate === activeLocale}
-                    isCurrent={candidate === locale}
-                    onSelect={selectLocale}
-                    onHighlight={setHighlightedLocale}
-                  />
-                ))}
-              </div>
-            ) : (
-              <LanguageEmptyState />
-            )}
+                <X aria-hidden="true" />
+              </Button>
+            </DialogPrimitive.Close>
+          </div>
 
-            <div className="hidden items-center gap-4 border-t border-border/50 px-4 py-2.5 text-xs text-muted-foreground sm:flex">
-              <span className="flex items-center gap-1.5">
-                <Kbd>↑</Kbd>
-                <Kbd>↓</Kbd>
-                {t.commandHintNavigate}
-              </span>
-              <span className="flex items-center gap-1.5">
-                <Kbd>↵</Kbd>
-                {selectorLabel}
-              </span>
-              <span className="ms-auto flex items-center gap-1.5">
-                <Kbd>esc</Kbd>
-                {t.commandHintClose}
-              </span>
+          {matches.length > 0 ? (
+            <div
+              id="language-list"
+              ref={listRef}
+              role="listbox"
+              aria-label={selectorLabel}
+              className="min-h-0 overflow-y-auto overscroll-contain p-2"
+            >
+              {matches.map((candidate) => (
+                <LocaleOptionRow
+                  key={candidate}
+                  candidate={candidate}
+                  isActive={candidate === activeLocale}
+                  isCurrent={candidate === locale}
+                  onSelect={selectLocale}
+                  onHighlight={setHighlightedLocale}
+                />
+              ))}
             </div>
-          </DialogPrimitive.Content>
-        </DialogPortal>
-      </Dialog>
-    </>
+          ) : (
+            <LanguageEmptyState />
+          )}
+
+          <div className="app-dialog-shortcuts hidden items-center gap-4 border-t border-border/50 px-4 py-2.5 text-xs text-muted-foreground sm:flex">
+            <span className="flex items-center gap-1.5">
+              <Kbd>↑</Kbd>
+              <Kbd>↓</Kbd>
+              {t.commandHintNavigate}
+            </span>
+            <span className="flex items-center gap-1.5">
+              <Kbd>↵</Kbd>
+              {selectorLabel}
+            </span>
+            <span className="ms-auto flex items-center gap-1.5">
+              <Kbd>esc</Kbd>
+              {t.commandHintClose}
+            </span>
+          </div>
+        </DialogPrimitive.Content>
+      </DialogPortal>
+    </Dialog>
   );
 }
 

@@ -25,8 +25,8 @@ export function NavLinks({ active, onNavigate }: NavLinksProps) {
   return (
     <nav className="flex flex-col gap-6" aria-label={toolsLabel}>
       {navGroups.map((group) => (
-        <div key={group.id} className="flex flex-col gap-1">
-          <p className="px-3 pb-1.5 text-[0.7rem] font-semibold uppercase tracking-wider text-muted-foreground/70">
+        <div key={group.id} className="flex flex-col gap-0.5">
+          <p className="px-3 pb-2 text-xs font-medium text-muted-foreground">
             {getGroupTitle(group.id, i18n)}
           </p>
           <NavGroupList
@@ -55,7 +55,7 @@ function NavGroupList({
   const { listRef, setItemRef, view, canAnimate } = useNavHighlight(active);
 
   return (
-    <div ref={listRef} className="relative isolate flex flex-col gap-1">
+    <div ref={listRef} className="relative isolate flex flex-col gap-0.5">
       <span
         className="tool-nav-highlight absolute inset-x-0 top-0 z-0"
         style={{
@@ -78,15 +78,15 @@ function NavGroupList({
             onNavigate={onNavigate}
             aria-current={isActive ? "page" : undefined}
             className={cn(
-              "group relative z-10 flex min-h-11 items-center gap-2.5 rounded-lg py-1 pe-3 ps-3.5 text-sm font-medium outline-none active:bg-sidebar-accent transition-colors duration-(--motion-base) ease-[var(--ease-smooth)] focus-visible:ring-2 focus-visible:ring-ring/60",
+              "group relative z-10 flex min-h-10 items-center gap-2.5 rounded-md px-3 py-1.5 text-sm font-medium lg:min-h-9 pointer-coarse:min-h-11 outline-none active:bg-sidebar-accent transition-colors duration-(--motion-fast) ease-[var(--ease-smooth)] focus-visible:ring-2 focus-visible:ring-ring/60",
               isActive
-                ? "text-foreground"
+                ? "font-semibold text-foreground"
                 : "text-muted-foreground hover:bg-sidebar-accent/45 hover:text-foreground",
               isActive && !view.visible && "tool-nav-item-fallback",
             )}
           >
             <NavIcon icon={item.icon} active={isActive} />
-            <span className="min-w-0 truncate">
+            <span className="min-w-0 [overflow-wrap:anywhere]">
               {getNavLabel(item.key, i18n)}
             </span>
           </Link>
@@ -102,13 +102,13 @@ function NavIcon({ icon: Icon, active }: { icon: NavItem["icon"]; active: boolea
   return (
     <span
       className={cn(
-        "tool-nav-icon flex size-6 shrink-0 items-center justify-center rounded-md",
+        "flex size-4 shrink-0 items-center justify-center",
         active || pending
-          ? "bg-foreground text-background shadow-sm"
-          : "text-muted-foreground/80 group-hover:bg-foreground/5 group-hover:text-foreground",
+          ? "text-foreground"
+          : "text-muted-foreground group-hover:text-foreground",
       )}
     >
-      <Icon className="size-3.5" aria-hidden />
+      <Icon className="size-4" strokeWidth={active ? 2 : 1.75} aria-hidden />
     </span>
   );
 }

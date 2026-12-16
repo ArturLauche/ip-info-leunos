@@ -79,10 +79,10 @@ function AsnIdentity({ result, t, locale }: { result: AsnProfile; t: ToolTransla
       key: "country",
       label: t.asnLabelCountry,
       value: (
-        <span className="inline-flex min-w-0 items-center gap-2">
+        <span className="inline-flex max-w-full min-w-0 items-center gap-1.5">
           <CountryFlag countryCode={code} />
           <span className="min-w-0 break-words">{countryName(code, locale)}</span>
-          <span className="font-mono text-[11px] font-medium text-muted-foreground">{code}</span>
+          <span className="shrink-0 font-mono text-xs font-medium text-muted-foreground">{code}</span>
         </span>
       ),
     });
@@ -111,13 +111,13 @@ function AsnIdentity({ result, t, locale }: { result: AsnProfile; t: ToolTransla
   }
 
   return (
-    <div className="flex flex-col gap-5 p-5 sm:p-6">
+    <div className="flex flex-col gap-4 p-4 @xl/asn:p-5">
       <div className="flex min-w-0 flex-col gap-2">
-        <p className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+        <p className="text-[13px] font-medium text-muted-foreground">
           {t.asnIdentityEyebrow}
         </p>
         <div className="flex items-center gap-1">
-          <h2 className="font-mono text-[1.625rem] leading-none font-semibold tracking-tight text-foreground sm:text-3xl">
+          <h2 className="min-w-0 font-mono text-[1.375rem] [overflow-wrap:anywhere] leading-none font-semibold tracking-tight text-foreground @xl/asn:text-3xl">
             {result.asn}
           </h2>
           <CopyButton
@@ -129,7 +129,7 @@ function AsnIdentity({ result, t, locale }: { result: AsnProfile; t: ToolTransla
           />
         </div>
         <p
-          className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 text-base leading-snug font-medium text-foreground/90 sm:text-lg"
+          className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 text-base leading-snug font-medium text-foreground/90 @xl/asn:text-lg"
           title={handle ? result.name : undefined}
         >
           <span className={cn("min-w-0 break-words", !organisation && "text-muted-foreground")}>
@@ -144,10 +144,16 @@ function AsnIdentity({ result, t, locale }: { result: AsnProfile; t: ToolTransla
       </div>
 
       {facts.length > 0 && (
-        <dl className="flex flex-wrap gap-x-8 gap-y-3 border-t border-border/60 pt-4 sm:gap-x-10">
+        <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,7.25rem),1fr))] gap-3 border-t pt-3 [overflow-wrap:anywhere]">
           {facts.map((fact) => (
-            <div key={fact.key} className="flex min-w-0 max-w-full flex-col gap-1">
-              <dt className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
+            <div
+              key={fact.key}
+              className={cn(
+                "flex min-w-0 max-w-full flex-col gap-1",
+                fact.key === "country" && "@max-sm/asn:col-span-full",
+              )}
+            >
+              <dt className="text-xs font-medium text-muted-foreground">
                 {fact.label}
               </dt>
               <dd className="text-sm font-medium text-foreground">{fact.value}</dd>
@@ -257,7 +263,7 @@ function AsnMetrics({ result, t, locale }: { result: AsnProfile; t: ToolTranslat
   ];
 
   return (
-    <dl className="grid grid-cols-2 gap-px border-t border-border/60 bg-border/60 md:grid-cols-4">
+    <dl className="grid grid-cols-1 min-[300px]:grid-cols-2 gap-px border-t bg-border @2xl/asn:grid-cols-4 [overflow-wrap:anywhere]">
       {metrics.map((metric) => {
         const missing = metric.value === null;
         const empty = metric.value === 0;
@@ -266,7 +272,7 @@ function AsnMetrics({ result, t, locale }: { result: AsnProfile; t: ToolTranslat
           // values stay on one line across a band even when a label wraps.
           <div
             key={metric.key}
-            className="row-span-3 grid min-w-0 grid-rows-subgrid gap-y-1 bg-card px-5 py-3.5 sm:px-6 sm:py-4"
+            className="row-span-3 grid min-w-0 grid-rows-subgrid gap-y-1 bg-card px-4 py-3 @xl/asn:px-5"
           >
             <dt className="flex min-w-0 items-start gap-1.5 self-end text-xs font-medium text-muted-foreground">
               <metric.icon className="mt-px size-3.5 shrink-0 opacity-70" aria-hidden />
@@ -274,8 +280,8 @@ function AsnMetrics({ result, t, locale }: { result: AsnProfile; t: ToolTranslat
             </dt>
             <dd
               className={cn(
-                "text-xl leading-tight tracking-tight tabular-nums sm:text-2xl",
-                missing && "font-normal text-muted-foreground/60",
+                "text-lg leading-tight tracking-tight tabular-nums @xl/asn:text-xl",
+                missing && "font-normal text-muted-foreground",
                 empty && "font-medium text-foreground/60",
                 !missing && !empty && "font-semibold text-foreground",
               )}
@@ -283,7 +289,7 @@ function AsnMetrics({ result, t, locale }: { result: AsnProfile; t: ToolTranslat
               {missing ? "—" : formatNumber(metric.value, locale)}
             </dd>
             {metric.caption ? (
-              <dd className="text-[11px] leading-snug text-muted-foreground tabular-nums">
+              <dd className="text-xs leading-snug text-muted-foreground tabular-nums">
                 {metric.caption}
               </dd>
             ) : (
@@ -300,7 +306,7 @@ function AsnProvenance({ result, t }: { result: AsnProfile; t: ToolTranslation }
   const complete = isCompleteProfile(result);
 
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border/60 bg-muted/30 px-5 py-2.5 text-xs sm:px-6">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border/60 bg-muted/30 px-4 py-2.5 text-xs @xl/asn:px-5">
       <span className="inline-flex items-center gap-1.5 font-medium text-foreground/85">
         {complete ? (
           <CircleCheck className="size-3.5 text-success" aria-hidden />
@@ -309,7 +315,7 @@ function AsnProvenance({ result, t }: { result: AsnProfile; t: ToolTranslation }
         )}
         {complete ? t.asnCompleteData : t.asnPartialData}
       </span>
-      <span aria-hidden className="hidden h-3.5 w-px bg-border sm:block" />
+      <span aria-hidden className="hidden h-3.5 w-px bg-border @xl/asn:block" />
       <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1">
         <span className="text-muted-foreground">{t.asnSourcesLabel}</span>
         <SourceStatusList sources={result.sources} t={t} />
