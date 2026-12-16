@@ -639,6 +639,11 @@ body:has(> .tool-overlay[role='dialog'][data-state='closed']) .app-shell {
     --display-inline-end: max(0.75rem, env(safe-area-inset-right, 0px));
   }
 
+  /* Avoid spending the space for a recovery action on three nested rem gutters. */
+  .app-recovery { padding: 24px 12px; }
+  .app-recovery [data-slot='card'] { padding: 16px; }
+  .app-recovery [data-slot='button'] { padding-inline: 12px; }
+
   .app-mobile-nav {
     height: auto;
     min-height: min(3rem, 64px);

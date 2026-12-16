@@ -49,7 +49,7 @@ export default function GlobalError({
           colorScheme: "light dark",
           color: "CanvasText",
           background: "Canvas",
-          fontFamily: "var(--font-geist-sans), system-ui, sans-serif",
+          fontFamily: "var(--font-geist-sans, system-ui), sans-serif",
         }}
         className={`${GeistSans.variable} ${GeistMono.variable} font-sans antialiased`}
       >
@@ -61,7 +61,7 @@ export default function GlobalError({
             minHeight: "100vh",
             alignItems: "center",
             justifyContent: "center",
-            padding: "2rem 1rem",
+            padding: "min(2rem, 8vw) min(1rem, 4vw)",
             lineHeight: 1.6,
           }}
         >
@@ -70,7 +70,7 @@ export default function GlobalError({
               boxSizing: "border-box",
               width: "100%",
               maxWidth: "28rem",
-              padding: "1.5rem",
+              padding: "min(1.5rem, 5vw)",
               borderRadius: "0.5rem",
               border: "1px solid GrayText",
             }}
@@ -90,7 +90,7 @@ export default function GlobalError({
                 style={{
                   marginTop: "0.5rem",
                   fontSize: "0.75rem",
-                  fontFamily: "var(--font-geist-mono), monospace",
+                  fontFamily: "var(--font-geist-mono, ui-monospace), monospace",
                   opacity: 0.8,
                 }}
               >
@@ -102,7 +102,8 @@ export default function GlobalError({
               onClick={reset}
               style={{
                 marginTop: "1rem",
-                padding: "0.625rem 1.25rem",
+                maxWidth: "100%",
+                padding: "0.625rem min(1.25rem, 5vw)",
                 borderRadius: "0.375rem",
                 border: "1px solid currentColor",
                 background: "CanvasText",

@@ -27,7 +27,7 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
     <main
       id="main-content"
       tabIndex={-1}
-      className="flex flex-1 flex-col items-center justify-center px-4 py-10 outline-none"
+      className="app-recovery flex flex-1 flex-col items-center justify-center px-4 py-10 outline-none"
     >
       <Card className="w-full max-w-md items-start gap-3 p-5 [overflow-wrap:anywhere] sm:p-6">
         <span className="flex size-9 items-center justify-center rounded-lg bg-destructive/10 text-destructive ring-1 ring-inset ring-destructive/20">
@@ -44,7 +44,7 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
             {error.digest}
           </p>
         )}
-        <Button type="button" onClick={reset} className="mt-2 h-auto min-h-9 max-w-full whitespace-normal">
+        <Button type="button" onClick={reset} className="mt-2 h-auto min-h-9 max-w-full whitespace-normal pointer-coarse:min-h-11">
           <RotateCw aria-hidden="true" className="size-4" />
           {t.errorRetry}
         </Button>
