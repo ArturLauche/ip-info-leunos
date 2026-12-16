@@ -1,26 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:gravity="center_vertical"
-    android:minHeight="40dp"
-    android:orientation="horizontal"
-    android:paddingHorizontal="12dp"
-    android:paddingVertical="8dp"
-    android:screenReaderFocusable="true">
+<com.leunos.ipinfo.ui.DetailRow xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Widget.IPInfo.DetailRow"
+    android:paddingHorizontal="@dimen/panel_inset">
 
     <TextView
         android:id="@+id/label"
-        style="@style/Widget.IPInfo.Body"
-        android:layout_width="0dp"
-        android:layout_weight="1"
-        android:textColor="?attr/colorOnSurfaceVariant" />
+        style="@style/Widget.IPInfo.DetailLabel" />
 
     <TextView
         android:id="@+id/value"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:textAppearance="?attr/textAppearanceLabelLarge"
-        android:textColor="?attr/colorOnSurface" />
-</LinearLayout>
+        style="@style/Widget.IPInfo.Tag" />
+</com.leunos.ipinfo.ui.DetailRow>

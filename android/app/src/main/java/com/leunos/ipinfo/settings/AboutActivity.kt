@@ -1,6 +1,7 @@
 package com.leunos.ipinfo.settings
 
 import android.os.Bundle
+import androidx.core.view.isVisible
 import com.leunos.ipinfo.BuildConfig
 import com.leunos.ipinfo.R
 import com.leunos.ipinfo.databinding.ActivityAboutBinding
@@ -28,15 +29,22 @@ class AboutActivity : BaseNativeActivity() {
 
         val fingerprints = PackageIdentity.signingFingerprints(this)
         val fingerprintText = fingerprints.joinToString("\n") { it.chunked(2).joinToString(":").uppercase() }
-        binding.certificateValue.text = fingerprintText.ifEmpty { getString(R.string.value_not_available) }
-        binding.certificateCard.setOnClickListener {
-            if (fingerprints.isNotEmpty()) {
+        // Wrap on whole bytes for comparison, but keep the canonical string for the clipboard.
+        val bytesPerLine = if (resources.configuration.fontScale > 1.3f) 4 else 8
+        binding.certificateValue.text = fingerprintText.lines().joinToString("\n\n") { line ->
+            line.split(':').chunked(bytesPerLine).joinToString("\n") { it.joinToString(":") }
+        }.ifEmpty { getString(R.string.value_not_available) }
+        binding.certificateHint.isVisible = fingerprints.isNotEmpty()
+        if (fingerprints.isNotEmpty()) {
+            if (BuildConfig.DEBUG) binding.certificateHint.setText(R.string.about_certificate_hint_debug)
+            binding.certificateLabel.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_lock, 0, R.drawable.ic_copy, 0)
+            binding.certificateCard.isFocusable = true
+            binding.certificateCard.setOnClickListener {
                 val confirm = ClipboardHelper.copy(this, getString(R.string.about_certificate), fingerprintText, sensitive = false)
                 if (confirm) Snackbar.make(binding.root, R.string.copied_to_clipboard, Snackbar.LENGTH_SHORT).show()
             }
         }
 
-        binding.privacyText.text = getString(R.string.privacy_details)
         binding.licenseValue.setText(R.string.about_license_value)
         binding.sourceButton.setOnClickListener { AppNavigator.openInBrowser(this, ReleaseContract.REPOSITORY_URL) }
         binding.privacyPolicyButton.setOnClickListener { AppNavigator.website(this, "/privacy-policy") }

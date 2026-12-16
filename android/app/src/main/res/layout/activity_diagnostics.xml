@@ -28,13 +28,26 @@
         android:paddingBottom="24dp"
         app:layout_behavior="@string/appbar_scrolling_view_behavior" />
 
-    <com.google.android.material.progressindicator.CircularProgressIndicator
+    <!-- Keep the title and first panel in place even while Android obtains the initial snapshot. -->
+    <LinearLayout
         android:id="@+id/loading"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:contentDescription="@string/loading"
-        app:indicatorSize="28dp"
-        app:trackThickness="3dp"
-        android:indeterminate="true" />
+        style="@style/Widget.IPInfo.PanelBody"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
+        <include layout="@layout/item_diag_intro" />
+
+        <LinearLayout
+            style="@style/Widget.IPInfo.Panel"
+            android:layout_marginTop="16dp">
+            <TextView
+                style="@style/Widget.IPInfo.PanelTitle"
+                android:text="@string/diag_section_overview"
+                app:drawableStartCompat="@drawable/ic_ping" />
+
+            <TextView
+                style="@style/Widget.IPInfo.DetailLabel"
+                android:padding="16dp"
+                android:text="@string/loading" />
+        </LinearLayout>
+    </LinearLayout>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

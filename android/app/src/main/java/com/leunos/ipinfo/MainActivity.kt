@@ -29,6 +29,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.snackbar.Snackbar
 import com.leunos.ipinfo.databinding.ActivityMainBinding
 import com.leunos.ipinfo.navigation.AppNavigator
+import com.leunos.ipinfo.navigation.applyPageTransitions
 import com.leunos.ipinfo.navigation.menuUpdateLabel
 import com.leunos.ipinfo.updates.UpdatePhase
 import com.leunos.ipinfo.updates.UpdateRepository
@@ -250,6 +251,7 @@ class MainActivity : AppCompatActivity(), ShellWebViewClient.Host {
 
     override fun onResume() {
         super.onResume()
+        applyPageTransitions()
         webView?.onResume()
         scheduleThemeSample(THEME_SAMPLE_AFTER_TOUCH_MS)
     }

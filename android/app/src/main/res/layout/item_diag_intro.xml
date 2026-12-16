@@ -13,6 +13,6 @@
 
     <TextView
         style="@style/Widget.IPInfo.PageSubtitle"
-        android:layout_marginBottom="0dp"
+        android:layout_marginBottom="4dp"
         android:text="@string/diag_subtitle" />
 </LinearLayout>

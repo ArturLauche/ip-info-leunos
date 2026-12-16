@@ -45,7 +45,10 @@ class DiagnosticsAdapter(
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         when (val row = getItem(position)) {
             DiagnosticsRow.Intro -> Unit
-            is DiagnosticsRow.Header -> (holder as HeaderHolder).binding.title.text = row.title
+            is DiagnosticsRow.Header -> (holder as HeaderHolder).binding.title.apply {
+                text = row.title
+                setCompoundDrawablesRelativeWithIntrinsicBounds(row.icon, 0, 0, 0)
+            }
             is DiagnosticsRow.Field -> if (holder is StatusHolder) {
                 holder.binding.label.text = row.label
                 holder.binding.value.text = row.value
@@ -74,6 +77,7 @@ class DiagnosticsAdapter(
             binding.value.setTextColor(binding.root.context.getColor(color))
             val copyable = row.copyText != null
             binding.copyIcon.isVisible = copyable
+            binding.root.minimumHeight = if (copyable) binding.root.resources.getDimensionPixelSize(R.dimen.copy_row_height) else 0
             binding.root.setOnClickListener(if (copyable) View.OnClickListener { onCopy(row) } else null)
             binding.root.isClickable = copyable
             binding.root.isFocusable = copyable

@@ -46,22 +46,6 @@
         <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
     </style>
 
-    <style name="Widget.IPInfo.Card" parent="Widget.Material3.CardView.Outlined">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_marginBottom">12dp</item>
-        <item name="cardCornerRadius">8dp</item>
-        <item name="cardElevation">0dp</item>
-        <item name="cardBackgroundColor">?attr/colorSurfaceContainer</item>
-        <item name="strokeColor">?attr/colorOutlineVariant</item>
-    </style>
-
-    <style name="Widget.IPInfo.Data" parent="Widget.IPInfo.Body">
-        <item name="android:fontFamily">monospace</item>
-        <item name="android:textDirection">ltr</item>
-        <item name="android:layout_marginTop">2dp</item>
-    </style>
-
     <style name="Widget.IPInfo.BarAction" parent="">
         <item name="android:layout_width">48dp</item>
         <item name="android:layout_height">48dp</item>
@@ -71,7 +55,8 @@
     </style>
 
     <style name="Widget.IPInfo.PageTitle" parent="Widget.IPInfo.SectionTitle">
-        <item name="android:paddingTop">20dp</item>
+        <item name="android:paddingTop">24dp</item>
+        <item name="android:includeFontPadding">false</item>
         <item name="android:drawablePadding">10dp</item>
         <item name="android:drawableTint">?attr/colorOnSurfaceVariant</item>
         <item name="android:fontFamily">sans-serif-medium</item>
@@ -82,9 +67,9 @@
     </style>
 
     <style name="Widget.IPInfo.PageSubtitle" parent="Widget.IPInfo.Body">
-        <item name="android:layout_marginTop">4dp</item>
-        <item name="android:layout_marginBottom">16dp</item>
-        <item name="android:lineSpacingExtra">2dp</item>
+        <item name="android:layout_marginTop">6dp</item>
+        <item name="android:layout_marginBottom">20dp</item>
+        <item name="android:lineSpacingExtra">3dp</item>
         <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
     </style>
 
@@ -128,7 +113,7 @@
     </style>
 
     <style name="Widget.IPInfo.Button" parent="Widget.Material3.Button">
-        <item name="cornerRadius">8dp</item>
+        <item name="cornerRadius">6dp</item>
         <item name="android:minHeight">48dp</item>
     </style>
 
@@ -137,5 +122,112 @@
         <item name="android:layout_height">1dp</item>
         <item name="android:background">?attr/colorOutlineVariant</item>
         <item name="android:importantForAccessibility">no</item>
+    </style>
+
+    <!-- The site's DetailCard: flat panel, icon/title, ruled label and value pairs. -->
+    <style name="Widget.IPInfo.PanelTitle" parent="Widget.IPInfo.SectionTitle">
+        <item name="android:paddingHorizontal">@dimen/panel_inset</item>
+        <item name="android:paddingVertical">12dp</item>
+        <item name="android:minHeight">44dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:drawableTint">?attr/colorOnSurfaceVariant</item>
+        <item name="android:drawablePadding">10dp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:hyphenationFrequency">full</item>
+    </style>
+
+    <style name="Widget.IPInfo.DetailRow" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingVertical">8dp</item>
+        <item name="android:minHeight">40dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:baselineAligned">false</item>
+        <item name="android:screenReaderFocusable">true</item>
+    </style>
+
+    <style name="Widget.IPInfo.DetailLabel" parent="Widget.IPInfo.Body">
+        <item name="android:textSize">13sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+
+    <style name="Widget.IPInfo.DetailValue" parent="Widget.IPInfo.DetailLabel">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:breakStrategy">simple</item>
+        <item name="android:hyphenationFrequency">none</item>
+    </style>
+
+    <style name="Widget.IPInfo.Identifier" parent="Widget.IPInfo.DetailValue">
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textDirection">ltr</item>
+    </style>
+
+    <style name="Widget.IPInfo.Tag" parent="Widget.IPInfo.DetailValue">
+        <item name="android:background">@drawable/secondary_tag</item>
+        <item name="android:paddingHorizontal">7dp</item>
+        <item name="android:paddingVertical">2dp</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <style name="Widget.IPInfo.Rule" parent="Widget.IPInfo.Divider">
+        <item name="android:background">@color/brand_rule</item>
+    </style>
+
+    <style name="Widget.IPInfo.PanelBody" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:paddingHorizontal">@dimen/panel_inset</item>
+    </style>
+
+    <style name="Widget.IPInfo.Panel" parent="Widget.IPInfo.PanelBody">
+        <item name="android:paddingHorizontal">0dp</item>
+        <item name="android:layout_marginBottom">16dp</item>
+        <item name="android:background">@drawable/detail_panel</item>
+        <item name="android:divider">@drawable/panel_divider</item>
+        <item name="android:showDividers">middle</item>
+    </style>
+
+    <style name="Widget.IPInfo.DetailRow.Ruled">
+        <item name="android:background">@drawable/detail_rule</item>
+    </style>
+
+    <style name="Widget.IPInfo.Option" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingVertical">6dp</item>
+        <item name="switchPadding">12dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <style name="Widget.IPInfo.PanelLink" parent="Widget.Material3.Button.TextButton">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingStart">0dp</item>
+        <item name="android:paddingEnd">0dp</item>
+        <item name="android:gravity">start|center_vertical</item>
+        <item name="cornerRadius">6dp</item>
+    </style>
+
+    <style name="Widget.IPInfo.PanelLink.Ruled">
+        <item name="android:foreground">@drawable/detail_rule</item>
+    </style>
+
+    <style name="Widget.IPInfo.Note" parent="Widget.IPInfo.Hint">
+        <item name="android:lineSpacingExtra">3dp</item>
+        <item name="android:paddingBottom">12dp</item>
+    </style>
+
+    <style name="Widget.IPInfo.Note.Ruled">
+        <item name="android:background">@drawable/detail_rule</item>
     </style>
 </resources>

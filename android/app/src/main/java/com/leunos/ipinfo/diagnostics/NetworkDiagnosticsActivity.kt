@@ -62,17 +62,18 @@ class NetworkDiagnosticsActivity : BaseNativeActivity() {
             }
             popup.show()
         }
-        applyEdgeToEdgeInsets(binding.root, binding.appBar, binding.list)
+        applyEdgeToEdgeInsets(binding.root, binding.appBar, binding.list, binding.loading)
 
         binding.list.layoutManager = LinearLayoutManager(this)
         binding.list.adapter = adapter
+        binding.list.addItemDecoration(DiagnosticsPanels(this, adapter))
         binding.list.itemAnimator = null
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.model.collect { model ->
-                    binding.loading.isVisible = model == null
                     if (model != null) adapter.submitList(listOf(DiagnosticsRow.Intro) + presenter.rows(model)) {
+                        binding.loading.isVisible = false
                         sections = adapter.currentList.filterIsInstance<DiagnosticsRow.Header>()
                         binding.nativeBar.actionSections.isVisible = sections.size > 1
                     }

@@ -1,5 +1,6 @@
 package com.leunos.ipinfo.navigation
 
+import android.graphics.Rect
 import android.os.Bundle
 import android.view.View
 import androidx.activity.enableEdgeToEdge
@@ -28,6 +29,11 @@ abstract class BaseNativeActivity : AppCompatActivity() {
         enableEdgeToEdge()
     }
 
+    override fun onResume() {
+        super.onResume()
+        applyPageTransitions()
+    }
+
     protected fun setUpNavigation(bar: ViewNativeBarBinding) {
         bar.brand.setOnClickListener { AppNavigator.website(this, "/") }
         bar.openNavigation.setOnClickListener {
@@ -45,24 +51,18 @@ abstract class BaseNativeActivity : AppCompatActivity() {
      * Pads the app bar by the status bar / cutout insets and the scrolling content by the navigation
      * bar inset, keeping the content's own padding.
      */
-    protected fun applyEdgeToEdgeInsets(root: View, appBar: View, scrollingContent: View) {
-        val basePadding = intArrayOf(
-            scrollingContent.paddingLeft,
-            scrollingContent.paddingTop,
-            scrollingContent.paddingRight,
-            scrollingContent.paddingBottom,
-        )
+    protected fun applyEdgeToEdgeInsets(root: View, appBar: View, vararg contents: View) {
+        val padding = contents.associateWith { view ->
+            Rect(view.paddingLeft, view.paddingTop, view.paddingRight, view.paddingBottom)
+        }
         ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
             val bars = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.ime(),
             )
             appBar.setPadding(bars.left, bars.top, bars.right, 0)
-            scrollingContent.setPadding(
-                basePadding[0] + bars.left,
-                basePadding[1],
-                basePadding[2] + bars.right,
-                basePadding[3] + bars.bottom,
-            )
+            for ((view, base) in padding) {
+                view.setPadding(base.left + bars.left, base.top, base.right + bars.right, base.bottom + bars.bottom)
+            }
             WindowInsetsCompat.CONSUMED
         }
     }

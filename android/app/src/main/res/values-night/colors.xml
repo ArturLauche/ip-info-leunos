@@ -6,9 +6,12 @@
     <color name="brand_primary">#EDEDED</color>
     <color name="brand_on_primary">#0A0A0A</color>
     <color name="brand_card">#111111</color>
-    <color name="brand_muted">#242424</color>
+    <color name="brand_muted">#191919</color>
     <color name="brand_muted_foreground">#A6A6A6</color>
     <color name="brand_border">#2B2B2B</color>
     <color name="brand_destructive">#FF8585</color>
     <color name="splash_background">#0A0A0A</color>
+    <color name="brand_secondary">#242424</color>
+    <color name="brand_rule">#B32B2B2B</color>
+    <color name="brand_success">#59D9A0</color>
 </resources>

@@ -2,6 +2,7 @@ package com.leunos.ipinfo.diagnostics
 
 import android.content.Context
 import android.text.format.DateFormat
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import com.leunos.ipinfo.R
 import com.leunos.ipinfo.diagnostics.DiagnosticsRow.Field.Presentation
@@ -28,7 +29,7 @@ sealed interface DiagnosticsRow {
 
     data object Intro : DiagnosticsRow { override val id = "intro" }
 
-    data class Header(override val id: String, val title: String) : DiagnosticsRow
+    data class Header(override val id: String, val title: String, @DrawableRes val icon: Int) : DiagnosticsRow
 
     data class Field(
         override val id: String,
@@ -55,7 +56,7 @@ class DiagnosticsPresenter(private val context: Context) {
     fun rows(model: DiagnosticsModel): List<DiagnosticsRow> {
         val rows = ArrayList<DiagnosticsRow>()
         for (section in model.sections) {
-            rows += DiagnosticsRow.Header("section-${section.id.name}", context.getString(sectionTitle(section.id)))
+            rows += DiagnosticsRow.Header("section-${section.id.name}", context.getString(sectionTitle(section.id)), sectionIcon(section.id))
             for (item in section.items) {
                 when (item) {
                     is DiagnosticsItem.Field -> rows += field(item)
@@ -156,6 +157,17 @@ class DiagnosticsPresenter(private val context: Context) {
 
     private fun address(value: Value.Address): String =
         value.prefixLength?.let { "${value.address}/$it" } ?: value.address
+
+    @DrawableRes
+    private fun sectionIcon(id: SectionId) = when (id) {
+        SectionId.OVERVIEW -> R.drawable.ic_ping
+        SectionId.ADDRESSES -> R.drawable.ic_globe
+        SectionId.DNS -> R.drawable.ic_dns
+        SectionId.LINK -> R.drawable.ic_asn
+        SectionId.WIFI -> R.drawable.ic_nav_wifi
+        SectionId.OTHER_NETWORKS -> R.drawable.ic_cdn
+        SectionId.HISTORY -> R.drawable.ic_history
+    }
 
     @StringRes
     private fun sectionTitle(id: SectionId) = when (id) {
