@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/diagnostics_title"
+        style="@style/Widget.IPInfo.PageTitle"
+        app:drawableStartCompat="@drawable/ic_nav_wifi"
+        android:text="@string/diag_title" />
+
+    <TextView
+        style="@style/Widget.IPInfo.PageSubtitle"
+        android:layout_marginBottom="0dp"
+        android:text="@string/diag_subtitle" />
+</LinearLayout>

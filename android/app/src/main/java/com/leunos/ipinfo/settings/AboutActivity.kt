@@ -19,7 +19,7 @@ class AboutActivity : BaseNativeActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityAboutBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        setUpToolbar(binding.toolbar)
+        setUpNavigation(binding.nativeBar)
         applyEdgeToEdgeInsets(binding.root, binding.appBar, binding.scroll)
 
         binding.versionValue.text = getString(R.string.about_version_format, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)

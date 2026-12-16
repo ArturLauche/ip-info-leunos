@@ -62,9 +62,65 @@
         <item name="android:layout_marginTop">2dp</item>
     </style>
 
-    <style name="Widget.IPInfo.Toolbar" parent="Widget.Material3.Toolbar">
-        <item name="titleTextAppearance">@style/TextAppearance.Material3.TitleLarge</item>
-        <item name="android:minHeight">56dp</item>
+    <style name="Widget.IPInfo.BarAction" parent="">
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:padding">12dp</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="tint">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="Widget.IPInfo.PageTitle" parent="Widget.IPInfo.SectionTitle">
+        <item name="android:paddingTop">20dp</item>
+        <item name="android:drawablePadding">10dp</item>
+        <item name="android:drawableTint">?attr/colorOnSurfaceVariant</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="android:textSize">22sp</item>
+        <item name="android:breakStrategy">balanced</item>
+        <item name="android:hyphenationFrequency">full</item>
+    </style>
+
+    <style name="Widget.IPInfo.PageSubtitle" parent="Widget.IPInfo.Body">
+        <item name="android:layout_marginTop">4dp</item>
+        <item name="android:layout_marginBottom">16dp</item>
+        <item name="android:lineSpacingExtra">2dp</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+
+    <style name="ThemeOverlay.IPInfo.Navigation" parent="ThemeOverlay.Material3.DayNight.SideSheetDialog">
+        <item name="sideSheetModalStyle">@style/Widget.IPInfo.SideSheet.Panel</item>
+    </style>
+
+    <style name="Widget.IPInfo.SideSheet.Panel" />
+
+    <style name="Widget.IPInfo.SideSheet" parent="Widget.Material3.SideSheet.Modal">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:elevation">0dp</item>
+        <item name="backgroundTint">?attr/colorSurface</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Material3.Corner.None</item>
+    </style>
+
+    <style name="Widget.IPInfo.NavGroup" parent="Widget.IPInfo.Label">
+        <item name="android:accessibilityHeading">true</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:paddingTop">12dp</item>
+        <item name="android:paddingBottom">4dp</item>
+    </style>
+
+    <style name="Widget.IPInfo.NavRow" parent="Widget.IPInfo.MenuRow">
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:paddingVertical">6dp</item>
+        <item name="android:drawablePadding">10dp</item>
+        <item name="android:letterSpacing">-0.01</item>
+        <item name="android:breakStrategy">balanced</item>
+        <item name="android:hyphenationFrequency">full</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:background">@drawable/navigation_row</item>
+        <item name="android:textColor">@color/navigation_label</item>
+        <item name="android:drawableTint">@color/navigation_label</item>
     </style>
 
     <style name="ShapeAppearance.IPInfo.Control" parent="">

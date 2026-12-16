@@ -29,6 +29,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.snackbar.Snackbar
 import com.leunos.ipinfo.databinding.ActivityMainBinding
 import com.leunos.ipinfo.navigation.AppNavigator
+import com.leunos.ipinfo.navigation.menuUpdateLabel
 import com.leunos.ipinfo.updates.UpdatePhase
 import com.leunos.ipinfo.updates.UpdateRepository
 import com.leunos.ipinfo.util.NetworkReturnWatcher
@@ -205,9 +206,7 @@ class MainActivity : AppCompatActivity(), ShellWebViewClient.Host {
     }
 
     private fun updateAppMenuLabel() {
-        val state = graph.updates.state.value
-        val candidate = state.candidate?.takeIf { state.phase != UpdatePhase.IDLE && graph.updates.updaterEnabled }
-        appMenu?.updateLabel = candidate?.let { getString(R.string.menu_update_available, it.metadata.versionName) }
+        appMenu?.updateLabel = graph.updates.menuUpdateLabel(this)
     }
 
     private fun observeUpdates() {
@@ -341,7 +340,7 @@ class MainActivity : AppCompatActivity(), ShellWebViewClient.Host {
             AppMenuAction.DIAGNOSTICS -> AppNavigator.diagnostics(this)
             AppMenuAction.SETTINGS -> AppNavigator.settings(this)
             AppMenuAction.ABOUT -> AppNavigator.about(this)
-            AppMenuAction.UPDATE -> if (menu.updateLabel != null) AppNavigator.settings(this)
+            AppMenuAction.UPDATE -> if (menu.updateLabel != null) AppNavigator.settings(this, showUpdates = true)
         }
     }
 
@@ -476,7 +475,7 @@ class MainActivity : AppCompatActivity(), ShellWebViewClient.Host {
         if (appMenu?.integrated == false) appMenu?.offer()
         view.evaluateJavascript(ThemeSampler.SCRIPT) { result ->
             ThemeSampler.parse(result)?.let { color ->
-                if (color != palette.background) {
+                if (color != palette.background || graph.preferences.lastWebBackground == 0) {
                     graph.preferences.lastWebBackground = color
                     applyPalette(ChromePalette.forBackground(color))
                 }

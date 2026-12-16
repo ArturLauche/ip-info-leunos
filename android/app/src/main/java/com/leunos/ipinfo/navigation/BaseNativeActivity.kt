@@ -1,29 +1,43 @@
 package com.leunos.ipinfo.navigation
 
-import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import com.google.android.material.appbar.MaterialToolbar
-import com.leunos.ipinfo.MainActivity
+import com.leunos.ipinfo.IpInfoApplication
+import com.leunos.ipinfo.databinding.ViewNativeBarBinding
+import com.leunos.ipinfo.web.ThemeSampler
 
-/**
- * Shared behaviour of the native screens: edge-to-edge insets, toolbar with Up navigation, and a
- * Back/Up that returns to the existing website screen instead of recreating it.
- */
+/** Native tools share the site's header and the last observed site theme, even when offline. */
 abstract class BaseNativeActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge()
+        val background = (application as IpInfoApplication).graph.preferences.lastWebBackground
+        if (background != 0) {
+            delegate.localNightMode = if (ThemeSampler.isLight(background)) {
+                AppCompatDelegate.MODE_NIGHT_NO
+            } else {
+                AppCompatDelegate.MODE_NIGHT_YES
+            }
+        }
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
     }
 
-    protected fun setUpToolbar(toolbar: MaterialToolbar) {
-        setSupportActionBar(toolbar)
-        supportActionBar?.setDisplayHomeAsUpEnabled(true)
+    protected fun setUpNavigation(bar: ViewNativeBarBinding) {
+        bar.brand.setOnClickListener { AppNavigator.website(this, "/") }
+        bar.openNavigation.setOnClickListener {
+            val manager = supportFragmentManager
+            if (!manager.isStateSaved && manager.findFragmentByTag(NativeMenuSheet.TAG) == null) {
+                NativeMenuSheet().showNow(manager, NativeMenuSheet.TAG)
+            }
+        }
+        for (button in listOf(bar.openNavigation, bar.actionRefresh, bar.actionSections)) {
+            button.tooltipText = button.contentDescription
+        }
     }
 
     /**
@@ -38,7 +52,9 @@ abstract class BaseNativeActivity : AppCompatActivity() {
             scrollingContent.paddingBottom,
         )
         ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.ime(),
+            )
             appBar.setPadding(bars.left, bars.top, bars.right, 0)
             scrollingContent.setPadding(
                 basePadding[0] + bars.left,
@@ -48,16 +64,5 @@ abstract class BaseNativeActivity : AppCompatActivity() {
             )
             WindowInsetsCompat.CONSUMED
         }
-    }
-
-    override fun onSupportNavigateUp(): Boolean {
-        // Opened from a launcher shortcut or notification as the first screen: Up leads to the website.
-        if (isTaskRoot) {
-            startActivity(
-                Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP),
-            )
-        }
-        finish()
-        return true
     }
 }

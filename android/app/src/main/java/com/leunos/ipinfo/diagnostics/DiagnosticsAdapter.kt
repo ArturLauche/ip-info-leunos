@@ -25,6 +25,7 @@ class DiagnosticsAdapter(
     }
 
     override fun getItemViewType(position: Int): Int = when (val row = getItem(position)) {
+        DiagnosticsRow.Intro -> TYPE_INTRO
         is DiagnosticsRow.Header -> TYPE_HEADER
         is DiagnosticsRow.Field -> if (row.presentation == Presentation.STATUS) TYPE_STATUS else TYPE_FIELD
         is DiagnosticsRow.Notice -> TYPE_NOTICE
@@ -33,6 +34,7 @@ class DiagnosticsAdapter(
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val inflater = LayoutInflater.from(parent.context)
         return when (viewType) {
+            TYPE_INTRO -> object : RecyclerView.ViewHolder(inflater.inflate(R.layout.item_diag_intro, parent, false)) {}
             TYPE_HEADER -> HeaderHolder(ItemDiagHeaderBinding.inflate(inflater, parent, false))
             TYPE_STATUS -> StatusHolder(ItemDiagStatusBinding.inflate(inflater, parent, false))
             TYPE_FIELD -> FieldHolder(ItemDiagFieldBinding.inflate(inflater, parent, false))
@@ -42,6 +44,7 @@ class DiagnosticsAdapter(
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         when (val row = getItem(position)) {
+            DiagnosticsRow.Intro -> Unit
             is DiagnosticsRow.Header -> (holder as HeaderHolder).binding.title.text = row.title
             is DiagnosticsRow.Field -> if (holder is StatusHolder) {
                 holder.binding.label.text = row.label
@@ -102,5 +105,6 @@ class DiagnosticsAdapter(
         const val TYPE_FIELD = 1
         const val TYPE_NOTICE = 2
         const val TYPE_STATUS = 3
+        const val TYPE_INTRO = 4
     }
 }

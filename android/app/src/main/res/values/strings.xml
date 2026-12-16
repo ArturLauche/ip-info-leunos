@@ -15,6 +15,23 @@
     <string name="value_no">No</string>
     <string name="value_not_available">Not available</string>
     <string name="menu_open">Open app menu</string>
+    <string name="menu_close">Close menu</string>
+    <string name="menu_website_resume">Return to website</string>
+    <string name="menu_overview">Overview</string>
+    <string name="menu_tools">Diagnostics</string>
+    <string name="menu_home">My IP</string>
+    <string name="menu_check">IP Lookup</string>
+    <string name="menu_asn">ASN Lookup</string>
+    <string name="menu_ping">Ping Tester</string>
+    <string name="menu_dns">DNS Lookup</string>
+    <string name="menu_whois">WHOIS Lookup</string>
+    <string name="menu_cdn">CDN Checker</string>
+    <string name="menu_reputation">IP Reputation</string>
+    <string name="diag_subtitle">Connection details from this device. Works offline.</string>
+    <string name="settings_subtitle">Manage updates, permissions and website data.</string>
+    <string name="about_subtitle">Version, signing certificate and privacy.</string>
+    <string name="site_name" translatable="false">IP Info</string>
+    <string name="menu_android" translatable="false">Android</string>
     <string name="menu_website">Website home</string>
     <string name="menu_reload">Reload page</string>
     <string name="menu_diagnostics">Network Diagnostics</string>

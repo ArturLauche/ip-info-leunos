@@ -5,8 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
-import android.view.Menu
-import android.view.MenuItem
+import android.widget.PopupMenu
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.core.view.doOnNextLayout
@@ -45,8 +44,24 @@ class NetworkDiagnosticsActivity : BaseNativeActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityDiagnosticsBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        setUpToolbar(binding.toolbar)
-        supportActionBar?.setDisplayShowTitleEnabled(false)
+        setUpNavigation(binding.nativeBar)
+        binding.nativeBar.actionRefresh.apply {
+            isVisible = true
+            setOnClickListener {
+                viewModel.refresh()
+                refreshAccess()
+            }
+        }
+        binding.nativeBar.actionSections.setOnClickListener { anchor ->
+            val popup = PopupMenu(this, anchor)
+            for (section in sections) {
+                popup.menu.add(section.title).setOnMenuItemClickListener {
+                    jumpTo(section.id)
+                    true
+                }
+            }
+            popup.show()
+        }
         applyEdgeToEdgeInsets(binding.root, binding.appBar, binding.list)
 
         binding.list.layoutManager = LinearLayoutManager(this)
@@ -57,12 +72,9 @@ class NetworkDiagnosticsActivity : BaseNativeActivity() {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.model.collect { model ->
                     binding.loading.isVisible = model == null
-                    if (model != null) adapter.submitList(presenter.rows(model)) {
-                        val headers = adapter.currentList.filterIsInstance<DiagnosticsRow.Header>()
-                        if (headers != sections) {
-                            sections = headers
-                            invalidateOptionsMenu()
-                        }
+                    if (model != null) adapter.submitList(listOf(DiagnosticsRow.Intro) + presenter.rows(model)) {
+                        sections = adapter.currentList.filterIsInstance<DiagnosticsRow.Header>()
+                        binding.nativeBar.actionSections.isVisible = sections.size > 1
                     }
                 }
             }
@@ -72,23 +84,6 @@ class NetworkDiagnosticsActivity : BaseNativeActivity() {
     override fun onResume() {
         super.onResume()
         refreshAccess()
-    }
-
-    override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        menuInflater.inflate(R.menu.menu_diagnostics, menu)
-        val jump = menu.findItem(R.id.action_sections)
-        jump.isVisible = sections.size > 1
-        if (presenter.compactLayout) {
-            jump.setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
-            menu.findItem(R.id.action_refresh).setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
-        }
-        for (section in sections) {
-            jump.subMenu?.add(section.title)?.setOnMenuItemClickListener {
-                jumpTo(section.id)
-                true
-            }
-        }
-        return true
     }
 
     private fun jumpTo(id: String) {
@@ -103,15 +98,6 @@ class NetworkDiagnosticsActivity : BaseNativeActivity() {
                 list.findViewHolderForAdapterPosition(index)?.itemView?.requestFocus()
             }
         }
-    }
-
-    override fun onOptionsItemSelected(item: MenuItem): Boolean = when (item.itemId) {
-        R.id.action_refresh -> {
-            viewModel.refresh()
-            refreshAccess()
-            true
-        }
-        else -> super.onOptionsItemSelected(item)
     }
 
     private fun refreshAccess() {

@@ -11,25 +11,10 @@
         android:layout_height="wrap_content"
         android:background="?attr/colorSurface">
 
-        <com.google.android.material.appbar.MaterialToolbar
-            android:id="@+id/toolbar"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:minHeight="56dp">
+        <include
+            android:id="@+id/native_bar"
+            layout="@layout/view_native_bar" />
 
-            <TextView
-                android:id="@+id/diagnostics_title"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="start|center_vertical"
-                android:accessibilityHeading="true"
-                android:breakStrategy="balanced"
-                android:hyphenationFrequency="full"
-                android:paddingVertical="8dp"
-                android:text="@string/diag_title"
-                android:textAppearance="?attr/textAppearanceTitleLarge"
-                android:textColor="?attr/colorOnSurface" />
-        </com.google.android.material.appbar.MaterialToolbar>
         <View style="@style/Widget.IPInfo.Divider" />
     </com.google.android.material.appbar.AppBarLayout>
 
@@ -39,7 +24,6 @@
         android:layout_height="match_parent"
         android:clipToPadding="false"
         android:paddingStart="16dp"
-        android:paddingTop="4dp"
         android:paddingEnd="16dp"
         android:paddingBottom="24dp"
         app:layout_behavior="@string/appbar_scrolling_view_behavior" />

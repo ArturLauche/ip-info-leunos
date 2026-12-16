@@ -11,7 +11,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.leunos.ipinfo.databinding.SheetQuickMenuBinding
 import com.leunos.ipinfo.navigation.AppNavigator
-import com.leunos.ipinfo.updates.UpdatePhase
+import com.leunos.ipinfo.navigation.menuUpdateLabel
 import kotlinx.coroutines.launch
 
 /** Small native menu that complements (and never duplicates) the website's own navigation. */
@@ -28,15 +28,15 @@ class QuickMenuSheet : BottomSheetDialogFragment() {
         b.rowDiagnostics.setOnClickListener { dismiss(); AppNavigator.diagnostics(requireContext()) }
         b.rowSettings.setOnClickListener { dismiss(); AppNavigator.settings(requireContext()) }
         b.rowAbout.setOnClickListener { dismiss(); AppNavigator.about(requireContext()) }
-        b.rowUpdate.setOnClickListener { dismiss(); AppNavigator.settings(requireContext()) }
+        b.rowUpdate.setOnClickListener { dismiss(); AppNavigator.settings(requireContext(), showUpdates = true) }
 
         val graph = (requireActivity().application as IpInfoApplication).graph
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                graph.updates.state.collect { state ->
-                    val candidate = state.candidate?.takeIf { state.phase != UpdatePhase.IDLE && graph.updates.updaterEnabled }
-                    b.rowUpdate.isVisible = candidate != null
-                    if (candidate != null) b.rowUpdate.text = getString(R.string.menu_update_available, candidate.metadata.versionName)
+                graph.updates.state.collect {
+                    val label = graph.updates.menuUpdateLabel(requireContext())
+                    b.rowUpdate.isVisible = label != null
+                    b.rowUpdate.text = label
                 }
             }
         }

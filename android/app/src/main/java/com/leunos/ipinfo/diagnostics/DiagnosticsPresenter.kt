@@ -26,6 +26,8 @@ enum class NoticeAction { REQUEST_LOCATION_PERMISSION, OPEN_APP_SETTINGS, OPEN_L
 sealed interface DiagnosticsRow {
     val id: String
 
+    data object Intro : DiagnosticsRow { override val id = "intro" }
+
     data class Header(override val id: String, val title: String) : DiagnosticsRow
 
     data class Field(

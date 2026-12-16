@@ -11,12 +11,10 @@
         android:layout_height="wrap_content"
         android:background="?attr/colorSurface">
 
-        <com.google.android.material.appbar.MaterialToolbar
-            android:id="@+id/toolbar"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:minHeight="56dp"
-            app:title="@string/settings_title" />
+        <include
+            android:id="@+id/native_bar"
+            layout="@layout/view_native_bar" />
+
         <View style="@style/Widget.IPInfo.Divider" />
     </com.google.android.material.appbar.AppBarLayout>
 
@@ -27,7 +25,6 @@
         android:clipToPadding="false"
         android:fillViewport="true"
         android:paddingStart="16dp"
-        android:paddingTop="8dp"
         android:paddingEnd="16dp"
         android:paddingBottom="24dp"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
@@ -36,6 +33,15 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical">
+
+            <TextView
+                style="@style/Widget.IPInfo.PageTitle"
+                app:drawableStartCompat="@drawable/ic_nav_settings"
+                android:text="@string/settings_title" />
+
+            <TextView
+                style="@style/Widget.IPInfo.PageSubtitle"
+                android:text="@string/settings_subtitle" />
 
             <!-- App updates -->
             <com.google.android.material.card.MaterialCardView style="@style/Widget.IPInfo.Card">

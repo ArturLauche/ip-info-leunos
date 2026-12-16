@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The mobile site's 32dp globe tile, including the locator dot. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp"
+    android:height="32dp"
+    android:viewportWidth="32"
+    android:viewportHeight="32">
+    <path
+        android:fillColor="@color/brand_foreground"
+        android:pathData="M8,0h16a8,8 0,0 1,8 8v16a8,8 0,0 1,-8 8h-16a8,8 0,0 1,-8 -8v-16a8,8 0,0 1,8 -8" />
+    <path
+        android:strokeColor="@color/brand_background"
+        android:strokeWidth="1.7"
+        android:pathData="M8.75,16a7.25,7.25 0,1 0,14.5 0a7.25,7.25 0,1 0,-14.5 0M8.75,16h14.5M16,8.75a3.8,7.25 0,1 0,0 14.5a3.8,7.25 0,1 0,0 -14.5" />
+    <path
+        android:fillColor="@color/brand_background"
+        android:pathData="M14.1,16a1.9,1.9 0,1 0,3.8 0a1.9,1.9 0,1 0,-3.8 0" />
+</vector>
