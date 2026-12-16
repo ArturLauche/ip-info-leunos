@@ -71,7 +71,8 @@ plain JVM unit tests; instrumentation tests cover the integration points that ne
   uses the device language (English/German) and follows the last observed site theme when available.
   Language and theme controls remain on the website. System Back dismisses the menu before leaving the screen.
   Opening the website from a native launcher shortcut makes it the root of that task once it resumes;
-  an existing WebView is reused rather than replaced. Shortcut targets use literal package names for each
+  an existing WebView is reused rather than replaced. On older native-first stacks, native destinations
+  are brought forward without clearing a WebView. Shortcut targets use literal package names for each
   build variant so the launcher also resolves them in the separate debug app.
 - **Failures.** Offline, DNS, TLS and gateway errors show a native retry screen and offer Network Diagnostics and
   Settings independently of the website. A failed document cannot dismiss its own error. Current WebViews provide

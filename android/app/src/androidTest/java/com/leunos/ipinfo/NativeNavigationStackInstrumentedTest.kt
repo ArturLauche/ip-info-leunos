@@ -50,7 +50,11 @@ class NativeNavigationStackInstrumentedTest {
                 assertFalse(ui { about.isTaskRoot })
                 ui { about.recreate() }
                 val recreated = awaitResumed<AboutActivity>(id, otherThan = about)
-                ui { recreated.choose(row) }
+                val routeSource = if (entry == "settings") {
+                    ui { recreated.choose(R.id.nav_settings) }
+                    awaitResumed<SettingsActivity>(id).also { assertSame(start, it) }
+                } else recreated
+                ui { routeSource.choose(row) }
                 val website = awaitResumed<MainActivity>(id)
                 assertEquals(path, ui { website.intent.getStringExtra(MainActivity.EXTRA_OPEN_PATH) })
                 assertTrue("Main should have no native screens below it", TestUtils.waitFor {
@@ -103,6 +107,29 @@ class NativeNavigationStackInstrumentedTest {
             ui { AppNavigator.about(website) }
             val about = awaitResumed<AboutActivity>(id)
             ui { about.choose(R.id.resume_website) }
+            assertSame(website, awaitResumed<MainActivity>(id))
+            assertSame(webView, ui { website.webView() })
+
+            ui { AppNavigator.settings(website) }
+            assertSame(settings, awaitResumed<SettingsActivity>(id))
+            TestUtils.device.waitForIdle()
+            assertTrue(TestUtils.device.pressBack())
+            assertSame(website, awaitResumed<MainActivity>(id))
+            assertSame(webView, ui { website.webView() })
+        }
+    }
+
+    @Test
+    fun nativeMenuBringsAnOlderDestinationForwardWithoutClearingTheWebsite() = offline {
+        inIsolatedTask<SettingsActivity>(shortcut("settings")) { settings, id ->
+            ui { settings.startActivity(Intent(settings, MainActivity::class.java)) }
+            val website = awaitResumed<MainActivity>(id)
+            val webView = ui { website.webView() }
+            ui { AppNavigator.about(website) }
+            val about = awaitResumed<AboutActivity>(id)
+            ui { about.choose(R.id.nav_settings) }
+            assertSame(settings, awaitResumed<SettingsActivity>(id))
+            ui { settings.choose(R.id.resume_website) }
             assertSame(website, awaitResumed<MainActivity>(id))
             assertSame(webView, ui { website.webView() })
         }

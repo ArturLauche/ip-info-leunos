@@ -68,6 +68,7 @@ class NativeNavigationInstrumentedTest {
                 }
                 assertTrue(TestUtils.waitFor { scenario.state == Lifecycle.State.RESUMED })
                 assertSame(original, scenario.read { it })
+                scenario.onActivity { it.finishAffinity() }
             } finally {
                 instrumentation.removeMonitor(monitor)
             }

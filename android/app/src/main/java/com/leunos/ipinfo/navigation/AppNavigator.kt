@@ -26,16 +26,28 @@ object AppNavigator {
     // A, B, A returns to the original A rather than growing an unbounded navigation stack.
     private const val REUSE = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
 
+    private val nativeScreens = setOf(
+        NetworkDiagnosticsActivity::class.java.name,
+        SettingsActivity::class.java.name,
+        AboutActivity::class.java.name,
+    )
+
     fun diagnostics(context: Context) =
-        context.startActivity(Intent(context, NetworkDiagnosticsActivity::class.java).addFlags(REUSE))
+        context.startActivity(context.nativeIntent(NetworkDiagnosticsActivity::class.java))
 
     fun settings(context: Context, showUpdates: Boolean = false) =
-        context.startActivity(
-            Intent(context, SettingsActivity::class.java).addFlags(REUSE)
-                .putExtra(SettingsActivity.SHOW_UPDATES, showUpdates),
-        )
+        context.startActivity(context.nativeIntent(SettingsActivity::class.java)
+            .putExtra(SettingsActivity.SHOW_UPDATES, showUpdates))
 
-    fun about(context: Context) = context.startActivity(Intent(context, AboutActivity::class.java).addFlags(REUSE))
+    fun about(context: Context) = context.startActivity(context.nativeIntent(AboutActivity::class.java))
+
+    private fun Context.nativeIntent(destination: Class<out BaseNativeActivity>): Intent {
+        val root = (this as? Activity)?.currentTask()?.baseActivity
+        // An older native-first task can hold a WebView above the native destination.
+        val flags = if (root == ComponentName(this, MainActivity::class.java)) REUSE
+        else Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP
+        return Intent(this, destination).addFlags(flags)
+    }
 
     /** Brings the existing website screen forward (no reload) and optionally opens a site path. */
     fun website(activity: Activity, path: String? = null) {
@@ -45,9 +57,9 @@ object AppNavigator {
         path?.let { intent.putExtra(MainActivity.EXTRA_OPEN_PATH, it) }
 
         val before = activity.currentTask()?.takeIf {
+            val root = it.baseActivity
             it.topActivity == activity.componentName &&
-                (it.baseActivity == ComponentName(activity, SettingsActivity::class.java) ||
-                    it.baseActivity == ComponentName(activity, NetworkDiagnosticsActivity::class.java))
+                root != null && root.packageName == activity.packageName && root.className in nativeScreens
         }
         val handoff = if (activity is BaseNativeActivity && before != null) {
             WebsiteHandoff(activity, before, intent)
