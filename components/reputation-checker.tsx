@@ -89,16 +89,14 @@ function riskLabel(level: RiskLevel, t: ToolT) {
 }
 
 function headlineLabel(summary: ReputationSummary, t: ToolT) {
-  if (summary.headline === "no_malicious_activity")
-    return t.reputationHeadlineClean;
+  if (summary.headline === "no_malicious_activity") return t.reputationHeadlineClean;
   return riskLabel(summary.level, t);
 }
 
 function RiskIcon({ level }: { level: RiskLevel }) {
-  if (level === "high")
-    return <ShieldAlert className="size-6 text-destructive" />;
-  if (level === "medium") return <Shield className="size-6 text-warning" />;
-  return <ShieldCheck className="size-6 text-success" />;
+  if (level === "high") return <ShieldAlert className="size-5 text-destructive" />;
+  if (level === "medium") return <Shield className="size-5 text-warning" />;
+  return <ShieldCheck className="size-5 text-success" />;
 }
 
 /**
@@ -107,10 +105,7 @@ function RiskIcon({ level }: { level: RiskLevel }) {
  * matching); falls back to the composed `detail` for label-less observations
  * such as reverse DNS.
  */
-function formatReputationDetail(
-  item: EvidenceItem,
-  ui: UiCopy,
-): string | null {
+function formatReputationDetail(item: EvidenceItem, ui: UiCopy): string | null {
   if (item.detailKey && item.detailValue) {
     // Exhaustive on purpose: a future ReputationDetailLabel must hit the
     // default and render the raw detail, never inherit another label.
@@ -145,9 +140,7 @@ function severityLabel(severity: EvidenceSeverity, t: ToolT) {
   return t.reputationSeverities[severity] ?? severity;
 }
 
-function severityVariant(
-  severity: EvidenceSeverity,
-): "destructive" | "warning" | "secondary" {
+function severityVariant(severity: EvidenceSeverity): "destructive" | "warning" | "secondary" {
   if (severity === "critical" || severity === "high") return "destructive";
   if (severity === "medium") return "warning";
   return "secondary";
@@ -217,59 +210,36 @@ function errorMessage(error: unknown, t: ToolT) {
   return getApiErrorMessage(error, t, t.reputationNetworkError);
 }
 
-function CardHeader({
-  icon: Icon,
-  title,
-}: {
-  icon: typeof Shield;
-  title: string;
-}) {
+function CardHeader({ icon: Icon, title }: { icon: typeof Shield; title: string }) {
   return (
-    <div className="flex items-center gap-2 border-b bg-muted/30 px-5 py-3">
-      <Icon className="size-4 text-primary" aria-hidden="true" />
-      <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-        {title}
-      </p>
+    <div className="flex items-center gap-2 border-b px-4 py-3">
+      <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+      <h2 className="text-sm font-semibold">{title}</h2>
     </div>
   );
 }
 
 function MetaRow({ label, value }: { label: string; value: ReactNode }) {
   return (
-    <div className="grid grid-cols-[110px_1fr] gap-2 text-xs">
+    <div className="grid min-w-0 grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-2 text-xs leading-5 [overflow-wrap:anywhere]">
       <span className="text-muted-foreground">{label}</span>
-      <span className="min-w-0 break-all text-foreground">{value}</span>
+      <span className="min-w-0 text-foreground">{value}</span>
     </div>
   );
 }
 
-function EvidenceCard({
-  item,
-  t,
-  locale,
-}: {
-  item: EvidenceItem;
-  t: ToolT;
-  locale: Locale;
-}) {
+function EvidenceCard({ item, t, locale }: { item: EvidenceItem; t: ToolT; locale: Locale }) {
   const firstSeen = formatDateTime(item.firstSeen, locale);
   const lastSeen = formatDateTime(item.lastSeen, locale);
-  const confidence =
-    item.confidence !== null
-      ? `${formatNumber(item.confidence, locale)}%`
-      : null;
+  const confidence = item.confidence !== null ? `${formatNumber(item.confidence, locale)}%` : null;
   const { ui } = useI18n();
 
   return (
-    <div className="flex flex-col gap-2 border-b px-5 py-4 last:border-b-0">
+    <div className="flex flex-col gap-2 border-b px-4 py-3 last:border-b-0">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm font-semibold text-foreground">
-          {categoryLabel(item.category, t)}
-        </p>
+        <p className="text-sm font-semibold text-foreground">{categoryLabel(item.category, t)}</p>
         <span className="inline-flex items-center gap-2">
-          <Badge variant={severityVariant(item.severity)}>
-            {severityLabel(item.severity, t)}
-          </Badge>
+          <Badge variant={severityVariant(item.severity)}>{severityLabel(item.severity, t)}</Badge>
           {item.adjustedPoints > 0 && (
             <span className="text-xs text-muted-foreground tabular-nums">
               +{formatNumber(item.adjustedPoints, locale)}
@@ -278,24 +248,13 @@ function EvidenceCard({
         </span>
       </div>
 
-      <p className="text-sm leading-relaxed text-foreground">
-        {reasonText(item, t)}
-      </p>
+      <p className="text-sm leading-relaxed text-foreground">{reasonText(item, t)}</p>
 
-      <div className="app-reputation-evidence-meta grid grid-cols-1 gap-x-6 gap-y-2 rounded-md bg-muted/30 px-3 py-2.5 sm:grid-cols-2">
-        <MetaRow
-          label={t.reputationFieldSource}
-          value={sourceName(item.sourceId)}
-        />
-        {confidence !== null && (
-          <MetaRow label={t.reputationFieldConfidence} value={confidence} />
-        )}
-        {firstSeen !== null && (
-          <MetaRow label={t.reputationFieldFirstSeen} value={firstSeen} />
-        )}
-        {lastSeen !== null && (
-          <MetaRow label={t.reputationFieldLastSeen} value={lastSeen} />
-        )}
+      <div className="app-reputation-evidence-meta grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2">
+        <MetaRow label={t.reputationFieldSource} value={sourceName(item.sourceId)} />
+        {confidence !== null && <MetaRow label={t.reputationFieldConfidence} value={confidence} />}
+        {firstSeen !== null && <MetaRow label={t.reputationFieldFirstSeen} value={firstSeen} />}
+        {lastSeen !== null && <MetaRow label={t.reputationFieldLastSeen} value={lastSeen} />}
         {typeof item.reportCount === "number" && (
           <MetaRow
             label={t.reputationFieldReports}
@@ -309,16 +268,10 @@ function EvidenceCard({
           />
         )}
         {item.malwareFamily && (
-          <MetaRow
-            label={t.reputationFieldMalware}
-            value={item.malwareFamily}
-          />
+          <MetaRow label={t.reputationFieldMalware} value={item.malwareFamily} />
         )}
         {item.detail && (
-          <MetaRow
-            label={t.reputationFieldDetail}
-            value={formatReputationDetail(item, ui)}
-          />
+          <MetaRow label={t.reputationFieldDetail} value={formatReputationDetail(item, ui)} />
         )}
         {item.raw && (
           <MetaRow
@@ -343,21 +296,13 @@ function ContextCell({
   secondary?: string;
 }) {
   return (
-    <div>
-      <div className="flex items-center gap-2 text-muted-foreground">
-        <Icon className="size-4 text-primary" aria-hidden="true" />
-        <p className="text-xs font-semibold uppercase tracking-wider">
-          {label}
-        </p>
+    <div className="min-w-0 bg-card px-4 py-3 [overflow-wrap:anywhere]">
+      <div className="flex items-center gap-1.5 text-muted-foreground">
+        <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        <p className="text-[13px] font-medium">{label}</p>
       </div>
-      <p className="mt-1.5 text-sm font-semibold break-words text-foreground">
-        {primary}
-      </p>
-      {secondary && (
-        <p className="mt-0.5 text-xs break-words text-muted-foreground">
-          {secondary}
-        </p>
-      )}
+      <p className="mt-1 text-sm font-medium text-foreground">{primary}</p>
+      {secondary && <p className="mt-0.5 text-xs break-words text-muted-foreground">{secondary}</p>}
     </div>
   );
 }
@@ -369,9 +314,7 @@ function filterEvidence(items: EvidenceItem[], filter: EvidenceFilter) {
     return items.filter((item) => MAIL_SECTION_CATEGORIES.has(item.category));
   }
   if (filter === "network") {
-    return items.filter((item) =>
-      NETWORK_SECTION_CATEGORIES.has(item.category),
-    );
+    return items.filter((item) => NETWORK_SECTION_CATEGORIES.has(item.category));
   }
   if (filter === "threats") {
     return items.filter(
@@ -395,7 +338,7 @@ function EvidenceList({
   locale: Locale;
 }) {
   if (items.length === 0) {
-    return <p className="px-5 py-4 text-sm text-muted-foreground">{empty}</p>;
+    return <p className="px-4 py-3 text-sm text-muted-foreground">{empty}</p>;
   }
   return (
     <>
@@ -442,13 +385,11 @@ function SourceRow({
   locale: Locale;
 }) {
   const definition = getReputationSource(sourceId);
-  const description = definition
-    ? t.reputationSourceDescriptions[sourceId]
-    : undefined;
+  const description = definition ? t.reputationSourceDescriptions[sourceId] : undefined;
 
   return (
-    <li className="flex flex-col gap-1 border-b px-5 py-3 last:border-b-0">
-      <span className="flex items-center justify-between gap-2">
+    <li className="flex flex-col gap-1 border-b px-4 py-3 last:border-b-0">
+      <span className="flex flex-wrap items-center justify-between gap-2 [overflow-wrap:anywhere]">
         <span className="min-w-0 text-sm font-medium text-foreground">
           {definition?.name ?? sourceId}
           {points ? (
@@ -457,14 +398,10 @@ function SourceRow({
             </span>
           ) : null}
         </span>
-        <Badge variant={stateVariant(status)} className="shrink-0">
-          {stateLabel(status, t)}
-        </Badge>
+        <Badge variant={stateVariant(status)}>{stateLabel(status, t)}</Badge>
       </span>
       {description && (
-        <span className="text-xs leading-relaxed text-muted-foreground">
-          {description}
-        </span>
+        <span className="text-xs leading-relaxed text-muted-foreground">{description}</span>
       )}
     </li>
   );
@@ -502,14 +439,12 @@ export function ReputationChecker({ initialIp = "" }: ReputationCheckerProps) {
   }, [result]);
 
   const sourcePoints = useMemo(
-    () =>
-      result ? pointsBySource(result.contributions) : new Map<string, number>(),
+    () => (result ? pointsBySource(result.contributions) : new Map<string, number>()),
     [result],
   );
 
   const aggregationNotes = useMemo(
-    () =>
-      result?.contributions.filter((c) => c.sourceId === "aggregation") ?? [],
+    () => result?.contributions.filter((c) => c.sourceId === "aggregation") ?? [],
     [result],
   );
 
@@ -527,14 +462,16 @@ export function ReputationChecker({ initialIp = "" }: ReputationCheckerProps) {
 
   const noChecks = result?.coverage.checkedCount === 0;
   const verdict = result
-    ? noChecks ? t.reputationFactUnavailable : headlineLabel(result, t)
+    ? noChecks
+      ? t.reputationFactUnavailable
+      : headlineLabel(result, t)
     : null;
   const coverage = result
     ? coverageText(result.coverage.checkedCount, result.coverage.unavailableCount, t, locale)
     : null;
 
   return (
-    <div className="flex w-full flex-col gap-6">
+    <div className="flex w-full flex-col gap-4">
       <ToolSearchForm
         initialValue={querySync.query}
         syncKey={querySync.revision}
@@ -543,7 +480,9 @@ export function ReputationChecker({ initialIp = "" }: ReputationCheckerProps) {
         submitLabel={t.reputationCheckButton}
         loadingLabel={t.reputationChecking}
         loading={loading}
-        resultMessage={result ? `${t.reputationTitle}: ${result.ip}. ${verdict}. ${coverage}.` : undefined}
+        resultMessage={
+          result ? `${t.reputationTitle}: ${result.ip}. ${verdict}. ${coverage}.` : undefined
+        }
         onCancel={cancel}
         cancelLabel={t.cancelLookup}
         onSubmit={run}
@@ -558,70 +497,58 @@ export function ReputationChecker({ initialIp = "" }: ReputationCheckerProps) {
       )}
 
       {loading && (
-        <div className="flex flex-col gap-6" role="status" aria-busy="true">
+        <div className="flex flex-col gap-4" role="status" aria-busy="true">
           <span className="sr-only">{t.reputationChecking}</span>
-          <Skeleton className="h-28 rounded-xl" aria-hidden="true" />
-          <div
-            className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
-            aria-hidden="true"
-          >
-            {Array.from({ length: 4 }).map((_, index) => (
-              <Skeleton key={index} className="h-24 rounded-xl" />
-            ))}
-          </div>
-          <Skeleton className="h-48 rounded-xl" aria-hidden="true" />
-          <Skeleton className="h-48 rounded-xl" aria-hidden="true" />
+          <Skeleton className="h-44 rounded-lg" aria-hidden="true" />
+          <Skeleton className="h-20 rounded-lg" aria-hidden="true" />
+          <Skeleton className="h-48 rounded-lg" aria-hidden="true" />
+          <Skeleton className="h-48 rounded-lg" aria-hidden="true" />
         </div>
       )}
 
-      {error && (
-        <ErrorPanel message={error} onRetry={retry} retryLabel={t.errorRetry} />
-      )}
+      {error && <ErrorPanel message={error} onRetry={retry} retryLabel={t.errorRetry} />}
 
       {result && evidenceGroups && (
-        <div className="tool-reveal flex flex-col gap-6">
+        <div className="flex flex-col gap-4">
           {/* Verdict */}
           <Card className="gap-0 overflow-hidden py-0">
-            <div className="flex flex-wrap items-center gap-3 px-5 pt-5 pb-2">
+            <div className="flex flex-wrap items-center gap-2 px-4 pt-4 pb-1.5">
               {noChecks ? (
-                <Shield className="size-6 text-warning" aria-hidden="true" />
+                <Shield className="size-5 text-warning" aria-hidden="true" />
               ) : (
                 <RiskIcon level={result.level} />
               )}
-              <p className="font-mono text-lg font-semibold break-all text-foreground">
+              <h2 className="font-mono text-lg font-semibold break-all tracking-tight">
                 {result.ip}
-              </p>
-              <Badge variant={noChecks ? "warning" : riskVariant(result.level)} className="uppercase">
-                {verdict}
-              </Badge>
+              </h2>
+              <Badge variant={noChecks ? "warning" : riskVariant(result.level)}>{verdict}</Badge>
             </div>
-            <p className="px-5 pb-4 text-sm text-muted-foreground">{coverage}</p>
+            <p className="px-4 pb-3 text-sm text-muted-foreground">{coverage}</p>
             {result.contextCategories.length > 0 && (
-              <p className="px-5 pb-5 text-sm text-muted-foreground">
-                {result.contextCategories
-                  .map((category) => categoryLabel(category, t))
-                  .join(" · ")}
+              <p className="px-4 pb-3 text-sm text-muted-foreground">
+                {result.contextCategories.map((category) => categoryLabel(category, t)).join(" · ")}
               </p>
             )}
-            <dl className="app-reputation-verdict-stats grid grid-cols-2 gap-4 border-t bg-muted/30 px-5 py-4 sm:grid-cols-3">
+            <dl className="app-reputation-verdict-stats grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-3 border-t bg-muted/30 px-4 py-3 [overflow-wrap:anywhere]">
               <div>
-                <dt className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <dt className="text-xs font-medium text-muted-foreground">
                   {t.reputationScoreLabel}
                 </dt>
                 <dd className="mt-1 text-base font-semibold text-foreground tabular-nums">
-                  {result.score}/100
+                  {result.score}
+                  <span className="text-xs font-normal text-muted-foreground">/100</span>
+                  {result.rawScore > result.score && (
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      {formatTemplate(t.reputationScoreCapped, {
+                        count: result.rawScore,
+                      })}
+                    </p>
+                  )}
                 </dd>
-                {result.rawScore > result.score && (
-                  <p className="mt-0.5 text-[11px] text-muted-foreground">
-                    {formatTemplate(t.reputationScoreCapped, {
-                      count: result.rawScore,
-                    })}
-                  </p>
-                )}
               </div>
               {result.coverage.matchedCount > 0 && (
                 <div>
-                  <dt className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  <dt className="text-xs font-medium text-muted-foreground">
                     {t.reputationFactMatched}
                   </dt>
                   <dd className="mt-1 text-sm font-semibold text-foreground tabular-nums">
@@ -630,7 +557,7 @@ export function ReputationChecker({ initialIp = "" }: ReputationCheckerProps) {
                 </div>
               )}
               <div>
-                <dt className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <dt className="text-xs font-medium text-muted-foreground">
                   {t.reputationFactCheckedAt}
                 </dt>
                 <dd className="mt-1 text-sm font-semibold break-words text-foreground">
@@ -641,8 +568,8 @@ export function ReputationChecker({ initialIp = "" }: ReputationCheckerProps) {
           </Card>
 
           {/* Context */}
-          <Card className="p-5">
-            <div className="app-reputation-context grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <Card className="overflow-hidden p-0">
+            <div className="app-reputation-context grid grid-cols-1 gap-px bg-border sm:grid-cols-2 xl:grid-cols-4">
               <ContextCell
                 icon={MapPin}
                 label={t.reputationGeoLabel}
@@ -651,9 +578,7 @@ export function ReputationChecker({ initialIp = "" }: ReputationCheckerProps) {
                     <span className="inline-flex items-center gap-1.5">
                       <CountryFlag countryCode={result.geo.countryCode} />
                       <span className="min-w-0">
-                        {[result.geo.city, result.geo.country]
-                          .filter(Boolean)
-                          .join(", ") || "-"}
+                        {[result.geo.city, result.geo.country].filter(Boolean).join(", ") || "-"}
                       </span>
                     </span>
                   ) : (
@@ -666,18 +591,14 @@ export function ReputationChecker({ initialIp = "" }: ReputationCheckerProps) {
                 icon={Waypoints}
                 label={t.reputationNetworkLabel}
                 primary={result.network?.as || "-"}
-                secondary={
-                  result.network?.isp || result.network?.org || undefined
-                }
+                secondary={result.network?.isp || result.network?.org || undefined}
               />
               <ContextCell
                 icon={Network}
                 label={t.reputationConnectionLabel}
                 primary={
                   result.networkContext
-                    ? baseT.connectionTypes[
-                        result.networkContext.connectionType
-                      ]
+                    ? baseT.connectionTypes[result.networkContext.connectionType]
                     : "-"
                 }
                 secondary={result.networkContext?.reverse || undefined}
@@ -708,22 +629,24 @@ export function ReputationChecker({ initialIp = "" }: ReputationCheckerProps) {
           <Card className="gap-0 overflow-hidden py-0">
             <CardHeader icon={ListChecks} title={t.reputationSectionSummary} />
             <Tabs
+              className="gap-0"
               value={filter}
               onValueChange={(value) => setFilter(value as EvidenceFilter)}
             >
-              <div className="border-b px-5 py-3">
-                <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1">
+              <div className="border-b p-2">
+                <TabsList
+                  aria-label={t.reputationSectionSummary}
+                  className="app-reputation-tabs grid h-auto w-full grid-cols-1 gap-1 min-[360px]:grid-cols-2 sm:grid-cols-4 [&>button]:h-full [&>button]:min-h-8 [&>button]:whitespace-normal [&>button]:[overflow-wrap:anywhere]"
+                >
                   <TabsTrigger value="all">
-                    {t.reputationFilterAll} (
-                    {formatNumber(evidenceGroups.all.length, locale)})
+                    {t.reputationFilterAll} ({formatNumber(evidenceGroups.all.length, locale)})
                   </TabsTrigger>
                   <TabsTrigger value="threats">
                     {t.reputationSectionThreats} (
                     {formatNumber(evidenceGroups.threats.length, locale)})
                   </TabsTrigger>
                   <TabsTrigger value="mail">
-                    {t.reputationSectionMail} (
-                    {formatNumber(evidenceGroups.mail.length, locale)})
+                    {t.reputationSectionMail} ({formatNumber(evidenceGroups.mail.length, locale)})
                   </TabsTrigger>
                   <TabsTrigger value="network">
                     {t.reputationSectionNetwork} (
@@ -797,11 +720,12 @@ export function ReputationChecker({ initialIp = "" }: ReputationCheckerProps) {
                     ))}
                   </ul>
                 )}
-                <div className="px-5 py-2">
+                <div className="px-4 py-2">
                   <Button
                     type="button"
                     variant="ghost"
                     size="sm"
+                    className="h-auto min-h-8 max-w-full whitespace-normal"
                     aria-expanded={showHiddenSources}
                     onClick={() => setShowHiddenSources((value) => !value)}
                   >
@@ -819,16 +743,14 @@ export function ReputationChecker({ initialIp = "" }: ReputationCheckerProps) {
               </div>
             )}
             {aggregationNotes.length > 0 && (
-              <div className="border-t px-5 py-3">
+              <div className="border-t px-4 py-3">
                 {aggregationNotes.map((note, index) => (
                   <p
                     key={`${note.reason}-${index}`}
                     className="text-xs leading-relaxed text-muted-foreground"
                   >
                     {t.reputationReasons[note.reason] ?? note.reason}{" "}
-                    <span className="tabular-nums">
-                      +{formatNumber(note.points, locale)}
-                    </span>
+                    <span className="tabular-nums">+{formatNumber(note.points, locale)}</span>
                   </p>
                 ))}
               </div>

@@ -403,6 +403,7 @@ class MainActivity : AppCompatActivity(), ShellWebViewClient.Host {
             retryButton.setTextColor(p.onPrimary)
             diagnosticsButton.strokeColor = ColorStateList.valueOf(p.border)
             diagnosticsButton.setTextColor(p.foreground)
+            diagnosticsButton.iconTint = ColorStateList.valueOf(p.foreground)
             settingsButton.setTextColor(p.muted)
         }
     }

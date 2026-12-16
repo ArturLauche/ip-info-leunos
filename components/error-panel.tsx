@@ -14,7 +14,7 @@ interface ErrorPanelProps {
 export function ErrorPanel({ message, onRetry, retryLabel }: ErrorPanelProps) {
   const showRetry = Boolean(onRetry && retryLabel);
   return (
-    <Alert variant="destructive" className="tool-section-reveal">
+    <Alert variant="destructive">
       <TriangleAlert />
       <AlertDescription
         className={

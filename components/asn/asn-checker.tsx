@@ -107,7 +107,7 @@ export function AsnChecker({ initialAsn = "" }: AsnCheckerProps) {
     : "";
 
   return (
-    <div className="flex w-full flex-col gap-5">
+    <div className="@container/asn flex w-full flex-col gap-5">
       <ToolSearchForm
         initialValue={querySync.query}
         syncKey={querySync.revision}
@@ -135,9 +135,7 @@ export function AsnChecker({ initialAsn = "" }: AsnCheckerProps) {
       {error && <LookupError message={error} onRetry={inputError ? undefined : retry} t={t} />}
 
       {result && !result.found && (
-        <div className="tool-reveal">
-          <NotFoundState result={result} t={t} />
-        </div>
+        <NotFoundState result={result} t={t} />
       )}
 
       {result && result.found && (

@@ -130,7 +130,7 @@ export function DnsChecker({ initialTarget = "" }: DnsCheckerProps) {
   const presentation = result ? getDnsResultPresentation(result, t, ui) : null;
 
   return (
-    <div className="flex w-full flex-col gap-6">
+    <div className="flex w-full flex-col gap-4">
       <ToolSearchForm
         initialValue={querySync.query}
         syncKey={querySync.revision}
@@ -184,16 +184,16 @@ export function DnsChecker({ initialTarget = "" }: DnsCheckerProps) {
             </Alert>
           )}
 
-          <div className="border-b pb-4">
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1 border-b pb-3">
+            <p className="text-[13px] font-medium text-muted-foreground">
               {t.resolvedAddresses}
             </p>
-            <ul className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1.5">
+            <ul className="flex flex-wrap gap-x-4 gap-y-1.5">
               {result.addresses.length > 0 ? (
                 result.addresses.map((address) => (
                   <li
                     key={`${address.address}-${address.family}`}
-                    className="min-w-0 font-mono text-xs break-all text-foreground"
+                    className="min-w-0 font-mono text-[13px] break-all text-foreground"
                   >
                     {address.address}
                     <span className="ms-1.5 text-muted-foreground">
@@ -220,18 +220,17 @@ export function DnsChecker({ initialTarget = "" }: DnsCheckerProps) {
           )}
 
           <div>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <p className="mb-2 text-[13px] font-medium text-muted-foreground">
               {t.recordDetails}
             </p>
             {visibleRecords.length > 0 ? (
               <div
-                key={selectedType}
-                className="overflow-hidden rounded-lg border motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-(--motion-base)"
+                className="overflow-hidden rounded-lg border"
               >
-                <Table>
+                <Table className="table-fixed">
                   <TableHeader>
                     <TableRow className="bg-muted/40 hover:bg-muted/40">
-                      <TableHead className="w-24">{t.dnsTableType}</TableHead>
+                      <TableHead className="w-20 sm:w-24">{t.dnsTableType}</TableHead>
                       <TableHead>{t.dnsTableValue}</TableHead>
                     </TableRow>
                   </TableHeader>
@@ -243,7 +242,7 @@ export function DnsChecker({ initialTarget = "" }: DnsCheckerProps) {
                             {record.type}
                           </Badge>
                         </TableCell>
-                        <TableCell className="font-mono text-xs break-all whitespace-normal text-foreground">
+                        <TableCell className="font-mono text-[13px] break-all whitespace-normal text-foreground">
                           {formatDnsRecordValue(record)}
                         </TableCell>
                       </TableRow>
@@ -253,8 +252,7 @@ export function DnsChecker({ initialTarget = "" }: DnsCheckerProps) {
               </div>
             ) : (
               <p
-                key={selectedType}
-                className="text-sm text-muted-foreground motion-safe:animate-in motion-safe:fade-in motion-safe:duration-(--motion-base)"
+                className="text-sm text-muted-foreground"
               >
                 {t.dnsNoRecords}
               </p>
@@ -288,8 +286,9 @@ export function DnsChecker({ initialTarget = "" }: DnsCheckerProps) {
 
           {showRaw && (
             <pre
+              dir="ltr"
               id="dns-raw-result"
-              className="tool-section-reveal max-h-96 overflow-auto rounded-lg border bg-muted/40 p-3 font-mono text-xs text-foreground"
+              className="max-h-96 overflow-auto overscroll-contain rounded-md border bg-muted p-4 font-mono text-xs text-foreground"
               tabIndex={0}
             >
               {JSON.stringify(visibleRecords, null, 2)}
@@ -319,7 +318,7 @@ function DnsTypeFilter({
     useSegmentHighlight(selectedType);
 
   return (
-    <div ref={containerRef} className="relative isolate w-fit max-w-full">
+    <div ref={containerRef} className="relative isolate w-fit max-w-full rounded-md bg-muted p-1">
       <span
         className="tool-segment-highlight"
         style={{
@@ -338,7 +337,7 @@ function DnsTypeFilter({
         type="single"
         value={selectedType}
         onValueChange={(value) => value && onSelect(value)}
-        variant="outline"
+        variant="default"
         size="default"
         className="relative z-10 flex-wrap gap-0 border-0 bg-transparent p-0 shadow-none"
       >
@@ -347,7 +346,7 @@ function DnsTypeFilter({
             key={type}
             value={type}
             className={cn(
-              "relative z-10 font-mono transition-[color,background-color,box-shadow,border-color] duration-(--motion-base) ease-[var(--ease-smooth)]",
+              "relative z-10 h-8 flex-none rounded-sm px-3 font-mono text-[13px] transition-colors",
               view.visible &&
                 "data-[state=on]:border-transparent data-[state=on]:bg-transparent data-[state=on]:text-foreground data-[state=on]:shadow-none",
             )}

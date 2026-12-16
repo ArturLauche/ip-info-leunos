@@ -25,8 +25,7 @@ class RouteBoundary extends Component<RouteProps & { pathname: string }> {
   getSnapshotBeforeUpdate(previous: Readonly<typeof this.props>): Snapshot {
     if (previous.pathname === this.props.pathname || reducedMotion()) return null;
 
-    // Only ToolPageShell's presentation-only title band opts in. Its size is
-    // independent of result count and it contains no controls or live regions.
+    // Snapshot only the title band. Its inert copy never receives focus.
     const header = this.current.current?.querySelector<HTMLElement>(":scope > .app-page-header");
     if (!header) return null;
     const rect = header.getBoundingClientRect();
@@ -46,18 +45,16 @@ class RouteBoundary extends Component<RouteProps & { pathname: string }> {
   private clear = () => {
     window.clearTimeout(this.deadline);
     this.layer.current?.replaceChildren();
-    this.current.current?.removeAttribute("data-arriving");
   };
 
   componentDidUpdate(previous: Readonly<typeof this.props>, _: unknown, copy: Snapshot) {
     if (previous.pathname === this.props.pathname) return;
     this.clear();
     if (reducedMotion()) return;
-    this.deadline = window.setTimeout(this.clear, CLEANUP_DEADLINE_MS);
-    this.current.current?.setAttribute("data-arriving", "");
     const layer = this.layer.current;
     if (!copy || !layer) return;
     layer.append(copy);
+    this.deadline = window.setTimeout(this.clear, CLEANUP_DEADLINE_MS);
     // A user stylesheet may suppress or pause the exit. Never leave a frozen
     // band covering the live heading, including when no end event is sent.
     const exit = copy.getAnimations?.().find((animation) => animation.playState === "running");

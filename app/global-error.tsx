@@ -31,9 +31,7 @@ export default function GlobalError({
   useEffect(() => {
     setLocale(
       readClientLocalePreference() ??
-        resolveLocale(
-          navigator.languages?.join(",") ?? navigator.language ?? null,
-        ),
+        resolveLocale(navigator.languages?.join(",") ?? navigator.language ?? null),
     );
   }, []);
 
@@ -46,22 +44,38 @@ export default function GlobalError({
   return (
     <html lang={locale} dir={getLocaleDirection(locale)}>
       <body
+        style={{
+          margin: 0,
+          colorScheme: "light dark",
+          color: "CanvasText",
+          background: "Canvas",
+          fontFamily: "var(--font-geist-sans), system-ui, sans-serif",
+        }}
         className={`${GeistSans.variable} ${GeistMono.variable} font-sans antialiased`}
       >
         <main
           style={{
+            boxSizing: "border-box",
+            overflowWrap: "anywhere",
             display: "flex",
             minHeight: "100vh",
             alignItems: "center",
             justifyContent: "center",
             padding: "2rem 1rem",
-            textAlign: "center",
+            lineHeight: 1.6,
           }}
         >
-          <div style={{ maxWidth: "28rem" }}>
-            <h1 style={{ fontSize: "1.125rem", fontWeight: 600 }}>
-              {t.title}
-            </h1>
+          <div
+            style={{
+              boxSizing: "border-box",
+              width: "100%",
+              maxWidth: "28rem",
+              padding: "1.5rem",
+              borderRadius: "0.5rem",
+              border: "1px solid GrayText",
+            }}
+          >
+            <h1 style={{ margin: 0, fontSize: "1.125rem", fontWeight: 600 }}>{t.title}</h1>
             <p
               style={{
                 marginTop: "0.5rem",
@@ -76,7 +90,8 @@ export default function GlobalError({
                 style={{
                   marginTop: "0.5rem",
                   fontSize: "0.75rem",
-                  opacity: 0.5,
+                  fontFamily: "var(--font-geist-mono), monospace",
+                  opacity: 0.8,
                 }}
               >
                 {error.digest}
@@ -90,7 +105,10 @@ export default function GlobalError({
                 padding: "0.625rem 1.25rem",
                 borderRadius: "0.375rem",
                 border: "1px solid currentColor",
-                background: "transparent",
+                background: "CanvasText",
+                color: "Canvas",
+                minHeight: "44px",
+                fontFamily: "inherit",
                 cursor: "pointer",
                 fontSize: "0.875rem",
                 fontWeight: 500,

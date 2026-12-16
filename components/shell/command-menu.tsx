@@ -147,7 +147,7 @@ export function CommandTrigger({
       onFocus={prefetchCommandPalette}
       onTouchStart={prefetchCommandPalette}
       className={cn(
-        "group flex h-11 w-full items-center gap-2 rounded-md border border-input bg-background px-3 text-sm text-muted-foreground shadow-sm outline-none transition-colors hover:bg-accent/50 hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
+        "group flex h-9 w-full pointer-coarse:h-11 items-center gap-2 rounded-md border border-border bg-card px-2.5 text-[13px] text-muted-foreground outline-none transition-colors hover:bg-accent/50 hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
         className,
       )}
     >
@@ -155,7 +155,7 @@ export function CommandTrigger({
       <span className="flex-1 truncate text-start">
         {t.commandTriggerLabel}
       </span>
-      <kbd className="pointer-events-none hidden items-center rounded-md border border-border bg-muted/60 px-2 py-0.5 font-sans text-xs font-medium text-muted-foreground sm:inline-flex">
+      <kbd className="pointer-events-none hidden items-center rounded-sm border border-border bg-muted px-1.5 py-0.5 font-sans text-[11px] font-medium text-muted-foreground sm:inline-flex">
         {isMac ? "⌘K" : "Ctrl K"}
       </kbd>
     </button>

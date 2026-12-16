@@ -43,7 +43,7 @@ function ExchangeName({ entry, t }: { entry: PeeringDbIxLan; t: ToolTranslation 
       )}
       {lan && <span className="text-xs break-words text-muted-foreground">{lan}</span>}
       {entry.operational === false && (
-        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-warning">
+        <span className="inline-flex items-center gap-1 text-xs font-medium text-warning">
           <TriangleAlert className="size-3" aria-hidden />
           {t.asnIxNotOperational}
         </span>
@@ -55,20 +55,20 @@ function ExchangeName({ entry, t }: { entry: PeeringDbIxLan; t: ToolTranslation 
 function RsPeer({ value, t }: { value: boolean | null; t: ToolTranslation }) {
   if (value === true) {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-foreground/[0.07] px-2 py-0.5 text-[11px] font-medium text-foreground capitalize">
+      <span className="inline-flex items-center gap-1 rounded-full bg-foreground/[0.07] px-2 py-0.5 text-xs font-medium text-foreground capitalize">
         <Check className="size-3" strokeWidth={2.5} aria-hidden />
         {t.asnBooleanYes}
       </span>
     );
   }
   if (value === false) {
-    return <span className="text-xs text-muted-foreground/70 capitalize">{t.asnBooleanNo}</span>;
+    return <span className="text-xs text-muted-foreground capitalize">{t.asnBooleanNo}</span>;
   }
-  return <span className="text-muted-foreground/50">—</span>;
+  return <span className="text-muted-foreground">—</span>;
 }
 
 function Address({ value }: { value: string }) {
-  if (!value) return <span className="text-muted-foreground/50">—</span>;
+  if (!value) return <span className="text-muted-foreground">—</span>;
   return <span className="break-all select-all">{value}</span>;
 }
 
@@ -96,7 +96,7 @@ function AddressesHead({
     <TableHead
       scope="col"
       aria-sort={activeKey ? (sort.direction === "asc" ? "ascending" : "descending") : "none"}
-      className={cn("h-10 px-3 text-[11px] transition-colors", activeKey && "bg-muted/70")}
+      className={cn("h-10 px-3 text-xs transition-colors", activeKey && "bg-muted/70")}
     >
       <span className="inline-flex items-center gap-1.5">
         {families.map((family, index) => (
@@ -190,7 +190,7 @@ export function IxPresenceSection({
           />
 
           {/* Desktop: dense data table */}
-          <div className="hidden overflow-hidden rounded-lg border border-border/70 md:block">
+          <div className="hidden overflow-hidden rounded-lg border border-border/70 @2xl/asn:block">
             <Table id={tableId} aria-labelledby={headingId}>
               <TableHeader>
                 <TableRow className="bg-muted/40 hover:bg-muted/40">
@@ -212,7 +212,7 @@ export function IxPresenceSection({
                         <span
                           className={cn(
                             "min-w-[4.5rem] text-end font-mono text-xs tabular-nums",
-                            entry.speed ? "font-semibold text-foreground" : "text-muted-foreground/50",
+                            entry.speed ? "font-semibold text-foreground" : "text-muted-foreground",
                           )}
                         >
                           {formatSpeed(entry.speed, t, locale)}
@@ -241,7 +241,7 @@ export function IxPresenceSection({
 
           {/* Phones: one compact block per connection — exchange and port
               speed lead, addresses sit in an aligned mono grid below. */}
-          <ul id={listId} className="flex flex-col md:hidden">
+          <ul id={listId} className="flex flex-col @2xl/asn:hidden">
             {visible.map((entry, idx) => (
               <li
                 key={`${entry.id}-${idx}`}
@@ -253,7 +253,7 @@ export function IxPresenceSection({
                     <span
                       className={cn(
                         "font-mono text-xs tabular-nums",
-                        entry.speed ? "font-semibold text-foreground" : "text-muted-foreground/50",
+                        entry.speed ? "font-semibold text-foreground" : "text-muted-foreground",
                       )}
                     >
                       {formatSpeed(entry.speed, t, locale)}
@@ -262,23 +262,23 @@ export function IxPresenceSection({
                   </div>
                 </div>
                 {(entry.ipaddr4 || entry.ipaddr6) && (
-                  <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-0.5 font-mono text-[11px]">
+                  <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-0.5 font-mono text-xs">
                     {entry.ipaddr4 && (
                       <>
-                        <dt className="text-muted-foreground/70">{t.asnLabelIpv4}</dt>
+                        <dt className="text-muted-foreground">{t.asnLabelIpv4}</dt>
                         <dd className="break-all text-foreground/80 select-all">{entry.ipaddr4}</dd>
                       </>
                     )}
                     {entry.ipaddr6 && entry.ipaddr6 !== entry.ipaddr4 && (
                       <>
-                        <dt className="text-muted-foreground/70">{t.asnLabelIpv6}</dt>
+                        <dt className="text-muted-foreground">{t.asnLabelIpv6}</dt>
                         <dd className="break-all text-foreground/80 select-all">{entry.ipaddr6}</dd>
                       </>
                     )}
                   </dl>
                 )}
                 {entry.isRsPeer === true && (
-                  <span className="inline-flex w-fit items-center gap-1 rounded-full bg-foreground/[0.07] px-2 py-0.5 text-[11px] font-medium text-foreground">
+                  <span className="inline-flex w-fit items-center gap-1 rounded-full bg-foreground/[0.07] px-2 py-0.5 text-xs font-medium text-foreground">
                     <Check className="size-3" strokeWidth={2.5} aria-hidden />
                     {t.asnLabelRsPeer}
                   </span>

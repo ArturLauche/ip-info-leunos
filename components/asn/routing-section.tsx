@@ -51,50 +51,50 @@ function RelationRow({
     .join(", ");
 
   return (
-    <li>
+    <li
+      className={cn(
+        "group/row relative -mx-2 grid min-h-9 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-0.5 rounded-md px-2 py-1.5 transition-colors duration-(--motion-fast) hover:bg-muted/70 has-focus-visible:ring-2 has-focus-visible:ring-ring/60 pointer-coarse:min-h-11",
+        showMetrics && WIDE_ROW,
+      )}
+    >
       <Link
         href={`/asn/${relation.asn}`}
         aria-label={description}
-        className={cn(
-          "group/row -mx-2 grid min-h-9 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-0.5 rounded-md px-2 py-1.5 outline-none transition-colors duration-(--motion-fast) hover:bg-muted/70 focus-visible:ring-2 focus-visible:ring-ring/60 pointer-coarse:min-h-11",
-          showMetrics && WIDE_ROW,
-        )}
+        className="flex min-w-0 items-center gap-1 font-mono text-[13px] font-semibold text-foreground outline-none after:absolute after:inset-0"
       >
-        <span className="flex min-w-0 items-center gap-1 font-mono text-[13px] font-semibold text-foreground">
-          <span className="truncate underline-offset-4 group-hover/row:underline">{relation.asn}</span>
-          <ArrowUpRight
-            className="size-3 shrink-0 text-muted-foreground/50 transition-[color,translate] duration-(--motion-fast) group-hover/row:translate-x-px group-hover/row:-translate-y-px group-hover/row:text-foreground group-focus-visible/row:text-foreground"
-            aria-hidden
-          />
-        </span>
-
-        {showMetrics && (
-          <>
-            <span className="hidden text-end font-mono text-xs text-muted-foreground tabular-nums @min-[17.5rem]:block">
-              {v4 ?? "—"}
-            </span>
-            <span className="hidden text-end font-mono text-xs text-muted-foreground tabular-nums @min-[17.5rem]:block">
-              {v6 ?? "—"}
-            </span>
-            <span className="flex items-center justify-end gap-2">
-              {power && <ScaleBar pct={relativeShare(relation.power, maxPower, 6)} className="w-7" />}
-              <span
-                className={cn(
-                  "min-w-[2.75rem] text-end font-mono text-xs tabular-nums",
-                  power ? "font-medium text-foreground/90" : "text-muted-foreground/60",
-                )}
-              >
-                {power ?? "—"}
-              </span>
-            </span>
-            {(v4 || v6) && (
-              <span className="col-span-2 font-mono text-[11px] text-muted-foreground tabular-nums @min-[17.5rem]:hidden">
-                {[v4 && `v4 ${v4}`, v6 && `v6 ${v6}`].filter(Boolean).join(" · ")}
-              </span>
-            )}
-          </>
-        )}
+        <span className="truncate underline-offset-4 group-hover/row:underline">{relation.asn}</span>
+        <ArrowUpRight
+          className="size-3 shrink-0 text-muted-foreground/50 transition-colors duration-(--motion-fast) group-hover/row:text-foreground group-focus-within/row:text-foreground"
+          aria-hidden
+        />
       </Link>
+
+      {showMetrics && (
+        <span aria-hidden className="contents">
+          <span className="hidden text-end font-mono text-xs text-muted-foreground tabular-nums @min-[17.5rem]:block">
+            {v4 ?? "—"}
+          </span>
+          <span className="hidden text-end font-mono text-xs text-muted-foreground tabular-nums @min-[17.5rem]:block">
+            {v6 ?? "—"}
+          </span>
+          <span className="flex items-center justify-end gap-2">
+            {power && <ScaleBar pct={relativeShare(relation.power, maxPower, 6)} className="w-7" />}
+            <span
+              className={cn(
+                "min-w-[2.75rem] text-end font-mono text-xs tabular-nums",
+                power ? "font-medium text-foreground/90" : "text-muted-foreground",
+              )}
+            >
+              {power ?? "—"}
+            </span>
+          </span>
+          {(v4 || v6) && (
+            <span className="col-span-2 font-mono text-xs text-muted-foreground tabular-nums @min-[17.5rem]:hidden">
+              {[v4 && `v4 ${v4}`, v6 && `v6 ${v6}`].filter(Boolean).join(" · ")}
+            </span>
+          )}
+        </span>
+      )}
     </li>
   );
 }
@@ -149,7 +149,7 @@ function RelationColumn({
             <div
               aria-hidden
               className={cn(
-                "grid grid-cols-[minmax(0,1fr)_auto] gap-x-2.5 pt-2.5 pb-1 text-[10.5px] font-medium tracking-wider text-muted-foreground/80 uppercase",
+                "grid grid-cols-[minmax(0,1fr)_auto] gap-x-2.5 pt-2.5 pb-1 text-xs font-medium tracking-wider text-muted-foreground uppercase",
                 WIDE_ROW,
               )}
             >
@@ -203,11 +203,11 @@ export function RoutingSection({ result, t, locale }: { result: AsnProfile; t: T
 
       {empty ? (
         <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-border/80 px-6 py-10 text-center">
-          <Share2 className="size-5 text-muted-foreground/60" aria-hidden />
+          <Share2 className="size-5 text-muted-foreground" aria-hidden />
           <p className="max-w-sm text-sm text-muted-foreground">{t.asnNoRelations}</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-6 xl:gap-8">
+        <div className="grid grid-cols-1 gap-6 @2xl/asn:grid-cols-3">
           {columns.map((column) => (
             <RelationColumn
               key={column.key}
@@ -223,7 +223,7 @@ export function RoutingSection({ result, t, locale }: { result: AsnProfile; t: T
       )}
 
       {!empty && sources.length > 0 && (
-        <p className="text-[11px] text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           {formatTemplate(t.asnRelationObservedVia, { source: sources.join(", ") })}
         </p>
       )}

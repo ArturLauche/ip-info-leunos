@@ -9,10 +9,7 @@ import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useI18n } from "@/components/i18n-provider";
 import type { Translation } from "@/lib/i18n";
-import {
-  getApiErrorMessage,
-  isRetryableLookupError,
-} from "@/lib/api/error-message";
+import { getApiErrorMessage, isRetryableLookupError } from "@/lib/api/error-message";
 import { CountryFlag } from "@/components/country-flag";
 import { ErrorPanel } from "@/components/error-panel";
 import { readApiResponse } from "@/lib/api/client";
@@ -58,7 +55,7 @@ import {
   Server,
   Network,
   ExternalLink,
-  Globe,
+  ChevronDown,
   AppWindow,
   MonitorSmartphone,
 } from "lucide-react";
@@ -107,22 +104,29 @@ interface IpDisplayProps {
   onLoadingChange?: (loading: boolean) => void;
 }
 
-/** Tinted title row shared by the IP hero and the detail cards. */
-function CardTitleBar({
-  icon: Icon,
-  title,
-}: {
-  icon: LucideIcon;
-  title: string;
-}) {
+/** Duplicate the textual location visually, with no external tile requests. */
+function LocationPlot({ lat, lon }: { lat?: number; lon?: number }) {
+  // The local equirectangular mask covers 90° N to 60° S.
+  // The provider uses (0, 0) for missing coordinates.
+  const point =
+    lat != null &&
+    lon != null &&
+    (lat !== 0 || lon !== 0) &&
+    lat >= -60 &&
+    lat <= 90 &&
+    lon >= -180 &&
+    lon <= 180;
+
   return (
-    <div className="app-card-title flex items-center gap-2.5 border-b bg-muted/30 px-5 py-3.5">
-      <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
-        <Icon className="size-4" aria-hidden />
-      </span>
-      <h2 className="min-w-0 truncate text-sm font-semibold text-foreground">
-        {title}
-      </h2>
+    <div className="app-ip-map hidden min-w-0 items-center pe-6 ps-2 py-4 md:flex" aria-hidden>
+      <div className="ip-plot">
+        {point && (
+          <span
+            className="ip-point"
+            style={{ left: ((lon + 180) / 360) * 100 + "%", top: ((90 - lat) / 150) * 100 + "%" }}
+          />
+        )}
+      </div>
     </div>
   );
 }
@@ -139,23 +143,30 @@ function DetailCard({
 }) {
   return (
     <Card className="app-detail-card gap-0 overflow-hidden py-0">
-      <CardTitleBar icon={Icon} title={title} />
-      <dl className="px-5">{children}</dl>
+      <div className="app-card-title flex items-center gap-2.5 border-b px-4 py-3">
+        <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+        <h2 className="text-sm font-semibold">{title}</h2>
+      </div>
+      <dl className="px-4">{children}</dl>
     </Card>
   );
 }
 
-function DetailCardSkeleton() {
+function DetailCardSkeleton({ rows = 4 }: { rows?: number }) {
   return (
-    <Card className="gap-0 overflow-hidden py-0">
-      <div className="border-b bg-muted/30 px-5 py-3.5">
-        <Skeleton className="h-5 w-28" />
+    <Card className="gap-0 overflow-hidden py-0" aria-hidden>
+      <div className="flex h-[45px] items-center gap-2 border-b px-4">
+        <Skeleton className="size-4" />
+        <Skeleton className="h-4 w-20" />
       </div>
-      <div className="flex flex-col gap-3 p-5">
-        {Array.from({ length: 5 }).map((_, row) => (
-          <div key={row} className="flex justify-between gap-4">
-            <Skeleton className="h-4 w-20" />
-            <Skeleton className="h-4 w-32" />
+      <div className="px-4">
+        {Array.from({ length: rows }, (_, row) => (
+          <div
+            key={row}
+            className="flex h-10 justify-between items-center gap-4 border-b last:border-0"
+          >
+            <Skeleton className="h-3 w-20" />
+            <Skeleton className="h-3 w-32" />
           </div>
         ))}
       </div>
@@ -164,17 +175,13 @@ function DetailCardSkeleton() {
 }
 
 /** One label/value row inside a DetailCard, hairline-separated. */
-function DetailRow({
-  label,
-  children,
-}: {
-  label: string;
-  children: ReactNode;
-}) {
+function DetailRow({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="app-detail-row flex items-start justify-between gap-4 border-b border-border/60 py-3 last:border-b-0">
-      <dt className="app-detail-label shrink-0 text-sm text-muted-foreground">{label}</dt>
-      <dd className="app-detail-value min-w-0 text-end text-sm font-medium break-words text-foreground">
+    <div className="app-detail-row grid min-h-10 grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-baseline gap-3 border-b border-border/70 py-2.5 last:border-b-0">
+      <dt className="app-detail-label text-[13px] leading-5 [overflow-wrap:anywhere] text-muted-foreground">
+        {label}
+      </dt>
+      <dd className="app-detail-value min-w-0 text-end text-[13px] leading-5 font-medium [overflow-wrap:anywhere] text-foreground">
         {children}
       </dd>
     </div>
@@ -193,10 +200,7 @@ function getAsnHref(value: string) {
   }
 }
 
-const PROXY_HINT_BADGE_VARIANTS: Record<
-  ProxyHintConfidence,
-  "secondary" | "info" | "warning"
-> = {
+const PROXY_HINT_BADGE_VARIANTS: Record<ProxyHintConfidence, "secondary" | "info" | "warning"> = {
   none: "secondary",
   low: "secondary",
   medium: "info",
@@ -207,10 +211,7 @@ function getProxyHintLabelPriority(label: ProxyHintLabel) {
   if (label.startsWith("product-header:")) return 100;
   if (["via-header", "proxy-header", "cache-header"].includes(label)) return 90;
   if (label.startsWith("product-signature:")) return 80;
-  if (
-    ["gateway-signature", "socks-signature", "proxy-signature"].includes(label)
-  )
-    return 70;
+  if (["gateway-signature", "socks-signature", "proxy-signature"].includes(label)) return 70;
   if (label === "forwarded-chain") return 60;
   if (["school-network", "enterprise-network"].includes(label)) return 50;
   return 40;
@@ -224,17 +225,12 @@ function formatProxyHintLabel(label: ProxyHintLabel, t: Translation) {
     isProxyHintProduct(productId)
   ) {
     return formatTemplate(
-      kind === "product-header"
-        ? t.proxyHintProductHeader
-        : t.proxyHintProductSignature,
+      kind === "product-header" ? t.proxyHintProductHeader : t.proxyHintProductSignature,
       { product: PROXY_HINT_PRODUCT_NAMES[productId] },
     );
   }
 
-  return (
-    t.proxyHintSignals[label as ProxyHintFixedLabel] ||
-    t.proxyHintSignals["proxy-signature"]
-  );
+  return t.proxyHintSignals[label as ProxyHintFixedLabel] || t.proxyHintSignals["proxy-signature"];
 }
 
 /** One "IPv4 / IPv6" hero row: the address with a copy action, or a fallback. */
@@ -250,20 +246,18 @@ function AddressRow({
   t: Translation;
 }) {
   return (
-    <div className="app-ip-address-row flex min-w-0 items-center gap-3">
-      <Badge
-        variant={ip ? "outline" : "secondary"}
-        className="shrink-0 font-mono"
-      >
+    <div className="app-ip-address-row flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+      <span className="shrink-0 rounded-sm border bg-muted px-1.5 py-0.5 font-mono text-xs font-medium text-muted-foreground">
         IPv{version}
-      </Badge>
+      </span>
       {ip ? (
-        <div className="app-ip-value-row flex min-w-0 items-center gap-1">
+        <div className="app-ip-value-row flex min-w-0 max-w-full items-center gap-1.5">
           <span
+            translate="no"
             className={
               version === 4
-                ? "app-ip-value min-w-0 truncate font-mono text-xl font-semibold tracking-tight text-foreground sm:text-2xl"
-                : "app-ip-value min-w-0 font-mono text-base font-semibold tracking-tight break-all text-foreground sm:text-xl"
+                ? "app-ip-value min-w-0 font-mono text-[clamp(1.25rem,6vw,2rem)] leading-tight font-semibold tracking-[-0.045em] [overflow-wrap:anywhere]"
+                : "app-ip-value min-w-0 font-mono text-sm font-medium tracking-tight [overflow-wrap:anywhere] sm:text-base"
             }
           >
             {ip}
@@ -300,11 +294,7 @@ export function describeIpLookup(
  * skeleton, an error and the result: a live region only speaks reliably when it
  * stays mounted while its text changes.
  */
-export function IpDisplay({
-  targetIp,
-  initialAddresses,
-  onLoadingChange,
-}: IpDisplayProps) {
+export function IpDisplay({ targetIp, initialAddresses, onLoadingChange }: IpDisplayProps) {
   const [announcement, setAnnouncement] = useState<string>();
 
   return (
@@ -331,21 +321,13 @@ function IpDisplayContent({
   const [data, setData] = useState<IpData | null>(null);
   const [loading, setLoading] = useState(true);
   // Raw failure, mapped to a message during render so it follows the locale.
-  const [thrownError, setThrownError] = useState<{ value: unknown } | null>(
-    null,
-  );
+  const [thrownError, setThrownError] = useState<{ value: unknown } | null>(null);
   const [retryNonce, setRetryNonce] = useState(0);
-  const [clientIpv6, setClientIpv6] = useState<ClientIpDiscoveryResult | null>(
-    null,
-  );
-  const [clientIpv4, setClientIpv4] = useState<ClientIpDiscoveryResult | null>(
-    null,
-  );
+  const [clientIpv6, setClientIpv6] = useState<ClientIpDiscoveryResult | null>(null);
+  const [clientIpv4, setClientIpv4] = useState<ClientIpDiscoveryResult | null>(null);
   const [ipv6Loading, setIpv6Loading] = useState(false);
-  const [localProxyHints, setLocalProxyHints] =
-    useState<ProxyHintAssessment | null>(null);
-  const [visitorBrowser, setVisitorBrowser] =
-    useState<DetectedBrowserInfo | null>(null);
+  const [localProxyHints, setLocalProxyHints] = useState<ProxyHintAssessment | null>(null);
+  const [visitorBrowser, setVisitorBrowser] = useState<DetectedBrowserInfo | null>(null);
   const [fingerprint, setFingerprint] = useState<string | null>(null);
   const [fingerprintReady, setFingerprintReady] = useState(false);
   const { locale, core: t, tool: toolT } = useI18n();
@@ -357,9 +339,7 @@ function IpDisplayContent({
     onLoadingChangeRef.current = onLoadingChange;
   }, [onLoadingChange]);
 
-  const error = thrownError
-    ? getApiErrorMessage(thrownError.value, toolT, t.ipInfoError)
-    : null;
+  const error = thrownError ? getApiErrorMessage(thrownError.value, toolT, t.ipInfoError) : null;
 
   const announcement =
     !loading && !error && data
@@ -381,9 +361,7 @@ function IpDisplayContent({
     setData(null);
 
     const controller = new AbortController();
-    const url = targetIp
-      ? `/api/ip?ip=${encodeURIComponent(targetIp)}`
-      : "/api/ip";
+    const url = targetIp ? `/api/ip?ip=${encodeURIComponent(targetIp)}` : "/api/ip";
 
     fetchWithRetry(
       url,
@@ -415,13 +393,11 @@ function IpDisplayContent({
     setIpv6Loading(true);
     setClientIpv6(null);
 
-    discoverClientIp({ preferredVersion: 6, signal: controller.signal }).then(
-      (result) => {
-        if (controller.signal.aborted) return;
-        setClientIpv6(result);
-        setIpv6Loading(false);
-      },
-    );
+    discoverClientIp({ preferredVersion: 6, signal: controller.signal }).then((result) => {
+      if (controller.signal.aborted) return;
+      setClientIpv6(result);
+      setIpv6Loading(false);
+    });
 
     return () => controller.abort();
   }, [targetIp]);
@@ -436,11 +412,9 @@ function IpDisplayContent({
     }
 
     const controller = new AbortController();
-    discoverClientIp({ preferredVersion: 4, signal: controller.signal }).then(
-      (result) => {
-        if (!controller.signal.aborted) setClientIpv4(result);
-      },
-    );
+    discoverClientIp({ preferredVersion: 4, signal: controller.signal }).then((result) => {
+      if (!controller.signal.aborted) setClientIpv4(result);
+    });
 
     return () => controller.abort();
   }, [data, error, loading, targetIp]);
@@ -479,9 +453,7 @@ function IpDisplayContent({
       if (!info) return;
 
       setVisitorBrowser(info);
-      const hash = await hashFingerprintMaterial(
-        buildFingerprintMaterial(deviceHints, info),
-      );
+      const hash = await hashFingerprintMaterial(buildFingerprintMaterial(deviceHints, info));
       if (!active) return;
       setFingerprint(hash);
       setFingerprintReady(true);
@@ -492,54 +464,44 @@ function IpDisplayContent({
     };
   }, [data, error, loading, targetIp]);
 
+  const addressTitle = targetIp ? t.queriedIpAddress : t.yourIpAddresses;
+  const heroGrid =
+    "app-ip-hero-grid grid min-h-48 grid-cols-1 md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]";
+  const addressBlock = "app-ip-hero-main flex min-w-0 flex-col justify-center gap-3 p-4 sm:p-6";
+  const detailsGrid = "app-ip-details-grid grid grid-cols-1 gap-4 md:grid-cols-2";
+
   if (loading) {
     return (
-      <div
-        className="flex w-full flex-col gap-6"
-        role="status"
-        aria-busy="true"
-      >
+      <div className="flex w-full flex-col gap-4" role="status" aria-busy="true">
         <span className="sr-only">{toolT.lookupInProgress}</span>
         <Card className="gap-0 overflow-hidden p-0">
-          <CardTitleBar
-            icon={Globe}
-            title={targetIp ? t.queriedIpAddress : t.yourIpAddresses}
-          />
-          <div className="app-ip-hero-grid grid grid-cols-1 lg:grid-cols-[1.5fr_1fr]">
-            {initialAddresses &&
-            (initialAddresses.ipv4 || initialAddresses.ipv6) ? (
-              <div className="app-ip-hero-main flex min-w-0 flex-col gap-4 p-4 sm:p-6 lg:p-7">
-                <AddressRow
-                  version={4}
-                  ip={initialAddresses.ipv4}
-                  fallback={<Skeleton className="h-6 w-40" />}
-                  t={t}
-                />
-                <AddressRow
-                  version={6}
-                  ip={initialAddresses.ipv6}
-                  fallback={<Skeleton className="h-5 w-48" />}
-                  t={t}
-                />
-                <Skeleton className="mt-1 h-4 w-48" />
-              </div>
-            ) : (
-              <div className="flex flex-col gap-4 p-4 sm:p-6 lg:p-7">
-                <Skeleton className="h-9 w-64 max-w-full" />
-                <Skeleton className="h-6 w-80 max-w-full" />
-                <Skeleton className="h-4 w-48" />
-              </div>
-            )}
-            <div className="flex flex-col gap-3 border-t p-4 sm:p-6 lg:border-t-0 lg:border-e lg:p-7">
-              <Skeleton className="h-3.5 w-28" />
-              <Skeleton className="h-7 w-40" />
-              <Skeleton className="h-8 w-32" />
+          <div className={heroGrid}>
+            <div className={addressBlock}>
+              <h2 className="text-sm font-medium text-muted-foreground">{addressTitle}</h2>
+              <AddressRow
+                version={4}
+                ip={initialAddresses?.ipv4 ?? null}
+                fallback={<Skeleton className="h-10 w-44" />}
+                t={t}
+              />
+              <AddressRow
+                version={6}
+                ip={initialAddresses?.ipv6 ?? null}
+                fallback={<Skeleton className="h-8 w-48" />}
+                t={t}
+              />
+              <Skeleton className="h-5 w-32" />
             </div>
+            <LocationPlot />
+          </div>
+          <div className="flex items-center justify-between gap-4 border-t px-4 py-3 sm:px-6">
+            <Skeleton className="h-4 w-40" />
+            <Skeleton className="h-8 w-36" />
           </div>
         </Card>
-        <div className="app-ip-details-grid grid grid-cols-1 gap-4 lg:grid-cols-2">
-          {Array.from({ length: targetIp ? 2 : 4 }).map((_, card) => (
-            <DetailCardSkeleton key={card} />
+        <div className={detailsGrid}>
+          {Array.from({ length: targetIp ? 2 : 4 }, (_, card) => (
+            <DetailCardSkeleton key={card} rows={card < 2 ? 6 : 4} />
           ))}
         </div>
       </div>
@@ -587,44 +549,36 @@ function IpDisplayContent({
   const displayIpv4 = displayIps.ipv4?.ip || null;
   const displayIpv6 = displayIps.ipv6?.ip || null;
   const asnHref = getAsnHref(data.as);
-  const connectionTypeLabel =
-    t.connectionTypes[data.connectionType] ?? t.unknown;
+  const connectionTypeLabel = t.connectionTypes[data.connectionType] ?? t.unknown;
   const reputationIp = displayIpv4 || displayIpv6;
   const displayedProxyHints = targetIp
     ? null
     : mergeProxyHintAssessments(data.proxyHints, localProxyHints);
   const displayedProxyHintLabels = displayedProxyHints?.detected
     ? [...displayedProxyHints.labels]
-        .sort(
-          (left, right) =>
-            getProxyHintLabelPriority(right) - getProxyHintLabelPriority(left),
-        )
+        .sort((left, right) => getProxyHintLabelPriority(right) - getProxyHintLabelPriority(left))
         .slice(0, 3)
         .map((label) => formatProxyHintLabel(label, t))
     : [];
   const orUnknown = (value: string) => value || t.unknown;
-  const hasCoordinates = data.lat !== 0 || data.lon !== 0;
+  const hasCoordinates =
+    Number.isFinite(data.lat) &&
+    Number.isFinite(data.lon) &&
+    Math.abs(data.lat) <= 90 &&
+    Math.abs(data.lon) <= 180 &&
+    (data.lat !== 0 || data.lon !== 0);
   const locationSummary = [data.city, data.country].filter(Boolean).join(", ");
 
   return (
-    <div className="tool-reveal flex w-full flex-col gap-6">
-      {/* Hero: addresses + connection summary */}
+    <div className="flex w-full flex-col gap-4">
       <Card className="app-ip-card gap-0 overflow-hidden p-0">
-        <CardTitleBar
-          icon={Globe}
-          title={targetIp ? t.queriedIpAddress : t.yourIpAddresses}
-        />
-        <div className="app-ip-hero-grid grid grid-cols-1 lg:grid-cols-[1.5fr_1fr]">
-          {/* Addresses */}
-          <div className="app-ip-hero-main flex min-w-0 flex-col gap-4 p-4 sm:p-6 lg:p-7">
+        <div className={heroGrid}>
+          <div className={addressBlock}>
+            <h2 className="text-sm font-medium text-muted-foreground">{addressTitle}</h2>
             <AddressRow
               version={4}
               ip={displayIpv4}
-              fallback={
-                <span className="text-sm text-muted-foreground">
-                  {t.notAvailable}
-                </span>
-              }
+              fallback={<span className="text-sm text-muted-foreground">{t.notAvailable}</span>}
               t={t}
             />
             <AddressRow
@@ -634,9 +588,7 @@ function IpDisplayContent({
                 !targetIp && ipv6Loading ? (
                   <Skeleton className="h-5 w-48" />
                 ) : (
-                  <span className="text-sm text-muted-foreground">
-                    {t.notAvailable}
-                  </span>
+                  <span className="text-sm text-muted-foreground">{t.notAvailable}</span>
                 )
               }
               t={t}
@@ -644,93 +596,70 @@ function IpDisplayContent({
 
             {locationSummary && (
               <p className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
-                <MapPin className="size-4 shrink-0 text-muted-foreground/70" />
+                <MapPin aria-hidden className="size-4 shrink-0" />
                 <CountryFlag countryCode={data.countryCode} />
-                <span className="min-w-0 truncate">{locationSummary}</span>
+                <span className="min-w-0 [overflow-wrap:anywhere]">{locationSummary}</span>
               </p>
             )}
           </div>
 
-          {/* Connection summary */}
-          <div className="app-ip-hero-summary flex flex-col justify-center gap-4 border-t p-4 sm:p-6 lg:border-t-0 lg:border-e lg:p-7">
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              {t.detectedConnectionType}
-            </p>
-            <div className="app-ip-connection-row flex items-center gap-3">
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-inset ring-primary/20">
-                <ConnectionIcon className="size-5" />
-              </span>
-              <span className="app-ip-connection-label text-lg font-semibold text-foreground">
-                {connectionTypeLabel}
-              </span>
-            </div>
+          <LocationPlot lat={data.lat} lon={data.lon} />
+        </div>
 
-            {flags.length > 0 && (
-              <div className="flex flex-wrap gap-2">
-                {flags.map((flag) => (
-                  <Badge key={flag} variant="secondary">
-                    {flag}
-                  </Badge>
-                ))}
-              </div>
-            )}
-
-            {displayedProxyHints?.detected && (
-              <div className="border-t border-border/60 pt-4">
-                <div className="flex flex-wrap items-center gap-2">
-                  <ShieldAlert
-                    className="size-4 shrink-0 text-warning"
-                    aria-hidden="true"
-                  />
-                  <p className="text-xs font-semibold text-foreground">
-                    {t.additionalProxyHint}
-                  </p>
-                  <Badge
-                    variant={
-                      PROXY_HINT_BADGE_VARIANTS[displayedProxyHints.confidence]
-                    }
-                  >
-                    {t.proxyHintConfidence}:{" "}
-                    {
-                      t.proxyHintConfidenceLevels[
-                        displayedProxyHints.confidence
-                      ]
-                    }
-                  </Badge>
-                </div>
-                <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-                  {t.possibleLocalProxy}
-                </p>
-                {displayedProxyHintLabels.length > 0 && (
-                  <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-                    <span className="font-medium text-foreground/80">
-                      {t.proxyHintReasons}:
-                    </span>{" "}
-                    {displayedProxyHintLabels.join(", ")}
-                  </p>
-                )}
-                <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground/80">
-                  {t.proxyHintDisclaimer}
-                </p>
-              </div>
-            )}
-
-            {reputationIp && (
-              <Button asChild variant="outline" size="sm" className="w-fit">
-                <Link
-                  href={`/reputation?ip=${encodeURIComponent(reputationIp)}`}
-                >
-                  <ShieldAlert className="size-4" />
-                  {t.checkReputation}
-                </Link>
-              </Button>
-            )}
+        <div className="app-ip-hero-summary flex flex-wrap items-center justify-between gap-3 border-t bg-muted/45 px-4 py-3 sm:px-6">
+          <div className="app-ip-connection-row flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px]">
+            <ConnectionIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+            <span className="text-muted-foreground">{t.detectedConnectionType}</span>
+            <span className="app-ip-connection-label font-medium">{connectionTypeLabel}</span>
+            {flags.map((flag) => (
+              <Badge key={flag} variant="secondary">
+                {flag}
+              </Badge>
+            ))}
           </div>
+          {reputationIp && (
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="h-auto min-h-8 max-w-full whitespace-normal"
+            >
+              <Link href={`/reputation?ip=${encodeURIComponent(reputationIp)}`}>
+                <ShieldAlert aria-hidden />
+                {t.checkReputation}
+              </Link>
+            </Button>
+          )}
         </div>
       </Card>
 
-      {/* Grouped details */}
-      <div className="app-ip-details-grid grid grid-cols-1 gap-4 lg:grid-cols-2">
+      {displayedProxyHints?.detected && (
+        <details className="group rounded-lg border bg-card text-[13px]">
+          <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center gap-2 rounded-lg px-4 py-2 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+            <ShieldAlert className="size-4 shrink-0 text-warning" aria-hidden="true" />
+            <span className="font-medium">{t.additionalProxyHint}</span>
+            <Badge variant={PROXY_HINT_BADGE_VARIANTS[displayedProxyHints.confidence]}>
+              {t.proxyHintConfidence}: {t.proxyHintConfidenceLevels[displayedProxyHints.confidence]}
+            </Badge>
+            <ChevronDown
+              aria-hidden
+              className="ms-auto size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180"
+            />
+          </summary>
+          <div className="border-t px-4 py-3 text-muted-foreground">
+            <p>{t.possibleLocalProxy}</p>
+            {displayedProxyHintLabels.length > 0 && (
+              <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                <span className="font-medium text-foreground/80">{t.proxyHintReasons}:</span>{" "}
+                {displayedProxyHintLabels.join(", ")}
+              </p>
+            )}
+            <p className="mt-1.5 text-xs leading-relaxed">{t.proxyHintDisclaimer}</p>
+          </div>
+        </details>
+      )}
+
+      <div className={detailsGrid}>
         <DetailCard icon={MapPin} title={t.location}>
           <DetailRow label={t.city}>{orUnknown(data.city)}</DetailRow>
           <DetailRow label={t.region}>{orUnknown(data.regionName)}</DetailRow>
@@ -762,9 +691,9 @@ function IpDisplayContent({
             {asnHref ? (
               <Link
                 href={asnHref}
-                className="inline-flex flex-wrap items-center gap-1 font-mono text-foreground transition-colors hover:text-primary"
+                className="inline-flex max-w-full items-center justify-end gap-1 font-mono text-foreground decoration-muted-foreground underline-offset-4 hover:underline"
               >
-                <span className="break-words">{data.as}</span>
+                <span className="min-w-0 [overflow-wrap:anywhere]">{data.as}</span>
                 <ExternalLink className="size-3.5 shrink-0 rtl:rotate-180" />
               </Link>
             ) : (
@@ -788,10 +717,7 @@ function IpDisplayContent({
                 <DetailRow label={t.browserVersion}>
                   {orUnknown(formatBrowserVersion(visitorBrowser) ?? "")}
                 </DetailRow>
-                <BrowserFingerprint
-                  value={fingerprint}
-                  ready={fingerprintReady}
-                />
+                <BrowserFingerprint value={fingerprint} ready={fingerprintReady} />
               </DetailCard>
 
               <DetailCard icon={MonitorSmartphone} title={t.deviceSection}>
@@ -799,9 +725,7 @@ function IpDisplayContent({
                   {orUnknown(formatOsLabel(visitorBrowser) ?? "")}
                 </DetailRow>
                 <DetailRow label={t.deviceType}>
-                  {visitorBrowser.deviceType
-                    ? t.deviceTypes[visitorBrowser.deviceType]
-                    : t.unknown}
+                  {visitorBrowser.deviceType ? t.deviceTypes[visitorBrowser.deviceType] : t.unknown}
                 </DetailRow>
                 <DetailRow label={t.browserTimezone}>
                   {orUnknown(visitorBrowser.timeZone ?? "")}

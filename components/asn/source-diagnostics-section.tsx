@@ -35,7 +35,7 @@ function StatusLabel({ status, t }: { status: SourceStatus; t: ToolTranslation }
 }
 
 function Duration({ value, max, locale }: { value: number | null; max: number; locale: Locale }) {
-  if (value === null) return <span className="text-muted-foreground/50">—</span>;
+  if (value === null) return <span className="text-muted-foreground">—</span>;
   return (
     <span className="inline-flex items-center justify-end gap-2">
       <ScaleBar pct={relativeShare(value, max)} className="w-12" />
@@ -45,7 +45,7 @@ function Duration({ value, max, locale }: { value: number | null; max: number; l
 }
 
 function WarningCount({ value, locale }: { value: number; locale: Locale }) {
-  if (value <= 0) return <span className="text-muted-foreground/50">—</span>;
+  if (value <= 0) return <span className="text-muted-foreground">—</span>;
   return (
     <span className="inline-flex items-center gap-1 font-medium text-warning tabular-nums">
       <TriangleAlert className="size-3.5" aria-hidden />
@@ -94,7 +94,7 @@ export function SourceDiagnosticsSection({
   // details, which this panel translates through the ui-copy labels.
   const warningList = result.warningDetails ?? [];
 
-  const headCell = "px-3 py-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase";
+  const headCell = "px-3 py-2 text-[13px] font-medium text-muted-foreground";
 
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-5">
@@ -106,7 +106,7 @@ export function SourceDiagnosticsSection({
       />
 
       {/* Desktop: compact diagnostics table */}
-      <div className="hidden overflow-hidden rounded-lg border border-border/70 md:block">
+      <div className="hidden overflow-hidden rounded-lg border border-border/70 @2xl/asn:block">
         <table aria-labelledby={headingId} className="w-full text-xs">
           <thead>
             <tr className="border-b border-border/70 bg-muted/40">
@@ -152,7 +152,7 @@ export function SourceDiagnosticsSection({
       </div>
 
       {/* Mobile: one compact block per provider */}
-      <ul className="flex flex-col md:hidden">
+      <ul className="flex flex-col @2xl/asn:hidden">
         {rows.map((row) => (
           <li key={row.source} className="flex flex-col gap-1.5 border-b border-border/50 py-3 first:pt-0 last:border-b-0">
             <div className="flex items-center justify-between gap-3">
@@ -161,19 +161,19 @@ export function SourceDiagnosticsSection({
                 <StatusLabel status={row.status} t={t} />
               </span>
             </div>
-            <dl className="grid grid-cols-3 gap-2 font-mono text-[11px]">
+            <dl className="grid grid-cols-3 gap-2 font-mono text-xs">
               <div className="flex flex-col gap-0.5">
-                <dt className="font-sans text-muted-foreground/80">{t.asnDiagnosticDuration}</dt>
+                <dt className="font-sans text-muted-foreground">{t.asnDiagnosticDuration}</dt>
                 <dd className="text-foreground/80 tabular-nums">
                   {row.durationMs === null ? "—" : `${formatNumber(row.durationMs, locale)} ms`}
                 </dd>
               </div>
               <div className="flex flex-col gap-0.5">
-                <dt className="font-sans text-muted-foreground/80">{t.asnDiagnosticCache}</dt>
+                <dt className="font-sans text-muted-foreground">{t.asnDiagnosticCache}</dt>
                 <dd className="text-muted-foreground">{row.cache ? formatCacheStatus(row.cache, t) : "—"}</dd>
               </div>
               <div className="flex flex-col gap-0.5">
-                <dt className="font-sans text-muted-foreground/80">{t.asnDiagnosticWarnings}</dt>
+                <dt className="font-sans text-muted-foreground">{t.asnDiagnosticWarnings}</dt>
                 <dd>
                   <WarningCount value={row.warnings} locale={locale} />
                 </dd>
@@ -185,9 +185,9 @@ export function SourceDiagnosticsSection({
 
       {warningList.length > 0 && (
         <div className="flex flex-col gap-2">
-          <h4 className="flex items-center gap-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+          <h4 className="flex items-center gap-2 text-[13px] font-medium text-muted-foreground">
             {t.asnWarnings}
-            <span className="rounded-full bg-warning/12 px-1.5 font-mono text-[10.5px] leading-4 font-medium text-warning tabular-nums normal-case">
+            <span className="rounded-full bg-warning/12 px-1.5 font-mono text-xs leading-4 font-medium text-warning tabular-nums normal-case">
               {formatNumber(warningList.length, locale)}
             </span>
           </h4>

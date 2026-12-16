@@ -31,14 +31,14 @@ function ProfileGroup({ heading, fields }: { heading: string; fields: ProfileFie
 
   return (
     <div className="flex min-w-0 flex-col">
-      <h4 className="pb-1.5 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+      <h4 className="pb-1.5 text-[13px] font-medium text-muted-foreground">
         {heading}
       </h4>
       <dl className="flex flex-col border-t border-border/70">
         {visible.map((field) => (
           <div
             key={field.label}
-            className="grid grid-cols-[minmax(0,6.5rem)_minmax(0,1fr)] items-baseline gap-3 border-b border-border/50 py-2 last:border-b-0 sm:grid-cols-[minmax(0,7.5rem)_minmax(0,1fr)] sm:gap-4"
+            className="grid grid-cols-[minmax(0,6.5rem)_minmax(0,1fr)] items-baseline gap-3 border-b border-border/50 py-2 last:border-b-0 @xl/asn:grid-cols-[minmax(0,7.5rem)_minmax(0,1fr)] @xl/asn:gap-4"
           >
             <dt className="text-xs text-muted-foreground">{field.label}</dt>
             <dd className="min-w-0 text-sm font-medium break-words text-foreground tabular-nums">
@@ -127,20 +127,20 @@ function InterconnectionOverview({
   ];
 
   return (
-    <dl className="grid grid-cols-2 gap-x-6 gap-y-5 lg:grid-cols-4">
+    <dl className="grid grid-cols-2 gap-x-6 gap-y-5 @4xl/asn:grid-cols-4">
       {stats.map((stat) => (
         <div key={stat.key} className="flex min-w-0 flex-col gap-1 border-s-2 border-border ps-3">
-          <dt className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">{stat.label}</dt>
+          <dt className="text-xs font-medium text-muted-foreground">{stat.label}</dt>
           <dd
             className={cn(
               "text-lg leading-tight font-semibold tracking-tight break-words",
               stat.numeric && "tabular-nums",
-              stat.value === null ? "font-normal text-muted-foreground/60" : "text-foreground",
+              stat.value === null ? "font-normal text-muted-foreground" : "text-foreground",
             )}
           >
             {stat.value ?? "—"}
           </dd>
-          {stat.detail && <dd className="text-[11px] text-muted-foreground tabular-nums">{stat.detail}</dd>}
+          {stat.detail && <dd className="text-xs text-muted-foreground tabular-nums">{stat.detail}</dd>}
         </div>
       ))}
     </dl>
@@ -230,7 +230,7 @@ export function PeeringDbProfileSection({
 
       <InterconnectionOverview profile={profile} t={t} locale={locale} />
 
-      <div className="grid grid-cols-1 gap-x-10 gap-y-6 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-x-10 gap-y-6 @2xl/asn:grid-cols-2">
         {groups.map((group) => (
           <ProfileGroup key={group.heading} heading={group.heading} fields={group.fields} />
         ))}

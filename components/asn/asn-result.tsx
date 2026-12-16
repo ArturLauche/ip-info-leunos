@@ -49,7 +49,7 @@ export function AsnResultView({
   }
 
   return (
-    <div className="tool-reveal flex flex-col gap-4">
+    <div className="flex flex-col gap-4">
       <section aria-label={`${result.asn} — ${t.asnTitle}`} className="flex flex-col">
         <AsnSummaryCard result={result} t={t} locale={locale} />
       </section>
@@ -66,12 +66,12 @@ export function AsnResultView({
 
           <TabsContent value="peering">
             {result.peeringdb ? (
-              <div className="flex flex-col gap-8">
+              <div className="flex flex-col gap-6">
                 <PeeringDbProfileSection profile={result.peeringdb} t={t} locale={locale} />
-                <div className="border-t border-border/60 pt-8">
+                <div className="border-t border-border/60 pt-6">
                   <IxPresenceSection result={result} t={t} locale={locale} />
                 </div>
-                <div className="border-t border-border/60 pt-8">
+                <div className="border-t border-border/60 pt-6">
                   <FacilitySection
                     facilities={result.peeringdb.facilities}
                     total={result.peeringdb.facilitiesTotal}
@@ -83,7 +83,7 @@ export function AsnResultView({
               </div>
             ) : (
               <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-border/80 px-6 py-10 text-center">
-                <Building2 className="size-5 text-muted-foreground/60" aria-hidden />
+                <Building2 className="size-5 text-muted-foreground" aria-hidden />
                 <p className="max-w-sm text-sm text-muted-foreground">{t.asnWarningNoPeeringDbProfile}</p>
               </div>
             )}

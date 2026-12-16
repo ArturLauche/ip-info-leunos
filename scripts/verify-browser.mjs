@@ -361,6 +361,44 @@ function verifyBrowser() {
     assertHealthy();
   });
 
+  check("keyboard dismissal returns to the search field and language trigger", () => {
+    open("/dns");
+    browser("click", "input[name=q]");
+    browser("press", "Control+k");
+    waitFor("document.activeElement?.getAttribute('role') === 'combobox'");
+    browser("press", "Escape");
+    waitFor("document.activeElement === document.querySelector('input[name=q]')");
+
+    evaluate("document.querySelector('aside button[aria-haspopup=dialog]').focus()");
+    browser("press", "Enter");
+    waitFor("document.activeElement?.getAttribute('aria-controls') === 'language-list'");
+    assert.ok(evaluate(`(() => {
+      const input = document.activeElement;
+      const panel = input.closest('[role=dialog]');
+      panel.focus();
+      const noPanelRing = panel.matches(':focus-visible') && getComputedStyle(panel).outlineStyle === 'none';
+      input.focus();
+      return noPanelRing;
+    })()`));
+    browser("press", "Tab");
+    assert.ok(evaluate(`document.activeElement.matches('[role=dialog] button:focus-visible')
+      && getComputedStyle(document.activeElement).boxShadow !== 'none'`));
+    // Sample the exit in the page so short animations cannot finish between CLI calls.
+    evaluate(`(() => {
+      const scrim = document.querySelector('[data-slot=dialog-overlay]');
+      scrim.addEventListener('animationstart', () => {
+        if (scrim.dataset.state === 'closed') {
+          window.__exitIsolated = getComputedStyle(document.querySelector('.app-shell')).pointerEvents === 'none'
+            && document.elementFromPoint(1, 1) === scrim;
+        }
+      });
+    })()`);
+    browser("press", "Escape");
+    waitFor("document.activeElement === document.querySelector('aside button[aria-haspopup=dialog]')");
+    assert.ok(evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches || window.__exitIsolated"));
+    assert.equal(evaluate("getComputedStyle(document.querySelector('.app-shell')).pointerEvents"), "auto");
+  });
+
   check("interrupted route fades keep the live form interactive and retire every header", () => {
     open("/dns");
     browser("press", "Control+k");
@@ -447,6 +485,8 @@ function verifyBrowser() {
   check("offscreen headers stay offscreen on history navigation", () => {
     browser("click", "footer a[href='/privacy-policy']");
     browser("wait", "--url", "**/privacy-policy");
+    // The URL can update while the inert copy of the previous header is fading.
+    waitFor("document.querySelector('.tool-page-current main')?.scrollHeight > innerHeight && !document.querySelector('.tool-route-exit header')");
     evaluate("window.scrollTo({top:document.body.scrollHeight,behavior:'instant'})");
     assert.ok(evaluate("document.querySelector('.app-page-header').getBoundingClientRect().bottom <= 0"));
     evaluate(`(() => {
@@ -636,9 +676,18 @@ function verifyBrowser() {
     browser("set", "viewport", "390", "844");
     // Scope to the phone header: the desktop sidebar keeps its own (hidden) copies
     // of these controls, which a role search can match first.
-    browser("click", "header.sticky button[aria-label='Toggle theme']");
-    clickRole("menuitem", "Light");
+    const themeTrigger = "header.sticky button[aria-label='Toggle theme']";
+    browser("click", themeTrigger);
+    clickRole("menuitemradio", "Light");
     waitFor("document.documentElement.classList.contains('light')");
+    waitFor("!document.querySelector('[role=menu]')");
+    browser("click", themeTrigger);
+    waitFor("!!document.querySelector('[role=menuitemradio]')");
+    const choices = evaluate(`[...document.querySelectorAll('[role=menuitemradio]')]
+      .map(item => [item.textContent.trim(), item.getAttribute('aria-checked')])`);
+    assert.deepEqual(choices, [["Light", "true"], ["Dark", "false"], ["System", "false"]]);
+    browser("press", "Escape");
+    waitFor("!document.querySelector('[role=menu]')");
     assertFits();
     browser("screenshot", join(artifacts, "ip-mobile-light.png"));
     browser("click", "header.sticky button[aria-label='Menu']");
@@ -682,6 +731,21 @@ function verifyBrowser() {
         return !!subtitle && subtitle.scrollHeight <= subtitle.clientHeight + 1;
       })()`), true, path);
     }
+  });
+
+  check("touch tabs fit inside their padded list", () => {
+    browser("set", "device", "iPhone 12");
+    open("/ping");
+    assert.ok(evaluate("matchMedia('(pointer: coarse)').matches"));
+    assert.ok(evaluate(`(() => {
+      const list = document.querySelector('.app-ping-modes');
+      const bounds = list.getBoundingClientRect();
+      const tabs = [...list.querySelectorAll('[role=tab]')];
+      return tabs.length === 4 && tabs.every(tab => {
+        const rect = tab.getBoundingClientRect();
+        return rect.height >= 44 && rect.top >= bounds.top && rect.bottom <= bounds.bottom;
+      });
+    })()`));
   });
 
 }

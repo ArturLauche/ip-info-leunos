@@ -14,8 +14,10 @@
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
-            android:layout_height="?attr/actionBarSize"
+            android:layout_height="wrap_content"
+            android:minHeight="56dp"
             app:title="@string/about_title" />
+        <View style="@style/Widget.IPInfo.Divider" />
     </com.google.android.material.appbar.AppBarLayout>
 
     <androidx.core.widget.NestedScrollView
@@ -49,7 +51,7 @@
 
                     <TextView
                         android:id="@+id/version_value"
-                        style="@style/Widget.IPInfo.Body" />
+                        style="@style/Widget.IPInfo.Data" />
 
                     <TextView
                         style="@style/Widget.IPInfo.Label"
@@ -67,7 +69,7 @@
 
                     <TextView
                         android:id="@+id/application_id_value"
-                        style="@style/Widget.IPInfo.Body"
+                        style="@style/Widget.IPInfo.Data"
                         android:textIsSelectable="true" />
 
                     <TextView
@@ -95,13 +97,16 @@
 
                     <TextView
                         style="@style/Widget.IPInfo.Label"
+                        android:drawablePadding="12dp"
+                        app:drawableEndCompat="@drawable/ic_copy"
+                        app:drawableTint="?attr/colorOnSurfaceVariant"
                         android:text="@string/about_certificate_label" />
 
                     <TextView
                         android:id="@+id/certificate_value"
-                        style="@style/Widget.IPInfo.Body"
+                        style="@style/Widget.IPInfo.Data"
                         android:layout_marginTop="4dp"
-                        android:fontFamily="monospace" />
+                        android:textSize="13sp" />
 
                     <TextView
                         style="@style/Widget.IPInfo.Hint"
@@ -130,6 +135,7 @@
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/privacy_policy_button"
                         style="@style/Widget.Material3.Button.TextButton"
+                        app:cornerRadius="8dp"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
@@ -139,6 +145,7 @@
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/source_button"
                         style="@style/Widget.Material3.Button.TextButton"
+                        app:cornerRadius="8dp"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:minHeight="48dp"
@@ -147,6 +154,7 @@
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/settings_button"
                         style="@style/Widget.Material3.Button.TextButton"
+                        app:cornerRadius="8dp"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:minHeight="48dp"

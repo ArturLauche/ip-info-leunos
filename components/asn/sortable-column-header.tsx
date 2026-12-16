@@ -46,7 +46,7 @@ export function SortableTableHead<K extends string>({
       scope="col"
       aria-sort={active ? (direction === "asc" ? "ascending" : "descending") : "none"}
       className={cn(
-        "h-10 px-3 text-[11px] transition-colors",
+        "h-10 px-3 text-xs transition-colors",
         column.align === "end" && "text-end",
         active && "bg-muted/70",
         column.className,
@@ -87,7 +87,7 @@ export function SortableColumnHeader({
       onClick={onToggle}
       aria-label={ariaLabel}
       className={cn(
-        "group/sort -mx-1.5 inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-sm px-1.5 text-inherit uppercase outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 pointer-coarse:min-h-11",
+        "group/sort -mx-1.5 inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-sm px-1.5 text-inherit outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 pointer-coarse:min-h-11",
         align === "end" && "me-auto flex-row-reverse",
         active && "text-foreground",
         className,

@@ -49,7 +49,7 @@ export function AsnDetailTabs({
 
   return (
     <Tabs value={tab} onValueChange={setTab} className="gap-0">
-      <div ref={containerRef} className="relative border-b border-border/70 px-2 sm:px-3">
+      <div ref={containerRef} className="relative min-w-0 border-b border-border/70 px-2 @xl/asn:px-3">
         <span
           className="tool-tab-indicator"
           style={{
@@ -64,7 +64,7 @@ export function AsnDetailTabs({
         <TabsList
           aria-label={label}
           className={cn(
-            "grid h-auto w-full items-stretch gap-1 rounded-none bg-transparent p-0 sm:flex sm:w-auto sm:items-center sm:justify-start",
+            "grid h-auto w-full items-stretch gap-1 rounded-none bg-transparent p-0 @xl/asn:flex @xl/asn:w-auto @xl/asn:items-center @xl/asn:justify-start",
             tabs.length >= 4 ? "grid-cols-4" : "grid-cols-3",
           )}
         >
@@ -73,7 +73,7 @@ export function AsnDetailTabs({
               key={item.value}
               value={item.value}
               className={cn(
-                "group my-1.5 h-auto min-h-11 min-w-0 flex-col justify-start gap-1 rounded-md sm:justify-center border-0 px-1.5 py-1.5 text-[13px] font-medium text-muted-foreground shadow-none transition-colors duration-(--motion-base) ease-[var(--ease-smooth)] hover:bg-muted/70 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none sm:min-h-9 sm:flex-none sm:flex-row sm:gap-2 sm:px-3",
+                "group my-1.5 h-auto min-h-11 min-w-0 flex-col justify-start gap-1 rounded-md @xl/asn:justify-center border-0 px-1.5 py-1.5 text-[13px] font-medium text-muted-foreground shadow-none transition-colors duration-(--motion-base) ease-[var(--ease-smooth)] hover:bg-muted/70 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none @xl/asn:min-h-9 @xl/asn:flex-initial @xl/asn:flex-row @xl/asn:gap-2 @xl/asn:px-3",
                 "data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:hover:bg-muted/70",
                 "dark:text-muted-foreground dark:data-[state=active]:border-transparent dark:data-[state=active]:bg-transparent dark:data-[state=active]:text-foreground",
                 // Without a measured indicator (first paint, no JS) the active
@@ -81,11 +81,11 @@ export function AsnDetailTabs({
                 !view.visible && "data-[state=active]:underline data-[state=active]:underline-offset-8",
               )}
             >
-              <span className="max-w-full truncate">{item.label}</span>
+              <span className="max-w-full whitespace-normal [overflow-wrap:anywhere]">{item.label}</span>
               {typeof item.count === "number" && (
                 <span
                   className={cn(
-                    "inline-flex items-center gap-0.5 rounded-full px-1.5 font-mono text-[10.5px] leading-4 font-medium tabular-nums transition-colors",
+                    "inline-flex items-center gap-0.5 rounded-sm px-1.5 font-mono text-xs leading-4 font-medium tabular-nums transition-colors",
                     item.tone === "warning"
                       ? "bg-warning/12 text-warning"
                       : "bg-muted text-muted-foreground group-data-[state=active]:bg-foreground/10 group-data-[state=active]:text-foreground",
@@ -100,9 +100,7 @@ export function AsnDetailTabs({
           ))}
         </TabsList>
       </div>
-      {/* Content settles in with the shared section reveal (fade + small lift
-          on the soft-deceleration curve), continuous with the sliding bar. */}
-      <div key={tab} className="tool-section-reveal p-4 sm:p-6">
+      <div key={tab} className="p-4 @xl/asn:p-5">
         {children}
       </div>
     </Tabs>

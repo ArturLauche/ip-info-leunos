@@ -175,8 +175,8 @@ export default async function RootLayout({
             dictionaries={getI18nDictionaries(locale)}
           >
             <AppShell>{children}</AppShell>
+            <DeferredToaster position="top-center" />
           </I18nProvider>
-          <DeferredToaster position="top-center" />
         </ThemeProvider>
       </body>
     </html>

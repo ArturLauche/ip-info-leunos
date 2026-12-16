@@ -14,8 +14,6 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = getTranslation(locale);
   const toolT = getToolTranslation(locale);
   return createPageMetadata({
-    // The visible H1 stays the localized brand; the document title targets the
-    // primary "my IP" intent while the brand remains in the suffix.
     title: toolT.navMyIp,
     description: t.homeSubtitle,
     path: "/",

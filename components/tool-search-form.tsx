@@ -72,13 +72,10 @@ export function ToolSearchForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className={cn(
-        "app-search-form flex w-full flex-col gap-2.5 sm:flex-row",
-        compact && "flex-row flex-wrap gap-2 sm:flex-nowrap",
-      )}
+      className="app-search-form flex w-full flex-col gap-2 sm:flex-row"
       aria-busy={loading}
     >
-      <div className={cn("relative flex-1", compact && "min-w-0 basis-48")}>
+      <div className="relative min-w-0 sm:flex-1">
         {/* A real label (not only aria-label) so the field has an associated
             accessible name: it is announced reliably, is a click target, and
             works with voice-control "click <name>". */}
@@ -108,7 +105,7 @@ export function ToolSearchForm({
           spellCheck={false}
           dir="ltr"
           className={cn(
-            "h-11 bg-card pl-10 text-sm dark:bg-card",
+            "h-10 bg-card pl-10 font-mono text-sm placeholder:font-sans dark:bg-card",
             compact && "h-9 pl-9 text-[13px] pointer-coarse:h-11",
           )}
         />
@@ -118,11 +115,11 @@ export function ToolSearchForm({
         size={compact ? "default" : "lg"}
         variant={compact && !edited ? "outline" : "default"}
         disabled={loading || !value.trim()}
-        className={cn("h-11 shrink-0 sm:min-w-36", compact && "h-9 sm:min-w-28 pointer-coarse:h-11")}
+        className={cn("min-h-10 h-auto max-w-full shrink-0 whitespace-normal sm:min-w-32", compact && "min-h-9 sm:min-w-28 pointer-coarse:h-11")}
       >
         {loading ? (
           <>
-            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+            <Loader2 className="lookup-spinner size-4 animate-spin" aria-hidden="true" />
             {loadingLabel || submitLabel}
           </>
         ) : (
@@ -134,7 +131,7 @@ export function ToolSearchForm({
           type="button"
           variant="outline"
           onClick={onCancel}
-          className={cn("h-11 shrink-0", compact && "h-9 pointer-coarse:h-11")}
+          className={cn("min-h-10 h-auto max-w-full shrink-0 whitespace-normal", compact && "min-h-9 pointer-coarse:min-h-11")}
         >
           {cancelLabel}
         </Button>

@@ -10,7 +10,7 @@ export function BrandMark({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        "relative inline-flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-[0.65rem] bg-foreground text-background shadow-sm",
+        "relative inline-flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-foreground text-background shadow-sm",
         className,
       )}
       aria-hidden
@@ -18,7 +18,7 @@ export function BrandMark({ className }: { className?: string }) {
       <svg
         viewBox="0 0 24 24"
         fill="none"
-        className="size-5"
+        className="size-6"
         strokeLinecap="round"
         strokeLinejoin="round"
       >

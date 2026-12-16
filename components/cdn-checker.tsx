@@ -13,17 +13,7 @@ import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToolLookup } from "@/hooks/use-tool-lookup";
 import Link from "next/link";
-import {
-  CircleCheck,
-  Shield,
-  ShieldCheck,
-  Sparkles,
-  Globe,
-  Activity,
-  Waypoints,
-  Binary,
-  ExternalLink,
-} from "lucide-react";
+import { CircleCheck, Shield, ShieldCheck, Waypoints, Binary, ExternalLink } from "lucide-react";
 
 interface HeaderPair {
   key: string;
@@ -45,10 +35,7 @@ interface CdnResult {
   headers: HeaderPair[];
 }
 
-function formatCdnReason(
-  code: CdnReasonCode | undefined,
-  ui: UiCopy,
-): string {
+function formatCdnReason(code: CdnReasonCode | undefined, ui: UiCopy): string {
   switch (code) {
     case "matched_signals":
       return ui.cdnReasonMatchedSignals;
@@ -65,10 +52,7 @@ function formatCdnReason(
   }
 }
 
-function formatCdnSignal(
-  signal: string,
-  ui: UiCopy,
-): string {
+function formatCdnSignal(signal: string, ui: UiCopy): string {
   if (signal.startsWith("header-value:")) {
     return `${ui.cdnSignalHeaderValue}: ${signal.slice("header-value:".length)}`;
   }
@@ -81,10 +65,7 @@ function formatCdnSignal(
   return signal;
 }
 
-function confidenceLabel(
-  confidence: CdnResult["confidence"],
-  t: ToolTranslation,
-) {
+function confidenceLabel(confidence: CdnResult["confidence"], t: ToolTranslation) {
   if (confidence === "high") return t.cdnConfidenceHigh;
   if (confidence === "medium") return t.cdnConfidenceMedium;
   if (confidence === "low") return t.cdnConfidenceLow;
@@ -98,28 +79,6 @@ function confidenceVariant(
   if (confidence === "medium") return "warning";
   if (confidence === "low") return "info";
   return "secondary";
-}
-
-interface DetailCardProps {
-  icon: typeof Globe;
-  label: string;
-  value: string;
-}
-
-function DetailCard({ icon: Icon, label, value }: DetailCardProps) {
-  return (
-    <Card className="gap-2 py-4">
-      <div className="flex items-center gap-2 px-5 text-muted-foreground">
-        <Icon className="size-4 text-primary" />
-        <p className="text-xs font-semibold uppercase tracking-wider">
-          {label}
-        </p>
-      </div>
-      <p className="px-5 text-sm font-semibold break-all text-foreground">
-        {value}
-      </p>
-    </Card>
-  );
 }
 
 interface CdnCheckerProps {
@@ -138,19 +97,17 @@ function summarizeCdnResult(result: CdnResult, t: ToolTranslation, ui: UiCopy) {
 export function CdnChecker({ initialTarget = "" }: CdnCheckerProps) {
   const { tool: t, ui } = useI18n();
 
-  const { loading, error, result, run, retry, cancel, querySync } =
-    useToolLookup<CdnResult>({
-      buildApiUrl: (target) => `/api/cdn?target=${encodeURIComponent(target)}`,
-      buildHref: (target) => `/cdn?target=${encodeURIComponent(target)}`,
-      mapError: (checkError) =>
-        getApiErrorMessage(checkError, t, t.cdnNetworkError),
-      initialQuery: initialTarget,
-    });
+  const { loading, error, result, run, retry, cancel, querySync } = useToolLookup<CdnResult>({
+    buildApiUrl: (target) => `/api/cdn?target=${encodeURIComponent(target)}`,
+    buildHref: (target) => `/cdn?target=${encodeURIComponent(target)}`,
+    mapError: (checkError) => getApiErrorMessage(checkError, t, t.cdnNetworkError),
+    initialQuery: initialTarget,
+  });
 
   const summary = result ? summarizeCdnResult(result, t, ui) : null;
 
   return (
-    <div className="flex w-full flex-col gap-6">
+    <div className="flex w-full flex-col gap-4">
       <ToolSearchForm
         initialValue={querySync.query}
         syncKey={querySync.revision}
@@ -174,101 +131,89 @@ export function CdnChecker({ initialTarget = "" }: CdnCheckerProps) {
       )}
 
       {loading && (
-        <div
-          className="grid grid-cols-1 gap-4 md:grid-cols-3"
-          role="status"
-          aria-busy="true"
-        >
+        <div className="flex flex-col gap-4" role="status" aria-busy="true">
           <span className="sr-only">{t.cdnAnalyzing}</span>
-          {Array.from({ length: 3 }).map((_, index) => (
-            <Skeleton
-              key={index}
-              className="h-24 rounded-xl"
-              aria-hidden="true"
-            />
-          ))}
+          <Skeleton className="h-44 rounded-lg" aria-hidden="true" />
+          <Skeleton className="h-28 rounded-lg" aria-hidden="true" />
         </div>
       )}
 
-      {error && (
-        <ErrorPanel message={error} onRetry={retry} retryLabel={t.errorRetry} />
-      )}
+      {error && <ErrorPanel message={error} onRetry={retry} retryLabel={t.errorRetry} />}
 
       {result && (
-        <div className="tool-reveal flex flex-col gap-4">
-          <Card className="gap-3 py-5">
-            <div className="flex flex-wrap items-center gap-3 px-5">
-              {result.reachable && result.usesCdn && result.reasonCode !== "generic_proxy_headers" ? (
-                <CircleCheck className="size-5 text-success" />
-              ) : (
-                <Shield className="size-5 text-muted-foreground" />
-              )}
-              <p className="text-lg font-semibold text-foreground">{summary}</p>
-              <Badge
-                variant={confidenceVariant(result.confidence)}
-                className="uppercase"
-              >
-                {confidenceLabel(result.confidence, t)}
-              </Badge>
+        <div className="flex flex-col gap-4">
+          <Card className="gap-0 overflow-hidden py-0 [overflow-wrap:anywhere]">
+            <div className="space-y-1.5 p-4">
+              <div className="flex flex-wrap items-center gap-2">
+                {result.reachable &&
+                result.usesCdn &&
+                result.reasonCode !== "generic_proxy_headers" ? (
+                  <CircleCheck aria-hidden className="size-5 text-success" />
+                ) : (
+                  <Shield aria-hidden className="size-5 text-muted-foreground" />
+                )}
+                <h2 className="text-base font-semibold tracking-tight">{summary}</h2>
+                <Badge variant={confidenceVariant(result.confidence)}>
+                  {confidenceLabel(result.confidence, t)}
+                </Badge>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                {result.reachable
+                  ? formatCdnReason(result.reasonCode, ui)
+                  : ui.cdnReasonUnreachable}
+              </p>
             </div>
-            <p className="px-5 text-sm text-muted-foreground">
-              {result.reachable ? formatCdnReason(result.reasonCode, ui) : ui.cdnReasonUnreachable}
-            </p>
+            <dl className="grid gap-px border-t bg-border sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1.5fr)] [&>div]:bg-card [&>div]:px-4 [&>div]:py-3 [&_dd]:mt-1 [&_dd]:text-sm [&_dd]:font-medium [&_dt]:text-xs [&_dt]:text-muted-foreground">
+              <div>
+                <dt>{t.cdnTargetLabel}</dt>
+                <dd className="font-mono">
+                  <bdi>{result.target}</bdi>
+                </dd>
+              </div>
+              <div>
+                <dt>{t.cdnHttpStatusLabel}</dt>
+                <dd>{result.status ? <code>{result.status}</code> : t.cdnConfidenceNa}</dd>
+              </div>
+              <div>
+                <dt>{t.cdnProviderLabel}</dt>
+                <dd>
+                  {result.reasonCode === "generic_proxy_headers"
+                    ? ui.cdnProviderUnknownProxy
+                    : result.detectedCdn || t.cdnUnknown}
+                </dd>
+              </div>
+            </dl>
           </Card>
 
           {(!result.reachable || !result.usesCdn) && result.resolvedIps.length > 0 && (
-            <Card className="gap-2 border bg-muted/30 py-5">
-              <p className="px-5 text-sm font-medium text-foreground">
+            <Card className="gap-2 border bg-muted/30 py-4">
+              <p className="px-4 text-sm font-medium text-foreground">
                 {result.reachable ? t.cdnNoProviderMatch : t.resolvedAddresses}
               </p>
-              <p className="px-5 text-sm text-muted-foreground">
-                {t.cdnInspectIpsHint}
-              </p>
-              <div className="flex flex-wrap gap-2 px-5 pt-1">
+              <p className="px-4 text-sm text-muted-foreground">{t.cdnInspectIpsHint}</p>
+              <div className="flex flex-wrap gap-2 px-4 pt-1">
                 {result.resolvedIps.map((ip) => (
                   <Link
                     key={ip}
                     href={`/check?ip=${encodeURIComponent(ip)}`}
-                    className="inline-flex items-center gap-1 rounded-md border bg-card px-2.5 py-1 font-mono text-xs text-foreground transition-colors hover:bg-muted/40"
+                    className="inline-flex min-h-8 max-w-full items-center gap-1 rounded-md border bg-card px-2.5 py-1 font-mono text-xs text-foreground transition-colors hover:bg-muted/40"
                   >
-                    {ip}
-                    <ExternalLink className="size-3 rtl:rotate-180" />
+                    <span className="min-w-0 break-all">{ip}</span>
+                    <ExternalLink className="size-3 shrink-0 rtl:rotate-180" />
                   </Link>
                 ))}
               </div>
             </Card>
           )}
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <DetailCard
-              icon={Globe}
-              label={t.cdnTargetLabel}
-              value={result.target}
-            />
-            <DetailCard
-              icon={Activity}
-              label={t.cdnHttpStatusLabel}
-              value={result.status ? String(result.status) : t.cdnConfidenceNa}
-            />
-            <DetailCard
-              icon={Sparkles}
-              label={t.cdnProviderLabel}
-              value={
-                result.reasonCode === "generic_proxy_headers"
-                  ? ui.cdnProviderUnknownProxy
-                  : result.detectedCdn || t.cdnUnknown
-              }
-            />
-          </div>
-
           {result.reachable && (
-            <Card className="gap-3 py-5">
-              <p className="flex items-center gap-2 px-5 text-sm font-medium text-foreground">
+            <Card className="gap-2 py-4">
+              <h3 className="flex items-center gap-2 px-4 text-sm font-semibold">
                 <Binary className="size-4 text-primary" />
                 {t.cdnMatchedSignals}
-              </p>
+              </h3>
               {result.matchedSignals.length > 0 ? (
-                <div className="flex flex-wrap gap-1.5 px-5">
+                <div className="flex flex-wrap gap-1.5 px-4">
                   {result.matchedSignals.map((signal) => (
                     <Badge key={signal} variant="secondary" className="font-mono">
                       {formatCdnSignal(signal, ui)}
@@ -276,21 +221,19 @@ export function CdnChecker({ initialTarget = "" }: CdnCheckerProps) {
                   ))}
                 </div>
               ) : (
-                <p className="px-5 text-sm text-muted-foreground">
-                  {t.cdnNoSignals}
-                </p>
+                <p className="px-4 text-sm text-muted-foreground">{t.cdnNoSignals}</p>
               )}
             </Card>
           )}
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <Card className="gap-3 py-5">
-              <p className="flex items-center gap-2 px-5 text-sm font-medium text-foreground">
+            <Card className="gap-2 py-4">
+              <h3 className="flex items-center gap-2 px-4 text-sm font-semibold">
                 <Waypoints className="size-4 text-primary" />
                 {t.cdnCnameChain}
-              </p>
+              </h3>
               {result.cnameChain.length > 0 ? (
-                <ul className="space-y-1 px-5 text-sm text-muted-foreground">
+                <ul className="divide-y px-4 font-mono text-[13px] leading-5 [&>li]:py-1">
                   {result.cnameChain.map((entry) => (
                     <li key={entry} className="font-mono break-all">
                       {entry}
@@ -298,31 +241,23 @@ export function CdnChecker({ initialTarget = "" }: CdnCheckerProps) {
                   ))}
                 </ul>
               ) : (
-                <p className="px-5 text-sm text-muted-foreground">
-                  {t.cdnNoCname}
-                </p>
+                <p className="px-4 text-sm text-muted-foreground">{t.cdnNoCname}</p>
               )}
             </Card>
 
-            <Card className="gap-3 py-5">
-              <p className="px-5 text-sm font-medium text-foreground">
-                {t.cdnInterestingHeaders}
-              </p>
+            <Card className="gap-2 py-4">
+              <h3 className="px-4 text-sm font-semibold">{t.cdnInterestingHeaders}</h3>
               {result.headers.length > 0 ? (
-                <ul className="space-y-1 px-5 text-sm text-muted-foreground">
+                <ul className="divide-y px-4 font-mono text-[13px] leading-5 [&>li]:py-1">
                   {result.headers.map((header) => (
-                    <li key={header.key} className="break-all">
-                      <span className="font-mono text-foreground">
-                        {header.key}
-                      </span>
-                      : {header.value}
+                    <li key={header.key} className="break-all text-muted-foreground">
+                      <span className="font-mono text-foreground">{header.key}</span>:{" "}
+                      {header.value}
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="px-5 text-sm text-muted-foreground">
-                  {t.cdnNoHeaders}
-                </p>
+                <p className="px-4 text-sm text-muted-foreground">{t.cdnNoHeaders}</p>
               )}
             </Card>
           </div>

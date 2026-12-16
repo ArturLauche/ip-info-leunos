@@ -19,7 +19,7 @@ import { ShowMoreButton } from "./show-more-button";
 function RpkiStatus({ prefix, t }: { prefix: AsnPrefix; t: ToolTranslation }) {
   const raw = prefix.rpkiStatus?.trim() ?? "";
   const rpki = raw.toLowerCase();
-  if (!rpki) return <span className="text-[11px] text-muted-foreground/50">—</span>;
+  if (!rpki) return <span className="text-xs text-muted-foreground">—</span>;
 
   if (rpki === "valid" || rpki === "invalid") {
     const valid = rpki === "valid";
@@ -27,7 +27,7 @@ function RpkiStatus({ prefix, t }: { prefix: AsnPrefix; t: ToolTranslation }) {
     return (
       <span
         className={cn(
-          "inline-flex shrink-0 items-center gap-1 text-[11px] font-medium",
+          "inline-flex shrink-0 items-center gap-1 text-xs font-medium",
           valid ? "text-success" : "text-destructive",
         )}
       >
@@ -40,7 +40,7 @@ function RpkiStatus({ prefix, t }: { prefix: AsnPrefix; t: ToolTranslation }) {
 
   const label = formatTemplate(t.asnRpkiStatus, { status: raw });
   return (
-    <span className="inline-flex shrink-0 items-center gap-1 text-[11px] text-muted-foreground" title={label}>
+    <span className="inline-flex shrink-0 items-center gap-1 text-xs text-muted-foreground" title={label}>
       <ShieldQuestion className="size-3.5" aria-hidden />
       <span aria-hidden>{raw}</span>
       <span className="sr-only">{label}</span>
@@ -90,7 +90,7 @@ function PrefixItem({
         {showRpki && <RpkiStatus prefix={prefix} t={t} />}
       </div>
       {details.length > 0 && (
-        <p className="text-[11px] leading-relaxed break-words text-muted-foreground">
+        <p className="text-xs leading-relaxed break-words text-muted-foreground">
           {details.join(" · ")}
         </p>
       )}
@@ -140,7 +140,7 @@ function PrefixColumn({
           {showRpki && (
             <div
               aria-hidden
-              className="flex justify-end pt-2.5 pb-0.5 text-[10.5px] font-medium tracking-wider text-muted-foreground/80 uppercase"
+              className="flex justify-end pt-2.5 pb-0.5 text-xs font-medium tracking-wider text-muted-foreground uppercase"
             >
               {t.asnRpkiLabel}
             </div>
@@ -177,11 +177,11 @@ export function PrefixSection({ result, t, locale }: { result: AsnProfile; t: To
 
       {empty ? (
         <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-border/80 px-6 py-10 text-center">
-          <Route className="size-5 text-muted-foreground/60" aria-hidden />
+          <Route className="size-5 text-muted-foreground" aria-hidden />
           <p className="max-w-sm text-sm text-muted-foreground">{t.asnNoPrefixes}</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-8 xl:gap-10">
+        <div className="grid grid-cols-1 gap-6 @2xl/asn:grid-cols-2 @5xl/asn:gap-10">
           <PrefixColumn
             title={t.asnLabelIpv4}
             prefixes={result.prefixes4}
