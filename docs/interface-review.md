@@ -26,7 +26,7 @@ The last column distinguishes browser checks using fixture data, unit rendering 
 | Horizontal and vertical folds | Respect segment dimensions and stack readings on narrow panels | Reflow directly, without animating a hinge change | Three simulated postures, segment bounds, RTL dialogs and CSS review. No physical foldable |
 | Command dialog, page and action results, empty filter | Single named search field, keyboard hints and visible close control | Instant panel and scrim. Load the chunk on demand | Shortcut, filter, Escape, focus restoration, outside click and navigation |
 | Language dialog and change announcement | Named filter, native names, selected row and clear empty space | Brief centered entry, immediate filtering | Empty filter, German selection, reload and nested keyboard focus return |
-| Theme menu | System, light and dark icons with selected item and check | Scale from the Radix trigger origin | Mobile selection, nonmodal dismissal and theme persistence |
+| Theme menu | System, light and dark radio items with a visible selection indicator | Scale from the Radix trigger origin | Checked state, mobile selection, nonmodal dismissal and theme persistence |
 | Route transition and history | Keep the live page in place | Remove full-page entry. Only the previous visible header fades for 100 ms. Make it inert, strip duplicate IDs and clear it on cancellation | Rapid changes, paused or disabled animations, query and hash changes, offscreen header, history, reduced motion |
 | My IP and IP lookup | Address labels, inline copy, local dotted mask, connection row and reputation link | Static readings, no animated location marker | Dual stack, long IPv6, missing coordinates and repeated queries |
 | Proxy hints, location and network | Confidence and expandable reasons separated from connection type. ASN link stays on the reading | Native disclosure. No auto-expanding warning | Collapsed and expanded hints, missing values |
@@ -78,7 +78,7 @@ For this review, Chrome received pages and assets from the Next production handl
 
 | Exercise | Scope and observation |
 | --- | --- |
-| Browser regressions | 27 checks including history, query drafts, stale results, retry, DNS copy, explicit Ping ports, locale headers, focus and reduced motion. Two Ping authorization cases also passed separately. |
+| Browser regressions | 28 checks including history, query drafts, stale results, retry, DNS copy, explicit Ping ports, locale headers, keyboard focus, modal exit, theme selection, touch targets and reduced motion. Two Ping authorization cases also passed separately. |
 | Keyboard and interruption | 12 checks including rapid reopen, switch reversal, 11 arrow-key tab changes, three toast dismissals and nested focus return. Eight English and Arabic overlay checks at 390 and 1320 px exercised Tab containment, outside clicks and scroll unlock. |
 | Translation | A populated DNS lookup rendered with each of the 26 locale cookies. German selection persisted on reload. German WHOIS fallback text was verified with an explicit language header. |
 | Width and layout | Home, lookup, DNS, WHOIS, CDN, Ping, ASN, reputation, legal and missing routes at 320 px in German, 390 px in Arabic and 768 px in English. Additional round-screen and narrow checks used browser emulation. |
@@ -105,7 +105,9 @@ Slow frames remain possible. A separate five-cycle run observed a 215 ms long an
 
 Gradle built the debug and instrumentation APKs with JDK 17 and compile SDK 37. Android lint reported zero errors and six warnings. Five concern dependency versions. One flags the tinted section heading in the diagnostic list as possible overdraw. That background marks a group of readings. The app uses its existing signing and updater boundaries.
 
-The two Android unit configurations each reported 199 passes and one conditional skip across 23 suites. Their union covers all 200 distinct tests. The metadata run used a contract fixture, while the ordinary run reused the Gradle cache and covered the pinned release identity. The release-script suite passed 16 cases in a temporary LF copy with Windows tool invocation adaptations. The remaining keystore case passed separately with Git for Windows utilities available. These checks do not constitute a production release or a signed upgrade trial.
+The two Android unit configurations each reported 201 passes and one conditional skip across 23 suites. Their union covers all 202 distinct tests. The metadata run used a contract fixture and the ordinary run covered the pinned release identity. Palette tests cover all 256 grays and six saturated colors. A separate JVM sweep verified at least 4.5:1 contrast for foreground, muted text and button labels across all 16,777,216 opaque sRGB backgrounds.
+
+The release-script suite passed 16 cases in a temporary LF copy with Windows tool invocation adaptations. The remaining keystore case passed separately with Git for Windows utilities available. These checks do not constitute a production release or a signed upgrade trial.
 
 The v2-verified debug package is `com.leunos.ipinfo.debug`, version `1.0.0-debug`, min SDK 29, target SDK 37. Its updater is disabled. The WebView continues to open [the configured website](https://ip-info.leunos.com/). The browser previews use the changes in this branch.
 

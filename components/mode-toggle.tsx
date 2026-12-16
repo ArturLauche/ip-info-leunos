@@ -1,17 +1,17 @@
 "use client";
 
 import * as React from "react";
-import { Check, Monitor, MoonStar, Sun } from "lucide-react";
+import { Monitor, MoonStar, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { cn } from "@/lib/utils";
 
 interface ModeToggleProps {
   labels: {
@@ -44,22 +44,18 @@ export function ModeToggle({ labels, align = "end" }: ModeToggleProps) {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align={align} className="min-w-36">
-        {options.map((option) => {
-          const Icon = option.icon;
-          const isActive = mounted && theme === option.value;
-          return (
-            <DropdownMenuItem
-              key={option.value}
-              onSelect={() => setTheme(option.value)}
-              aria-current={isActive ? "true" : undefined}
-              className={cn(isActive && "bg-accent text-accent-foreground")}
+        <DropdownMenuRadioGroup value={mounted ? theme : undefined} onValueChange={setTheme}>
+          {options.map(({ value, label, icon: Icon }) => (
+            <DropdownMenuRadioItem
+              key={value}
+              value={value}
+              className="data-[state=checked]:bg-accent data-[state=checked]:text-accent-foreground"
             >
               <Icon className="size-4" aria-hidden="true" />
-              {option.label}
-              {isActive && <Check className="ms-auto size-4" aria-hidden /> }
-            </DropdownMenuItem>
-          );
-        })}
+              {label}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
       </DropdownMenuContent>
     </DropdownMenu>
   );

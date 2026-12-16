@@ -43,6 +43,32 @@ class ThemeSamplerTest {
     }
 
     @Test
+    fun contrastUsesLinearSrgb() {
+        val black = 0xFF000000.toInt()
+        assertEquals(21.0, contrastRatio(black, 0xFFFFFFFF.toInt()), 0.0001)
+        assertEquals(5.3172, contrastRatio(0xFF808080.toInt(), black), 0.0001)
+        assertEquals(5.252, contrastRatio(black, 0xFFFF0000.toInt()), 0.0001)
+    }
+
+    @Test
+    fun paletteKeepsTextReadableOnSampledBackgrounds() {
+        val greys = (0..255).map { 0xFF000000.toInt() or (it * 0x010101) }
+        val saturated = listOf(0xFFFF0000, 0xFF00FF00, 0xFF0000FF, 0xFFFF00FF, 0xFF00FFFF, 0xFFFFFF00)
+        for (background in greys + saturated.map { it.toInt() }) {
+            val palette = ChromePalette.forBackground(background)
+            assertEquals(background, palette.background)
+            fun assertReadable(text: Int, surface: Int) {
+                val ratio = contrastRatio(text, surface)
+                assertTrue("Contrast $ratio for %08X on %08X".format(text, surface), ratio >= 4.5)
+            }
+            assertReadable(palette.foreground, background)
+            assertReadable(palette.muted, background)
+            assertReadable(palette.onPrimary, palette.primary)
+            assertReadable(if (palette.isLight) 0xFF000000.toInt() else 0xFFFFFFFF.toInt(), background)
+        }
+    }
+
+    @Test
     fun scriptIsAPureReadOnlyQuery() {
         assertTrue(ThemeSampler.SCRIPT.contains("getComputedStyle"))
         assertFalse(ThemeSampler.SCRIPT.contains("fetch"))

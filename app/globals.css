@@ -181,8 +181,13 @@
     outline-offset: 2px;
   }
 
+  /* Radix may focus the panel itself before moving to an interactive child. */
+  :where(.tool-overlay, .app-command-panel):focus-visible {
+    outline: none;
+  }
+
   @media (pointer: coarse) {
-    :where(button:not([role='switch']), [data-slot='button'], [role='menuitem'], [role='option']) {
+    :where(button:not([role='switch']), [data-slot='button'], [role='menuitem'], [role='menuitemradio'], [role='option']) {
       min-block-size: 2.75rem;
     }
     :where(button[aria-label]:not([role='switch'])) { min-inline-size: 2.75rem; }
@@ -381,6 +386,11 @@
 }
 
 @media (pointer: coarse) {
+  /* Allow padded lists to grow with touch targets and wrapped labels, even
+     when a tool uses compact height utilities for desktop tabs. */
+  [data-slot='tabs-list'] { block-size: auto; }
+  [data-slot='tabs-trigger'] { min-block-size: 2.75rem; }
+
   .toaster [data-sonner-toast][data-styled='true'] [data-close-button] {
     width: 2.75rem;
     height: 2.75rem;
@@ -396,7 +406,11 @@
 .tool-overlay[data-state="closed"] {
   animation-duration: var(--motion-fast);
   animation-timing-function: var(--ease-fluid);
-  pointer-events: none;
+}
+
+.tool-overlay[data-state="closed"]:not([data-slot='dialog-overlay'], [data-slot='sheet-overlay']) {
+  /* A nested Radix panel can retain inline pointer-events: auto during exit. */
+  pointer-events: none !important;
 }
 
 .tool-overlay { overscroll-behavior: contain; }
@@ -410,11 +424,18 @@
   --removed-body-scroll-bar-size: 0px;
 }
 
-/* A fixed, full-screen Radix scrim already intercepts background clicks.
-   Keep pointer-events stable below it to avoid restyling every table cell.
-   Menus and selects without a scrim retain their normal pointer isolation. */
-body:has(> [data-slot='dialog-overlay'], > [data-slot='sheet-overlay']) .app-shell {
+/* Avoid restyling long tables while an open scrim intercepts clicks.
+   The command palette has no exit animation. Its scrim blocks clicks
+   until it unmounts in the same commit as the panel. */
+body:has(> .command-scrim) .app-shell,
+body:has(> :is([data-slot='dialog-overlay'], [data-slot='sheet-overlay'])[data-state='open']) .app-shell {
   pointer-events: auto;
+}
+
+/* Radix releases its body lock as soon as open becomes false. Keep the
+   background disabled until the closing panel unmounts and returns focus. */
+body:has(> .tool-overlay[role='dialog'][data-state='closed']) .app-shell {
+  pointer-events: none;
 }
 
 /* Keep the new title in place. The previous title dissolves over it at its
