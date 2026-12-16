@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.pm.ShortcutManager
 import android.net.ConnectivityManager
 import android.net.wifi.WifiManager
+import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.WebView
@@ -63,9 +64,7 @@ class NativeNavigationStackInstrumentedTest {
 
                 val webView = ui { website.webView() }
                 ui { AppNavigator.settings(website) }
-                awaitResumed<SettingsActivity>(id)
-                TestUtils.device.waitForIdle()
-                assertTrue(TestUtils.device.pressBack())
+                pressBackFrom(awaitResumed<SettingsActivity>(id))
                 assertSame(website, awaitResumed<MainActivity>(id))
                 assertSame(webView, ui { website.webView() })
             }
@@ -112,8 +111,7 @@ class NativeNavigationStackInstrumentedTest {
 
             ui { AppNavigator.settings(website) }
             assertSame(settings, awaitResumed<SettingsActivity>(id))
-            TestUtils.device.waitForIdle()
-            assertTrue(TestUtils.device.pressBack())
+            pressBackFrom(settings)
             assertSame(website, awaitResumed<MainActivity>(id))
             assertSame(webView, ui { website.webView() })
         }
@@ -176,6 +174,13 @@ class NativeNavigationStackInstrumentedTest {
 
     private fun MainActivity.webView(): WebView =
         findViewById<ViewGroup>(R.id.web_container).getChildAt(0) as WebView
+
+    private fun pressBackFrom(activity: SettingsActivity) {
+        assertTrue("Settings must have focus before Back", TestUtils.waitFor {
+            ui { activity.hasWindowFocus() }
+        })
+        InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+    }
 
     private fun <T> ui(block: () -> T): T {
         val result = FutureTask(Callable { block() })
