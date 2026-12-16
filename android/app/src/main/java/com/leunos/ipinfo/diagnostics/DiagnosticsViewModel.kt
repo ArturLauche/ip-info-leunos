@@ -11,9 +11,11 @@ import com.leunos.ipinfo.diagnostics.model.LocationAccess
 import com.leunos.ipinfo.diagnostics.model.LocationPermissionState
 import com.leunos.ipinfo.diagnostics.model.NetworkSnapshot
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.onEach
@@ -24,6 +26,9 @@ import kotlinx.coroutines.flow.stateIn
 class DiagnosticsViewModel(application: Application) : AndroidViewModel(application) {
     private val source = NetworkSnapshotSource(application)
     private val refreshTick = MutableStateFlow(0)
+    private var confirmedTick = 0
+    private val confirmations = MutableSharedFlow<Unit>()
+    val refreshCompleted = confirmations.asSharedFlow()
     private val access = MutableStateFlow(LocationAccess(LocationPermissionState.NOT_ASKED, locationServicesEnabled = false))
 
     // In-memory only and free of identifiers: transport, validated and metered flags per change.
@@ -31,7 +36,16 @@ class DiagnosticsViewModel(application: Application) : AndroidViewModel(applicat
     private val eventsFlow = MutableStateFlow<List<ConnectionEvent>>(emptyList())
 
     private val snapshot: StateFlow<NetworkSnapshot?> = refreshTick
-        .flatMapLatest { source.snapshots() }
+        .flatMapLatest { tick ->
+            source.snapshots().onEach {
+                // A manual refresh can return the same readings. Confirm only its first fresh
+                // snapshot, never an old callback, automatic change or lifecycle resubscription.
+                if (tick == refreshTick.value && tick != confirmedTick) {
+                    confirmedTick = tick
+                    confirmations.emit(Unit)
+                }
+            }
+        }
         .onEach(::record)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
 

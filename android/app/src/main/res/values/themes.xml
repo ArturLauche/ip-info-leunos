@@ -2,6 +2,8 @@
 <resources>
     <style name="Theme.IPInfo" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="materialButtonStyle">@style/Widget.IPInfo.Button</item>
+        <item name="snackbarTextViewStyle">@style/Widget.IPInfo.Feedback</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.IPInfo.Dialog</item>
         <item name="colorPrimary">@color/brand_primary</item>
         <item name="colorOnPrimary">@color/brand_on_primary</item>
         <item name="colorPrimaryContainer">@color/brand_muted</item>
@@ -15,6 +17,9 @@
         <item name="android:colorBackground">@color/brand_background</item>
         <item name="colorSurface">@color/brand_background</item>
         <item name="colorOnSurface">@color/brand_foreground</item>
+        <item name="colorSurfaceInverse">@color/brand_foreground</item>
+        <item name="colorOnSurfaceInverse">@color/brand_background</item>
+        <item name="colorPrimaryInverse">@color/brand_background</item>
         <item name="colorSurfaceVariant">@color/brand_muted</item>
         <item name="colorOnSurfaceVariant">@color/brand_muted_foreground</item>
         <item name="colorSurfaceContainerLowest">@color/brand_background</item>
@@ -28,6 +33,12 @@
         <item name="android:windowBackground">@color/brand_background</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
+    </style>
+
+    <style name="ThemeOverlay.IPInfo.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="materialAlertDialogTitleTextStyle">@style/Widget.IPInfo.DialogTitle</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.IPInfo.DialogAction</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.IPInfo.DialogAction</item>
     </style>
 
     <!-- Shown by the system splash screen; MainActivity switches to Theme.IPInfo afterwards. -->

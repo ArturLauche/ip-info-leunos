@@ -1,6 +1,7 @@
 package com.leunos.ipinfo.diagnostics
 
 import android.content.res.Configuration
+import android.text.Layout
 import android.view.ContextThemeWrapper
 import android.view.View
 import android.widget.TextView
@@ -68,6 +69,7 @@ class DiagnosticsPresentationInstrumentedTest {
         )
         val field = DiagnosticsItem.Field(FieldKey.LOCAL_IPV6, addresses)
         val row = presenter.rows(model(field))[1] as DiagnosticsRow.Field
+        assertEquals(Presentation.ADDRESS, row.presentation)
         assertEquals(addresses.map(presenter::format), row.value.lines())
     }
 
@@ -112,12 +114,15 @@ class DiagnosticsPresentationInstrumentedTest {
         val holder = adapter.createViewHolder(list(en), adapter.getItemViewType(1))
         adapter.onBindViewHolder(holder, 1)
         val row = holder.itemView
-        assertEquals("$address/64", row.findViewById<TextView>(R.id.value).text.toString())
+        val value = row.findViewById<TextView>(R.id.value)
+        assertEquals("$address/64", value.text.toString())
+        assertEquals(Layout.BREAK_STRATEGY_BALANCED, value.breakStrategy)
         assertTrue(row.findViewById<TextView>(R.id.label).text.contains(en.getString(R.string.scope_reserved)))
         assertTrue(row.performClick())
         assertEquals(View.TEXT_DIRECTION_LTR, row.findViewById<TextView>(R.id.value).textDirection)
         assertTrue(row.contentDescription?.contains(address) == true)
         adapter.onBindViewHolder(holder, 2)
+        assertEquals(Layout.BREAK_STRATEGY_SIMPLE, value.breakStrategy)
         assertFalse(row.isClickable)
         assertFalse(row.performClick())
         assertNull(row.contentDescription)

@@ -149,6 +149,8 @@
     </style>
 
     <style name="Widget.IPInfo.DetailLabel" parent="Widget.IPInfo.Body">
+        <item name="android:breakStrategy">balanced</item>
+        <item name="android:hyphenationFrequency">full</item>
         <item name="android:textSize">13sp</item>
         <item name="android:letterSpacing">0</item>
         <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
@@ -215,11 +217,35 @@
         <item name="android:paddingStart">0dp</item>
         <item name="android:paddingEnd">0dp</item>
         <item name="android:gravity">start|center_vertical</item>
+        <item name="android:breakStrategy">balanced</item>
+        <item name="android:hyphenationFrequency">full</item>
         <item name="cornerRadius">6dp</item>
     </style>
 
     <style name="Widget.IPInfo.PanelLink.Ruled">
         <item name="android:foreground">@drawable/detail_rule</item>
+    </style>
+
+    <style name="Widget.IPInfo.DialogTitle" parent="MaterialAlertDialog.Material3.Title.Text">
+        <item name="android:singleLine">false</item>
+        <item name="android:maxLines">5</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:breakStrategy">balanced</item>
+        <item name="android:hyphenationFrequency">full</item>
+        <item name="android:accessibilityHeading">true</item>
+    </style>
+
+    <style name="Widget.IPInfo.DialogAction" parent="Widget.Material3.Button.TextButton.Dialog">
+        <item name="android:singleLine">false</item>
+        <item name="android:lines">@null</item>
+        <item name="android:maxLines">3</item>
+        <item name="android:breakStrategy">balanced</item>
+        <item name="android:hyphenationFrequency">full</item>
+    </style>
+
+    <style name="Widget.IPInfo.Feedback" parent="Widget.Material3.Snackbar.TextView">
+        <item name="android:maxLines">8</item>
+        <item name="android:hyphenationFrequency">full</item>
     </style>
 
     <style name="Widget.IPInfo.Note" parent="Widget.IPInfo.Hint">

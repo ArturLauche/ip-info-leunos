@@ -29,6 +29,7 @@ import com.leunos.ipinfo.diagnostics.DiagnosticsPermissions
 import com.leunos.ipinfo.diagnostics.model.LocationPermissionState
 import com.leunos.ipinfo.navigation.AppNavigator
 import com.leunos.ipinfo.navigation.BaseNativeActivity
+import com.leunos.ipinfo.ui.showPrompt
 import com.leunos.ipinfo.updates.CheckError
 import com.leunos.ipinfo.updates.DownloadProgress
 import com.leunos.ipinfo.updates.PackageInstallerController
@@ -133,7 +134,7 @@ class SettingsActivity : BaseNativeActivity() {
             .setPositiveButton(R.string.action_allow) { _, _ -> preferences.allowMeteredAutoDownload = true }
             .setNegativeButton(R.string.action_cancel) { _, _ -> bindSwitches() }
             .setOnCancelListener { bindSwitches() }
-            .show()
+            .showPrompt()
     }
 
     // ------------------------------------------------------------------ buttons
@@ -180,7 +181,7 @@ class SettingsActivity : BaseNativeActivity() {
             )
             .setPositiveButton(R.string.update_download) { _, _ -> updates.requestDownload() }
             .setNegativeButton(R.string.action_cancel, null)
-            .show()
+            .showPrompt()
     }
 
     private fun install() {
@@ -193,7 +194,7 @@ class SettingsActivity : BaseNativeActivity() {
             .setMessage(R.string.install_confirm_message)
             .setPositiveButton(R.string.update_install) { _, _ -> startInstall() }
             .setNegativeButton(R.string.action_cancel, null)
-            .show()
+            .showPrompt()
     }
 
     private fun startInstall() {
@@ -214,7 +215,7 @@ class SettingsActivity : BaseNativeActivity() {
             .setMessage(R.string.install_permission_message)
             .setPositiveButton(R.string.action_open_settings) { _, _ -> openInstallSettings() }
             .setNegativeButton(R.string.action_not_now, null)
-            .show()
+            .showPrompt()
     }
 
     private fun openInstallSettings() {
@@ -251,7 +252,7 @@ class SettingsActivity : BaseNativeActivity() {
                 Snackbar.make(binding.root, R.string.clear_data_done, Snackbar.LENGTH_LONG).show()
             }
             .setNegativeButton(R.string.action_cancel, null)
-            .show()
+            .showPrompt()
     }
 
     // ------------------------------------------------------------------ notifications permission
@@ -271,7 +272,7 @@ class SettingsActivity : BaseNativeActivity() {
             }
             .setNegativeButton(R.string.action_not_now) { _, _ -> declineNotifications() }
             .setOnCancelListener { declineNotifications() }
-            .show()
+            .showPrompt()
     }
 
     private fun onNotificationPermissionResult(granted: Boolean) {

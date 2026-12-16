@@ -3,6 +3,7 @@ package com.leunos.ipinfo
 import android.app.Activity
 import android.app.Instrumentation
 import android.content.Intent
+import android.graphics.Rect
 import android.view.View
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
@@ -44,6 +45,13 @@ class NativeNavigationInstrumentedTest {
                 activity
             }
             instrumentation.waitForIdleSync()
+            assertTrue(TestUtils.waitFor {
+                scenario.read { activity ->
+                    val selected = activity.menu()?.requireView()?.findViewById<View>(R.id.nav_settings)
+                    val visible = Rect()
+                    selected != null && selected.getLocalVisibleRect(visible) && visible.height() == selected.height
+                }
+            })
             TestUtils.device.pressBack()
             assertTrue(TestUtils.waitFor { scenario.read { it.menu() == null } })
             scenario.onActivity { it.openMenu().findViewById<View>(R.id.nav_settings).performClick() }

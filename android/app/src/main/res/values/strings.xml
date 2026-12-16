@@ -8,11 +8,12 @@
     <string name="action_open_settings">Open settings</string>
     <string name="action_open_app_settings">Open app settings</string>
     <string name="action_refresh">Refresh</string>
+    <string name="diag_refreshed">Diagnostics refreshed</string>
     <string name="manage_install_permission">Manage permission to install updates</string>
     <string name="manage_notification_permission">Manage notifications</string>
     <string name="manage_location_permission">Manage location access</string>
     <string name="action_manage">Manage</string>
-    <string name="copied_to_clipboard">Copied to clipboard</string>
+    <string name="copied_to_clipboard">Copied</string>
     <string name="loading">Loading</string>
     <string name="value_yes">Yes</string>
     <string name="value_no">No</string>
