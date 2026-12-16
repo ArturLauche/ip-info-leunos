@@ -1,5 +1,6 @@
 package com.leunos.ipinfo.diagnostics
 
+import android.graphics.Typeface
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -11,15 +12,21 @@ import com.leunos.ipinfo.R
 import com.leunos.ipinfo.databinding.ItemDiagFieldBinding
 import com.leunos.ipinfo.databinding.ItemDiagHeaderBinding
 import com.leunos.ipinfo.databinding.ItemDiagNoticeBinding
+import com.leunos.ipinfo.databinding.ItemDiagStatusBinding
+import com.leunos.ipinfo.diagnostics.DiagnosticsRow.Field.Presentation
 
 class DiagnosticsAdapter(
     private val onCopy: (DiagnosticsRow.Field) -> Unit,
     private val onNoticeAction: (NoticeAction) -> Unit,
 ) : ListAdapter<DiagnosticsRow, RecyclerView.ViewHolder>(Diff) {
 
-    override fun getItemViewType(position: Int): Int = when (getItem(position)) {
+    init {
+        stateRestorationPolicy = StateRestorationPolicy.PREVENT_WHEN_EMPTY
+    }
+
+    override fun getItemViewType(position: Int): Int = when (val row = getItem(position)) {
         is DiagnosticsRow.Header -> TYPE_HEADER
-        is DiagnosticsRow.Field -> TYPE_FIELD
+        is DiagnosticsRow.Field -> if (row.presentation == Presentation.STATUS) TYPE_STATUS else TYPE_FIELD
         is DiagnosticsRow.Notice -> TYPE_NOTICE
     }
 
@@ -27,6 +34,7 @@ class DiagnosticsAdapter(
         val inflater = LayoutInflater.from(parent.context)
         return when (viewType) {
             TYPE_HEADER -> HeaderHolder(ItemDiagHeaderBinding.inflate(inflater, parent, false))
+            TYPE_STATUS -> StatusHolder(ItemDiagStatusBinding.inflate(inflater, parent, false))
             TYPE_FIELD -> FieldHolder(ItemDiagFieldBinding.inflate(inflater, parent, false))
             else -> NoticeHolder(ItemDiagNoticeBinding.inflate(inflater, parent, false))
         }
@@ -35,24 +43,37 @@ class DiagnosticsAdapter(
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         when (val row = getItem(position)) {
             is DiagnosticsRow.Header -> (holder as HeaderHolder).binding.title.text = row.title
-            is DiagnosticsRow.Field -> (holder as FieldHolder).bind(row)
+            is DiagnosticsRow.Field -> if (holder is StatusHolder) {
+                holder.binding.label.text = row.label
+                holder.binding.value.text = row.value
+            } else {
+                (holder as FieldHolder).bind(row)
+            }
             is DiagnosticsRow.Notice -> (holder as NoticeHolder).bind(row)
         }
     }
 
     private class HeaderHolder(val binding: ItemDiagHeaderBinding) : RecyclerView.ViewHolder(binding.root)
 
+    private class StatusHolder(val binding: ItemDiagStatusBinding) : RecyclerView.ViewHolder(binding.root)
+
     private inner class FieldHolder(val binding: ItemDiagFieldBinding) : RecyclerView.ViewHolder(binding.root) {
+        private val bodyTypeface = binding.value.typeface
+        private val bodyDirection = binding.value.textDirection
+
         fun bind(row: DiagnosticsRow.Field) {
+            val identifier = row.presentation == Presentation.IDENTIFIER
+            binding.value.typeface = if (identifier) Typeface.MONOSPACE else bodyTypeface
+            binding.value.textDirection = if (identifier) View.TEXT_DIRECTION_LTR else bodyDirection
             binding.label.text = row.label
             binding.value.text = row.value
             val color = if (row.unavailable) R.color.brand_muted_foreground else R.color.brand_foreground
             binding.value.setTextColor(binding.root.context.getColor(color))
             val copyable = row.copyText != null
             binding.copyIcon.isVisible = copyable
+            binding.root.setOnClickListener(if (copyable) View.OnClickListener { onCopy(row) } else null)
             binding.root.isClickable = copyable
             binding.root.isFocusable = copyable
-            binding.root.setOnClickListener(if (copyable) View.OnClickListener { onCopy(row) } else null)
             binding.root.contentDescription = if (copyable) {
                 binding.root.context.getString(R.string.diag_copy_description, row.label, row.value)
             } else {
@@ -80,5 +101,6 @@ class DiagnosticsAdapter(
         const val TYPE_HEADER = 0
         const val TYPE_FIELD = 1
         const val TYPE_NOTICE = 2
+        const val TYPE_STATUS = 3
     }
 }

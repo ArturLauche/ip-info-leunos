@@ -38,7 +38,11 @@ object WebViewConfigurator {
 
         // The site follows prefers-color-scheme itself; WebView must not darken it a second time.
         if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) {
-            WebSettingsCompat.setAlgorithmicDarkeningAllowed(settings, false)
+            try {
+                WebSettingsCompat.setAlgorithmicDarkeningAllowed(settings, false)
+            } catch (_: UnsupportedOperationException) {
+                // A provider can report support but reject the setter. Darkening is off by default.
+            }
         }
 
         CookieManager.getInstance().apply {

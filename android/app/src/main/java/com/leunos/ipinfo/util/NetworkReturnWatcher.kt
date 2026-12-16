@@ -12,24 +12,37 @@ import android.os.Looper
  */
 class NetworkReturnWatcher(private val connectivityManager: ConnectivityManager, private val onReturned: () -> Unit) {
     private val handler = Handler(Looper.getMainLooper())
+    private val settled = Runnable { if (callback != null) onReturned() }
     private var callback: ConnectivityManager.NetworkCallback? = null
 
-    fun start() {
+    fun start(skipInitialValidation: Boolean) {
         if (callback != null) return
+        var waitForLoss = skipInitialValidation
         val newCallback = object : ConnectivityManager.NetworkCallback() {
             override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
-                if (capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)) {
-                    handler.removeCallbacksAndMessages(null)
-                    handler.postDelayed(onReturned, SETTLE_MS)
+                if (callback !== this) return
+                if (capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+                    capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+                ) {
+                    if (!waitForLoss && !handler.hasCallbacks(settled)) handler.postDelayed(settled, SETTLE_MS)
+                } else {
+                    waitForLoss = false
+                    handler.removeCallbacks(settled)
                 }
             }
+
+            override fun onLost(network: Network) {
+                if (callback !== this) return
+                waitForLoss = false
+                handler.removeCallbacks(settled)
+            }
         }
-        callback = newCallback
-        runCatching { connectivityManager.registerDefaultNetworkCallback(newCallback) }
+        runCatching { connectivityManager.registerDefaultNetworkCallback(newCallback, handler) }
+            .onSuccess { callback = newCallback }
     }
 
     fun stop() {
-        handler.removeCallbacksAndMessages(null)
+        handler.removeCallbacks(settled)
         callback?.let { runCatching { connectivityManager.unregisterNetworkCallback(it) } }
         callback = null
     }

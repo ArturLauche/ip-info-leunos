@@ -4,6 +4,7 @@ import android.content.Context
 import android.text.format.DateFormat
 import androidx.annotation.StringRes
 import com.leunos.ipinfo.R
+import com.leunos.ipinfo.diagnostics.DiagnosticsRow.Field.Presentation
 import com.leunos.ipinfo.diagnostics.model.AddressScope
 import com.leunos.ipinfo.diagnostics.model.ConnectionEvent
 import com.leunos.ipinfo.diagnostics.model.DiagnosticsItem
@@ -34,14 +35,20 @@ sealed interface DiagnosticsRow {
         val unavailable: Boolean,
         val copyText: String?,
         val sensitive: Boolean,
-    ) : DiagnosticsRow
+        val presentation: Presentation = Presentation.TEXT,
+    ) : DiagnosticsRow {
+        enum class Presentation { TEXT, IDENTIFIER, STATUS }
+    }
 
     data class Notice(override val id: String, val text: String, val actionLabel: String?, val action: NoticeAction?) : DiagnosticsRow
 }
 
 /** Turns the language-neutral [DiagnosticsModel] into localized rows for the list. */
 class DiagnosticsPresenter(private val context: Context) {
-    private val numbers = NumberFormat.getIntegerInstance()
+    private val locale = context.resources.configuration.locales[0]
+    internal val compactLayout = context.resources.configuration.run { screenWidthDp < 240 * fontScale }
+    private val numbers = NumberFormat.getIntegerInstance(locale)
+    private val estimates = NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits = 3 }
 
     fun rows(model: DiagnosticsModel): List<DiagnosticsRow> {
         val rows = ArrayList<DiagnosticsRow>()
@@ -59,14 +66,31 @@ class DiagnosticsPresenter(private val context: Context) {
     }
 
     private fun field(item: DiagnosticsItem.Field): DiagnosticsRow.Field {
-        val unavailable = item.values.all { it is Value.Unavailable }
+        val unavailable = item.values.all { it is Value.Unavailable || (it is Value.OfTransports && it.transports.isEmpty()) }
+        val label = context.getString(label(item))
+        val sharedScope = (item.values.firstOrNull() as? Value.Address)?.scope?.takeIf { scope ->
+            item.values.all { it is Value.Address && it.scope == scope }
+        }
         return DiagnosticsRow.Field(
             id = item.id,
-            label = context.getString(label(item)),
-            value = item.values.joinToString("\n") { format(it) },
+            label = if (sharedScope == null) label else "$label · ${context.getString(scopeName(sharedScope))}",
+            value = item.values.joinToString("\n") { value ->
+                when {
+                    sharedScope != null && value is Value.Address -> address(value)
+                    item.key == FieldKey.OTHER_NETWORK && value is Value.Flag ->
+                        context.getString(if (value.value) R.string.diag_event_validated else R.string.diag_event_not_validated)
+                    else -> format(value)
+                }
+            },
             unavailable = unavailable,
             copyText = item.copyText,
             sensitive = item.sensitive,
+            presentation = when {
+                unavailable -> Presentation.TEXT
+                !compactLayout && item.values.singleOrNull() is Value.Flag && item.copyText == null -> Presentation.STATUS
+                item.copyText != null && item.key != FieldKey.WIFI_SSID -> Presentation.IDENTIFIER
+                else -> Presentation.TEXT
+            },
         )
     }
 
@@ -105,7 +129,7 @@ class DiagnosticsPresenter(private val context: Context) {
 
     private fun describe(event: ConnectionEvent): String {
         if (!event.connected) return context.getString(R.string.diag_event_disconnected)
-        val transports = event.transports.joinToString(" + ") { context.getString(transportName(it)) }
+        val transports = format(Value.OfTransports(event.transports))
         val validated = context.getString(if (event.validated) R.string.diag_event_validated else R.string.diag_event_not_validated)
         val metered = context.getString(if (event.metered) R.string.diag_event_metered else R.string.diag_event_unmetered)
         return "$transports · $validated · $metered"
@@ -115,14 +139,11 @@ class DiagnosticsPresenter(private val context: Context) {
         is Value.Text -> value.text
         is Value.Flag -> context.getString(if (value.value) R.string.value_yes else R.string.value_no)
         is Value.OfTransports -> value.transports.joinToString(" + ") { context.getString(transportName(it)) }
-        is Value.Address -> buildString {
-            append(value.address)
-            value.prefixLength?.let { append('/').append(it) }
-            append("  ·  ").append(context.getString(scopeName(value.scope)))
-        }
+            .ifEmpty { context.getString(R.string.unavailable_not_reported) }
+        is Value.Address -> "${address(value)}  ·  ${context.getString(scopeName(value.scope))}"
         is Value.Dbm -> context.getString(R.string.value_dbm, value.dbm)
         is Value.Mbps -> context.getString(R.string.value_mbps, numbers.format(value.mbps))
-        is Value.Kbps -> context.getString(R.string.value_mbps_estimate, numbers.format(value.kbps / 1000))
+        is Value.Kbps -> context.getString(R.string.value_mbps_estimate, estimates.format(value.kbps / 1000.0))
         is Value.Mhz -> context.getString(R.string.value_mhz, numbers.format(value.mhz))
         is Value.Number -> numbers.format(value.number)
         is Value.Band -> context.getString(bandName(value.band))
@@ -130,6 +151,9 @@ class DiagnosticsPresenter(private val context: Context) {
         is Value.Security -> context.getString(securityName(value.security))
         is Value.Unavailable -> context.getString(unavailableName(value.reason))
     }
+
+    private fun address(value: Value.Address): String =
+        value.prefixLength?.let { "${value.address}/$it" } ?: value.address
 
     @StringRes
     private fun sectionTitle(id: SectionId) = when (id) {

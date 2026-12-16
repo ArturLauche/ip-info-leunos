@@ -2,8 +2,7 @@
 
 The Android app lives in `android/` (Kotlin, one `:app` module, minSdk 29, targetSdk 37). It wraps the deployed Next.js
 site in a hardened WebView and adds two native features the website cannot offer: on-device network diagnostics and an
-updater for the APK published on GitHub Releases. The web application, its API and its security controls are unchanged;
-the app never replaces them.
+updater for the APK published on GitHub Releases. Its web tools and APIs are the same as in a standalone browser.
 
 Release process, signing identity and the update contract: [android-release.md](android-release.md).
 
@@ -58,8 +57,19 @@ plain JVM unit tests; instrumentation tests cover the integration points that ne
 - **Links into the app.** The manifest declares `https://ip-info.leunos.com` view links, which Android leaves to the user
   to enable under "Open by default" (they are not verified because that needs a Digital Asset Links file on the site).
   The activity validates every incoming URL again.
-- **Failures.** Offline, DNS, TLS and gateway errors show a native retry screen and offer Network Diagnostics, which does
-  not depend on the website.
+- **One menu.** The website's drawer (sidebar on larger screens) keeps all web destinations and language controls.
+  Android adds Network Diagnostics, Reload, Settings, About and, when available, an update link to Settings. The
+  home tool is not duplicated. Android sends only localized captions (including the public update label when
+  applicable) to the exact production origin via WebView's one-way message API. No JavaScript interface, message
+  port, current version, diagnostic data or preferences are exposed. Only user-initiated main-frame taps on five
+  fixed local links in the integrated trusted page can invoke app actions; none of them installs an update.
+  Standalone browsers and old clients get the ordinary web navigation. If an updated app loads an older site or
+  hydration fails, a gear opens the native fallback instead. Back dismisses the active dialog before going back.
+- **Failures.** Offline, DNS, TLS and gateway errors show a native retry screen and offer Network Diagnostics and
+  Settings independently of the website. A failed document cannot dismiss its own error. Current WebViews provide
+  a navigation identity and status; older providers use an explicit request/start and a guarded visual callback.
+  Offline recovery watches only in the foreground. A stalled request unlocks Retry after 15 seconds without treating
+  an already validated network as another reconnect.
 
 ## Network Diagnostics
 

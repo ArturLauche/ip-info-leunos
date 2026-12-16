@@ -1,5 +1,6 @@
 package com.leunos.ipinfo.diagnostics
 
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -8,6 +9,7 @@ import android.view.Menu
 import android.view.MenuItem
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.core.view.doOnNextLayout
 import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -34,6 +36,7 @@ class NetworkDiagnosticsActivity : BaseNativeActivity() {
     private val preferences get() = (application as IpInfoApplication).graph.preferences
 
     private val adapter = DiagnosticsAdapter(::copy, ::onNoticeAction)
+    private var sections = emptyList<DiagnosticsRow.Header>()
 
     private val permissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { refreshAccess() }
@@ -43,6 +46,7 @@ class NetworkDiagnosticsActivity : BaseNativeActivity() {
         binding = ActivityDiagnosticsBinding.inflate(layoutInflater)
         setContentView(binding.root)
         setUpToolbar(binding.toolbar)
+        supportActionBar?.setDisplayShowTitleEnabled(false)
         applyEdgeToEdgeInsets(binding.root, binding.appBar, binding.list)
 
         binding.list.layoutManager = LinearLayoutManager(this)
@@ -53,7 +57,13 @@ class NetworkDiagnosticsActivity : BaseNativeActivity() {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.model.collect { model ->
                     binding.loading.isVisible = model == null
-                    if (model != null) adapter.submitList(presenter.rows(model))
+                    if (model != null) adapter.submitList(presenter.rows(model)) {
+                        val headers = adapter.currentList.filterIsInstance<DiagnosticsRow.Header>()
+                        if (headers != sections) {
+                            sections = headers
+                            invalidateOptionsMenu()
+                        }
+                    }
                 }
             }
         }
@@ -66,7 +76,33 @@ class NetworkDiagnosticsActivity : BaseNativeActivity() {
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.menu_diagnostics, menu)
+        val jump = menu.findItem(R.id.action_sections)
+        jump.isVisible = sections.size > 1
+        if (presenter.compactLayout) {
+            jump.setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
+            menu.findItem(R.id.action_refresh).setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
+        }
+        for (section in sections) {
+            jump.subMenu?.add(section.title)?.setOnMenuItemClickListener {
+                jumpTo(section.id)
+                true
+            }
+        }
         return true
+    }
+
+    private fun jumpTo(id: String) {
+        // Network changes can reorder or remove sections while the menu is open.
+        val index = adapter.currentList.indexOfFirst { it is DiagnosticsRow.Header && it.id == id }
+        if (index < 0) return
+        val list = binding.list
+        list.stopScroll()
+        (list.layoutManager as LinearLayoutManager).scrollToPositionWithOffset(index, 0)
+        if (!list.isInTouchMode) list.doOnNextLayout {
+            if (adapter.currentList.getOrNull(index)?.id == id) {
+                list.findViewHolderForAdapterPosition(index)?.itemView?.requestFocus()
+            }
+        }
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean = when (item.itemId) {
@@ -92,9 +128,19 @@ class NetworkDiagnosticsActivity : BaseNativeActivity() {
         when (action) {
             NoticeAction.REQUEST_LOCATION_PERMISSION -> explainThenRequestLocation()
             NoticeAction.OPEN_APP_SETTINGS ->
-                startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
-            NoticeAction.OPEN_LOCATION_SETTINGS -> startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
-            NoticeAction.OPEN_PUBLIC_IP_CHECK -> AppNavigator.website(this)
+                openSystemScreen(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
+            NoticeAction.OPEN_LOCATION_SETTINGS -> openSystemScreen(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
+            NoticeAction.OPEN_PUBLIC_IP_CHECK -> AppNavigator.website(this, "/")
+        }
+    }
+
+    private fun openSystemScreen(intent: Intent) {
+        try {
+            startActivity(intent)
+        } catch (_: ActivityNotFoundException) {
+            Snackbar.make(binding.root, R.string.settings_screen_unavailable, Snackbar.LENGTH_SHORT).show()
+        } catch (_: SecurityException) {
+            Snackbar.make(binding.root, R.string.settings_screen_unavailable, Snackbar.LENGTH_SHORT).show()
         }
     }
 

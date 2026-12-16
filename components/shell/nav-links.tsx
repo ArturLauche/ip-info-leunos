@@ -10,6 +10,7 @@ import {
   type NavItem,
   type ToolKey,
 } from "./nav-config";
+import { AndroidMenu, useAndroidMenu } from "./android-menu";
 import { useNavHighlight } from "./use-nav-highlight";
 
 interface NavLinksProps {
@@ -20,10 +21,14 @@ interface NavLinksProps {
 /** The grouped navigation list shared by the desktop sidebar and mobile sheet. */
 export function NavLinks({ active, onNavigate }: NavLinksProps) {
   const i18n = useI18n();
+  const appMenu = useAndroidMenu();
   const toolsLabel = i18n.tool.navToolsLabel;
 
   return (
-    <nav className="flex flex-col gap-6" aria-label={toolsLabel}>
+    <nav
+      className={cn("flex flex-col", appMenu ? "gap-3 [&_p]:pb-1" : "gap-6")}
+      aria-label={toolsLabel}
+    >
       {navGroups.map((group) => (
         <div key={group.id} className="flex flex-col gap-0.5">
           <p className="px-3 pb-2 text-xs font-medium text-muted-foreground">
@@ -36,6 +41,7 @@ export function NavLinks({ active, onNavigate }: NavLinksProps) {
           />
         </div>
       ))}
+      <AndroidMenu onNavigate={onNavigate} />
     </nav>
   );
 }

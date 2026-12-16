@@ -32,8 +32,12 @@ import com.leunos.ipinfo.navigation.AppNavigator
 import com.leunos.ipinfo.updates.UpdatePhase
 import com.leunos.ipinfo.updates.UpdateRepository
 import com.leunos.ipinfo.util.NetworkReturnWatcher
+import com.leunos.ipinfo.web.AppMenu
+import com.leunos.ipinfo.web.AppMenuAction
 import com.leunos.ipinfo.web.ChromePalette
 import com.leunos.ipinfo.web.LoadError
+import com.leunos.ipinfo.web.PageRecovery
+import com.leunos.ipinfo.web.PageRecovery.Problem
 import com.leunos.ipinfo.web.ShellChromeClient
 import com.leunos.ipinfo.web.ShellWebViewClient
 import com.leunos.ipinfo.web.ThemeSampler
@@ -42,19 +46,25 @@ import com.leunos.ipinfo.web.WebViewConfigurator
 import kotlinx.coroutines.launch
 
 /**
- * Hosts the production website in a hardened WebView and offers a small native menu for the native
- * screens. The activity handles configuration changes itself, so rotation, dark mode and font scale
+ * Hosts the production website and integrates native actions into its navigation.
+ * The activity handles configuration changes itself, so rotation, dark mode and font scale
  * changes never reload the page.
  */
 class MainActivity : AppCompatActivity(), ShellWebViewClient.Host {
 
     private lateinit var binding: ActivityMainBinding
     private var webView: WebView? = null
+    private var appMenu: AppMenu? = null
+    private lateinit var client: ShellWebViewClient
     private val graph get() = (application as IpInfoApplication).graph
     private val handler = Handler(Looper.getMainLooper())
 
     private var splashReady = false
-    private var loadError: LoadError? = null
+    private val recovery = PageRecovery()
+    private val retryTimeout = Runnable {
+        recovery.releaseRetry()
+        renderRetry()
+    }
     private var lastTrustedUrl: String = TrustedOrigin.HOME_URL
     private var palette = ChromePalette.forBackground(ChromePalette.DEFAULT_BACKGROUND)
     private var imeVisible = false
@@ -65,7 +75,18 @@ class MainActivity : AppCompatActivity(), ShellWebViewClient.Host {
 
     private val backCallback = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() {
-            webView?.goBack()
+            val view = webView ?: return
+            val menu = appMenu ?: return
+            menu.dismissOverlay {
+                if (view.canGoBack()) {
+                    if (recovery.problem != null) navigationRequested()
+                    view.goBack()
+                } else {
+                    isEnabled = false
+                    onBackPressedDispatcher.onBackPressed()
+                    updateBackCallback()
+                }
+            }
         }
     }
     private val sampleTheme = Runnable { sampleThemeNow() }
@@ -85,7 +106,9 @@ class MainActivity : AppCompatActivity(), ShellWebViewClient.Host {
         splash.setKeepOnScreenCondition { !splashReady }
         handler.postDelayed({ splashReady = true }, SPLASH_MAX_MS)
 
-        networkReturnWatcher = NetworkReturnWatcher(getSystemService(ConnectivityManager::class.java)) { retry() }
+        networkReturnWatcher = NetworkReturnWatcher(getSystemService(ConnectivityManager::class.java)) {
+            if (recovery.observeNetwork(isStarted()) && graph.networkStatus.isValidated()) retry()
+        }
 
         val remembered = graph.preferences.lastWebBackground
         applyPalette(ChromePalette.forBackground(if (remembered != 0) remembered else ChromePalette.DEFAULT_BACKGROUND))
@@ -111,8 +134,17 @@ class MainActivity : AppCompatActivity(), ShellWebViewClient.Host {
     }
 
     private fun setUpControls() {
-        binding.menuButton.setOnClickListener { QuickMenuSheet().show(supportFragmentManager, QuickMenuSheet.TAG) }
+        binding.menuButton.setOnClickListener {
+            appMenu?.dismissOverlay {
+                if (appMenu?.integrated != true && !supportFragmentManager.isStateSaved &&
+                    supportFragmentManager.findFragmentByTag(QuickMenuSheet.TAG) == null
+                ) QuickMenuSheet().show(supportFragmentManager, QuickMenuSheet.TAG)
+            }
+        }
         with(binding.offlinePanel) {
+            root.addOnLayoutChangeListener { _, left, _, right, _, oldLeft, _, oldRight, _ ->
+                if (right - left != oldRight - oldLeft) layoutOfflineContent()
+            }
             retryButton.setOnClickListener { retry() }
             diagnosticsButton.setOnClickListener { AppNavigator.diagnostics(this@MainActivity) }
             settingsButton.setOnClickListener { AppNavigator.settings(this@MainActivity) }
@@ -125,12 +157,14 @@ class MainActivity : AppCompatActivity(), ShellWebViewClient.Host {
             WebView(this)
         } catch (e: RuntimeException) {
             // No usable WebView provider (for example while it is being updated).
-            showWebViewUnavailable()
+            recovery.webViewUnavailable()
+            renderProblem()
             return
         }
         WebViewConfigurator.apply(view, BuildConfig.DEBUG)
-        view.webViewClient = ShellWebViewClient(this)
-        view.webChromeClient = ShellChromeClient(::onProgress)
+        client = ShellWebViewClient(this) { it === webView }
+        client.attach(view)
+        view.webChromeClient = ShellChromeClient { if (view === webView) onProgress(it) }
         view.setOnScrollChangeListener { _, _, scrollY, _, oldScrollY ->
             val delta = scrollY - oldScrollY
             if (scrollY <= TOP_ZONE_PX || delta < -SCROLL_THRESHOLD_PX) {
@@ -148,10 +182,16 @@ class MainActivity : AppCompatActivity(), ShellWebViewClient.Host {
         view.layoutParams = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
         binding.webContainer.addView(view)
         webView = view
+        appMenu = AppMenu(view) {
+            updateMenuButton()
+            updateBackCallback()
+        }
+        updateAppMenuLabel()
+        navigationRequested()
 
         val restored = state != null && view.restoreState(state) != null
         if (!restored) view.loadUrl(url)
-        backCallback.isEnabled = view.canGoBack()
+        updateBackCallback()
     }
 
     private fun initialUrl(intent: Intent?): String {
@@ -164,11 +204,18 @@ class MainActivity : AppCompatActivity(), ShellWebViewClient.Host {
         }
     }
 
+    private fun updateAppMenuLabel() {
+        val state = graph.updates.state.value
+        val candidate = state.candidate?.takeIf { state.phase != UpdatePhase.IDLE && graph.updates.updaterEnabled }
+        appMenu?.updateLabel = candidate?.let { getString(R.string.menu_update_available, it.metadata.versionName) }
+    }
+
     private fun observeUpdates() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 graph.updates.checkForUpdates(UpdateRepository.CheckTrigger.LAUNCH)
                 graph.updates.state.collect { state ->
+                    updateAppMenuLabel()
                     val candidate = state.candidate ?: return@collect
                     val code = candidate.metadata.versionCode
                     val ready = state.phase == UpdatePhase.READY_TO_INSTALL
@@ -191,12 +238,15 @@ class MainActivity : AppCompatActivity(), ShellWebViewClient.Host {
         setIntent(intent)
         val wanted = initialUrl(intent)
         val explicit = intent.getStringExtra(EXTRA_OPEN_PATH) != null || intent.dataString != null
-        if (explicit) webView?.loadUrl(wanted)
+        if (explicit && webView != null) {
+            navigationRequested()
+            webView?.loadUrl(wanted)
+        }
     }
 
     override fun onStart() {
         super.onStart()
-        if (binding.offlinePanel.root.isVisible) networkReturnWatcher.start()
+        syncNetworkWatcher(started = true)
     }
 
     override fun onResume() {
@@ -234,6 +284,8 @@ class MainActivity : AppCompatActivity(), ShellWebViewClient.Host {
     override fun onDestroy() {
         handler.removeCallbacksAndMessages(null)
         networkReturnWatcher.stop()
+        appMenu?.reset()
+        appMenu = null
         webView?.let { view ->
             binding.webContainer.removeView(view)
             view.destroy()
@@ -244,31 +296,60 @@ class MainActivity : AppCompatActivity(), ShellWebViewClient.Host {
 
     // ------------------------------------------------------------------ ShellWebViewClient.Host
 
+    private fun navigationRequested() {
+        client.navigationRequested()
+        recovery.navigationRequested()
+    }
+
     override fun onNavigationStarted(url: String?) {
+        appMenu?.reset()
         if (TrustedOrigin.isTrusted(url)) lastTrustedUrl = url.orEmpty()
-        loadError = null
-        binding.progress.show()
-        backCallback.isEnabled = webView?.canGoBack() == true
+        recovery.navigationStarted()
+        if (recovery.retrying) renderRetry()
+        binding.progress.progress = 0
+        if (recovery.problem == null || recovery.retrying) binding.progress.show()
+        updateBackCallback()
     }
 
     override fun onPageVisible() {
         splashReady = true
-        if (loadError == null) hideLoadError()
+        recovery.pageVisible()
+        if (recovery.problem == null) {
+            hideLoadError()
+            appMenu?.committed()
+        }
         scheduleThemeSample(THEME_SAMPLE_AFTER_LOAD_MS)
     }
 
     override fun onPageFinished(url: String?) {
+        if (appMenu?.integrated == false) appMenu?.offer()
         binding.progress.hide()
-        backCallback.isEnabled = webView?.canGoBack() == true
+        updateBackCallback()
         scheduleThemeSample(THEME_SAMPLE_AFTER_LOAD_MS)
     }
 
     override fun onHistoryChanged() {
-        backCallback.isEnabled = webView?.canGoBack() == true
+        updateBackCallback()
         scheduleThemeSample(THEME_SAMPLE_AFTER_TOUCH_MS)
     }
 
-    override fun onMainFrameError(error: LoadError) = showLoadError(error)
+    override fun onAppMenuAction(action: AppMenuAction) {
+        val menu = appMenu ?: return
+        if (!menu.integrated || recovery.problem != null || !isStarted()) return
+        when (action) {
+            AppMenuAction.RELOAD -> reloadPage()
+            AppMenuAction.DIAGNOSTICS -> AppNavigator.diagnostics(this)
+            AppMenuAction.SETTINGS -> AppNavigator.settings(this)
+            AppMenuAction.ABOUT -> AppNavigator.about(this)
+            AppMenuAction.UPDATE -> if (menu.updateLabel != null) AppNavigator.settings(this)
+        }
+    }
+
+    override fun onMainFrameError(error: LoadError) {
+        appMenu?.reset()
+        recovery.failed(error, graph.networkStatus.isValidated())
+        renderProblem()
+    }
 
     override fun onExternalUrl(url: String, kind: TrustedOrigin.ExternalKind) {
         if (!AppNavigator.openExternal(this, url, kind)) {
@@ -282,6 +363,8 @@ class MainActivity : AppCompatActivity(), ShellWebViewClient.Host {
 
     override fun onWebProcessGone(view: WebView, didCrash: Boolean): Boolean {
         if (view !== webView) return true
+        appMenu?.reset()
+        appMenu = null
         binding.webContainer.removeView(view)
         view.destroy()
         webView = null
@@ -291,7 +374,7 @@ class MainActivity : AppCompatActivity(), ShellWebViewClient.Host {
     }
 
     private fun onProgress(percent: Int) {
-        if (percent in 1..99) {
+        if (percent in 1..99 && (recovery.problem == null || recovery.retrying)) {
             binding.progress.show()
             binding.progress.setProgressCompat(percent, true)
         } else {
@@ -301,52 +384,67 @@ class MainActivity : AppCompatActivity(), ShellWebViewClient.Host {
 
     // ------------------------------------------------------------------ offline / error panel
 
-    private fun showLoadError(error: LoadError) {
-        loadError = error
-        val connected = graph.networkStatus.isValidated()
-        val (title, message) = when {
-            error == LoadError.SECURE_CONNECTION -> R.string.offline_title_secure to R.string.offline_message_secure
-            error == LoadError.SERVER -> R.string.offline_title_server to R.string.offline_message_server
-            !connected -> R.string.offline_title_no_network to R.string.offline_message_no_network
-            else -> R.string.offline_title_unreachable to R.string.offline_message_unreachable
+    private fun renderProblem() {
+        val problem = recovery.problem ?: return
+        val (title, message) = when (problem) {
+            Problem.SECURE_CONNECTION -> R.string.offline_title_secure to R.string.offline_message_secure
+            Problem.SERVER -> R.string.offline_title_server to R.string.offline_message_server
+            Problem.OFFLINE -> R.string.offline_title_no_network to R.string.offline_message_no_network
+            Problem.UNREACHABLE -> R.string.offline_title_unreachable to R.string.offline_message_unreachable
+            Problem.NO_WEBVIEW -> R.string.webview_unavailable_title to R.string.webview_unavailable_message
         }
         with(binding.offlinePanel) {
             titleView.setText(title)
             messageView.setText(message)
+            retryButton.isVisible = problem != Problem.NO_WEBVIEW
             root.isVisible = true
         }
+        renderRetry()
         webView?.visibility = View.INVISIBLE
         binding.progress.hide()
         layoutOfflineContent()
         splashReady = true
         updateMenuButton()
-        networkReturnWatcher.start()
+    }
+
+    private fun isStarted() = lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
+
+    private fun syncNetworkWatcher(started: Boolean = isStarted()) {
+        if (recovery.observeNetwork(started)) {
+            networkReturnWatcher.start(recovery.skipInitialValidation(graph.networkStatus.isValidated()))
+        } else {
+            networkReturnWatcher.stop()
+        }
     }
 
     private fun hideLoadError() {
         if (!binding.offlinePanel.root.isVisible) return
         binding.offlinePanel.root.isVisible = false
+        renderRetry()
         webView?.visibility = View.VISIBLE
         networkReturnWatcher.stop()
         updateMenuButton()
     }
 
-    private fun showWebViewUnavailable() {
-        with(binding.offlinePanel) {
-            titleView.setText(R.string.webview_unavailable_title)
-            messageView.setText(R.string.webview_unavailable_message)
-            retryButton.isVisible = false
-            root.isVisible = true
+    private fun renderRetry() {
+        handler.removeCallbacks(retryTimeout)
+        with(binding.offlinePanel.retryButton) {
+            isEnabled = !recovery.retrying
+            val label = getString(if (recovery.retrying) R.string.offline_retrying else R.string.offline_retry)
+            if (text != label) text = label
         }
-        splashReady = true
-        layoutOfflineContent()
-        updateMenuButton()
+        syncNetworkWatcher()
+        if (recovery.retrying) {
+            // A stalled page may never commit. Let the user try again without claiming it failed.
+            handler.postDelayed(retryTimeout, RETRY_UNLOCK_MS)
+        }
     }
 
     private fun retry() {
         val view = webView ?: return
-        loadError = null
-        binding.progress.show()
+        if (!recovery.requestRetry(graph.networkStatus.isValidated())) return
+        client.navigationRequested()
+        renderRetry()
         view.loadUrl(lastTrustedUrl)
     }
 
@@ -354,11 +452,15 @@ class MainActivity : AppCompatActivity(), ShellWebViewClient.Host {
     private fun layoutOfflineContent() {
         val content = binding.offlinePanel.content
         val maxWidth = (OFFLINE_MAX_WIDTH_DP * resources.displayMetrics.density).toInt()
-        val available = binding.root.width - binding.root.paddingLeft - binding.root.paddingRight
+        val available = binding.offlinePanel.root.width
+        if (available <= 0) return
         val params = content.layoutParams as FrameLayout.LayoutParams
-        params.width = if (available > 0) minOf(available, maxWidth) else ViewGroup.LayoutParams.MATCH_PARENT
-        params.gravity = android.view.Gravity.CENTER_HORIZONTAL
-        content.layoutParams = params
+        val width = minOf(available, maxWidth)
+        if (params.width != width || params.gravity != android.view.Gravity.CENTER_HORIZONTAL) {
+            params.width = width
+            params.gravity = android.view.Gravity.CENTER_HORIZONTAL
+            content.layoutParams = params
+        }
     }
 
     // ------------------------------------------------------------------ chrome colours
@@ -370,7 +472,8 @@ class MainActivity : AppCompatActivity(), ShellWebViewClient.Host {
 
     private fun sampleThemeNow() {
         val view = webView ?: return
-        if (loadError != null || !TrustedOrigin.isTrusted(view.url)) return
+        if (recovery.problem != null || !TrustedOrigin.isTrusted(view.url)) return
+        if (appMenu?.integrated == false) appMenu?.offer()
         view.evaluateJavascript(ThemeSampler.SCRIPT) { result ->
             ThemeSampler.parse(result)?.let { color ->
                 if (color != palette.background) {
@@ -408,20 +511,23 @@ class MainActivity : AppCompatActivity(), ShellWebViewClient.Host {
         }
     }
 
+    private fun updateBackCallback() {
+        backCallback.isEnabled = appMenu?.integrated == true || appMenu?.overlay == true || webView?.canGoBack() == true
+    }
+
     private fun updateMenuButton() {
-        val show = !imeVisible && !hiddenByScroll && !binding.offlinePanel.root.isVisible
+        val show = appMenu?.fallback == true && !imeVisible && !hiddenByScroll && !binding.offlinePanel.root.isVisible
         if (show) binding.menuButton.show() else binding.menuButton.hide()
     }
 
     /** Called by the quick menu. */
     fun reloadPage() {
-        webView?.let {
-            loadError = null
-            it.reload()
-        }
+        navigationRequested()
+        webView?.reload()
     }
 
     fun goHome() {
+        navigationRequested()
         webView?.loadUrl(TrustedOrigin.HOME_URL)
     }
 
@@ -429,6 +535,7 @@ class MainActivity : AppCompatActivity(), ShellWebViewClient.Host {
         const val EXTRA_OPEN_PATH = "com.leunos.ipinfo.extra.OPEN_PATH"
         private const val KEY_WEB_STATE = "web_state"
         private const val SPLASH_MAX_MS = 1_000L
+        private const val RETRY_UNLOCK_MS = 15_000L
         private const val OFFLINE_MAX_WIDTH_DP = 480
         private const val SCROLL_THRESHOLD_PX = 12
         private const val TOP_ZONE_PX = 8
