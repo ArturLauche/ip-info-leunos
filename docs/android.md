@@ -70,6 +70,8 @@ plain JVM unit tests; instrumentation tests cover the integration points that ne
   “Return to website” resumes the current page without requesting a reload. The native menu works offline,
   uses the device language (English/German) and follows the last observed site theme when available.
   Language and theme controls remain on the website. System Back dismisses the menu before leaving the screen.
+  Opening the website from a native launcher shortcut makes it the root of that task; an existing WebView is
+  reused rather than replaced.
 - **Failures.** Offline, DNS, TLS and gateway errors show a native retry screen and offer Network Diagnostics and
   Settings independently of the website. A failed document cannot dismiss its own error. Current WebViews provide
   a navigation identity and status; older providers use an explicit request/start and a guarded visual callback.

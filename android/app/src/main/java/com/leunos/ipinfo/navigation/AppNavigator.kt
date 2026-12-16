@@ -1,6 +1,9 @@
 package com.leunos.ipinfo.navigation
 
+import android.app.Activity
+import android.app.ActivityManager
 import android.content.ActivityNotFoundException
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import androidx.core.net.toUri
@@ -28,13 +31,42 @@ object AppNavigator {
     fun about(context: Context) = context.startActivity(Intent(context, AboutActivity::class.java).addFlags(REUSE))
 
     /** Brings the existing website screen forward (no reload) and optionally opens a site path. */
-    fun website(context: Context, path: String? = null) {
-        val intent = Intent(context, MainActivity::class.java)
-            .addFlags(REUSE)
+    fun website(activity: Activity, path: String? = null) {
+        val target = ComponentName(activity, MainActivity::class.java)
+        val intent = Intent.makeMainActivity(target).addFlags(REUSE)
         path?.let { intent.putExtra(MainActivity.EXTRA_OPEN_PATH, it) }
-        context.startActivity(intent)
-        // A launcher shortcut may have opened a native screen without a website underneath.
-        if (context is BaseNativeActivity && context.isTaskRoot) context.finish()
+
+        val shortcutRoot = activity.isTaskRoot
+        val before = if (shortcutRoot) null else activity.currentTask()?.takeIf {
+            it.topActivity == activity.componentName &&
+                it.baseActivity?.packageName == activity.packageName && it.baseActivity != target
+        }
+        activity.startActivity(intent)
+
+        if (shortcutRoot) {
+            activity.finish()
+        } else if (before != null) {
+            val after = activity.currentTask()
+            // CLEAR_TOP never grows a stack that already contains Main. If Android added Main above
+            // this native chain, finish only the old screens below it, not another task or the WebView.
+            if (after?.topActivity == target && after.numActivities == before.numActivities + 1) {
+                activity.finishAffinity()
+            }
+        }
+    }
+
+    private fun Activity.currentTask(): ActivityManager.RecentTaskInfo? {
+        val id = taskId
+        return getSystemService(ActivityManager::class.java)?.appTasks?.asSequence()
+            ?.mapNotNull { task ->
+                // The system can remove a recents entry between getting the list and reading its info.
+                try {
+                    task.taskInfo
+                } catch (_: IllegalArgumentException) {
+                    null
+                }
+            }
+            ?.firstOrNull { it.taskId == id }
     }
 
     /** Opens a web link in the user's browser. Returns false if no browser can handle it. */

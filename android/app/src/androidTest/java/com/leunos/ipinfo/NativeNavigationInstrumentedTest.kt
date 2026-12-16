@@ -75,7 +75,7 @@ class NativeNavigationInstrumentedTest {
     }
 
     @Test
-    fun webToolAndResumeAreDistinctAndNeverOpenAnotherWebView() {
+    fun webToolAndResumeSendDistinctMainActivityIntents() {
         for ((row, path) in listOf(R.id.nav_dns to "/dns", R.id.resume_website to null)) {
             ActivityScenario.launch(AboutActivity::class.java).use { scenario ->
                 // Capture the navigation before Android launches anything. No network is needed.
