@@ -32,9 +32,10 @@
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"
         android:layout_margin="16dp"
+        android:visibility="gone"
         android:contentDescription="@string/menu_open"
         app:elevation="2dp"
         app:shapeAppearanceOverlay="@style/ShapeAppearance.IPInfo.Control"
         app:fabCustomSize="48dp"
-        app:srcCompat="@drawable/ic_menu" />
+        app:srcCompat="@drawable/ic_settings" />
 </FrameLayout>

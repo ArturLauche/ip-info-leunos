@@ -15,22 +15,26 @@ class NetworkReturnWatcher(private val connectivityManager: ConnectivityManager,
     private val settled = Runnable { if (callback != null) onReturned() }
     private var callback: ConnectivityManager.NetworkCallback? = null
 
-    fun start() {
+    fun start(skipInitialValidation: Boolean) {
         if (callback != null) return
+        var waitForLoss = skipInitialValidation
         val newCallback = object : ConnectivityManager.NetworkCallback() {
             override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
                 if (callback !== this) return
                 if (capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
                     capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
                 ) {
-                    if (!handler.hasCallbacks(settled)) handler.postDelayed(settled, SETTLE_MS)
+                    if (!waitForLoss && !handler.hasCallbacks(settled)) handler.postDelayed(settled, SETTLE_MS)
                 } else {
+                    waitForLoss = false
                     handler.removeCallbacks(settled)
                 }
             }
 
             override fun onLost(network: Network) {
-                if (callback === this) handler.removeCallbacks(settled)
+                if (callback !== this) return
+                waitForLoss = false
+                handler.removeCallbacks(settled)
             }
         }
         runCatching { connectivityManager.registerDefaultNetworkCallback(newCallback, handler) }

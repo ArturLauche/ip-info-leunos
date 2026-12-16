@@ -18,6 +18,8 @@ import { LanguageSelector } from "@/components/language-selector";
 import { ModeToggle } from "@/components/mode-toggle";
 import { getLocaleDirection } from "@/lib/locale-config";
 import { siteConfig } from "@/lib/site-config";
+import { cn } from "@/lib/utils";
+import { useAndroidMenu } from "./android-menu";
 import { BrandMark } from "./brand-mark";
 import { CommandTrigger } from "./command-menu";
 import { NavLinks } from "./nav-links";
@@ -34,13 +36,18 @@ interface MobileNavProps {
  */
 export function MobileNav({ active }: MobileNavProps) {
   const [open, setOpen] = useState(false);
+  const appMenu = useAndroidMenu();
   const { locale, tool: toolT } = useI18n();
 
   useEffect(() => {
-    const closeOnHistoryNavigation = () => setOpen(false);
-    window.addEventListener("popstate", closeOnHistoryNavigation);
-    return () =>
-      window.removeEventListener("popstate", closeOnHistoryNavigation);
+    const closeDrawer = () => setOpen(false);
+    const wide = window.matchMedia("(min-width: 64rem)");
+    window.addEventListener("popstate", closeDrawer);
+    wide.addEventListener("change", closeDrawer);
+    return () => {
+      window.removeEventListener("popstate", closeDrawer);
+      wide.removeEventListener("change", closeDrawer);
+    };
   }, []);
 
   const themeLabels = {
@@ -98,13 +105,23 @@ export function MobileNav({ active }: MobileNavProps) {
                 {toolT.brandTagline}
               </SheetDescription>
             </SheetHeader>
-            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-5">
+            <div
+              className={cn(
+                "min-h-0 flex-1 overflow-y-auto overscroll-contain px-3",
+                appMenu ? "py-2" : "py-5",
+              )}
+            >
               <NavLinks
                 active={active}
                 onNavigate={() => setOpen(false)}
               />
             </div>
-            <div className="shrink-0 border-t border-sidebar-border px-4 py-4">
+            <div
+              className={cn(
+                "shrink-0 border-t border-sidebar-border px-4",
+                appMenu ? "py-2" : "py-4",
+              )}
+            >
               <LanguageSelector
                 onLocaleSelected={() => setOpen(false)}
               />

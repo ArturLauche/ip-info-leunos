@@ -69,7 +69,7 @@ class PageRecoveryTest {
     fun aLateCommitOrBackNavigationCanRecoverWithoutAnotherTap() {
         for (retry in listOf(false, true)) {
             recovery.failed(LoadError.UNREACHABLE, validated = false)
-            if (retry) assertTrue(recovery.requestRetry())
+            if (retry) assertTrue(recovery.requestRetry()) else recovery.navigationRequested()
             recovery.navigationStarted()
             assertFalse(recovery.watchNetwork)
             recovery.releaseRetry()
@@ -78,6 +78,46 @@ class PageRecoveryTest {
             assertNull(recovery.problem)
             assertFalse(recovery.retrying)
         }
+    }
+
+    @Test
+    fun gatewayResponsesCannotClearThemselvesEvenOnTheSameUrl() {
+        for (errorBeforeStart in listOf(false, true)) {
+            recovery.navigationRequested()
+            if (!errorBeforeStart) recovery.navigationStarted()
+            recovery.failed(LoadError.SERVER, validated = true)
+            if (errorBeforeStart) recovery.navigationStarted()
+            recovery.pageVisible()
+            assertEquals(Problem.SERVER, recovery.problem)
+            assertFalse(recovery.retrying)
+            assertTrue(recovery.requestRetry())
+            recovery.pageVisible() // a previous commit while the retry is still queued
+            assertEquals(Problem.SERVER, recovery.problem)
+            recovery.navigationStarted()
+            recovery.pageVisible()
+            assertNull(recovery.problem)
+        }
+    }
+
+    @Test
+    fun aStalledRetryRearmsOnlyInTheForegroundAndCannotLoopOnValidationReplay() {
+        recovery.failed(LoadError.UNREACHABLE, validated = false)
+        assertTrue(recovery.requestRetry(validated = false))
+        assertFalse(recovery.observeNetwork(started = true))
+        recovery.releaseRetry() // no start, commit or error
+        assertFalse(recovery.observeNetwork(started = false))
+        assertTrue(recovery.observeNetwork(started = true))
+        assertFalse(recovery.skipInitialValidation(validated = true))
+        // Connectivity returned, but this automatic attempt also stalls.
+        assertTrue(recovery.requestRetry(validated = true))
+        recovery.releaseRetry()
+        assertTrue(recovery.observeNetwork(started = true))
+        assertTrue(recovery.skipInitialValidation(validated = true))
+        assertFalse(recovery.skipInitialValidation(validated = false))
+        assertTrue(recovery.requestRetry(validated = true))
+        recovery.navigationStarted()
+        recovery.pageVisible()
+        assertFalse(recovery.observeNetwork(started = true))
     }
 
     @Test
