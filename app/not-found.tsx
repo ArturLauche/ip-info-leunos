@@ -58,7 +58,7 @@ export default async function NotFound() {
         <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
           {t.notFoundDescription}
         </p>
-        <Button asChild className="mt-2 h-auto min-h-9 max-w-full whitespace-normal">
+        <Button asChild className="mt-2 h-auto min-h-9 max-w-full whitespace-normal pointer-coarse:min-h-11">
           <Link href="/">
             <ArrowLeft aria-hidden="true" className="size-4 rtl:rotate-180" />
             {t.notFoundBackHome}

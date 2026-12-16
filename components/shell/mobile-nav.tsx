@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Menu } from "lucide-react";
 
@@ -16,6 +15,7 @@ import {
 import { useI18n } from "@/components/i18n-provider";
 import { LanguageSelector } from "@/components/language-selector";
 import { ModeToggle } from "@/components/mode-toggle";
+import { useShellOverlay } from "@/hooks/use-shell-overlay";
 import { getLocaleDirection } from "@/lib/locale-config";
 import { siteConfig } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
@@ -35,20 +35,9 @@ interface MobileNavProps {
  * and theme.
  */
 export function MobileNav({ active }: MobileNavProps) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useShellOverlay("navigation");
   const appMenu = useAndroidMenu();
   const { locale, tool: toolT } = useI18n();
-
-  useEffect(() => {
-    const closeDrawer = () => setOpen(false);
-    const wide = window.matchMedia("(min-width: 64rem)");
-    window.addEventListener("popstate", closeDrawer);
-    wide.addEventListener("change", closeDrawer);
-    return () => {
-      window.removeEventListener("popstate", closeDrawer);
-      wide.removeEventListener("change", closeDrawer);
-    };
-  }, []);
 
   const themeLabels = {
     toggle: toolT.themeToggle,
@@ -58,11 +47,11 @@ export function MobileNav({ active }: MobileNavProps) {
   };
 
   return (
-    <header className="app-mobile-nav sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b border-border bg-background px-4 lg:hidden">
+    <nav aria-label={toolT.sidebarLabel} className="app-mobile-nav sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b border-border bg-background px-4 lg:hidden">
       <Link
         href="/"
         aria-label={siteConfig.name}
-        className="flex min-w-0 items-center gap-2.5 rounded-md outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/60"
+        className="flex min-h-[44px] min-w-0 min-[241px]:min-w-[44px] items-center gap-2.5 rounded-md outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/60"
       >
         <BrandMark className="app-brand-mark size-8" />
         <span className="app-brand-wordmark truncate text-sm font-semibold tracking-tight text-foreground">
@@ -87,16 +76,27 @@ export function MobileNav({ active }: MobileNavProps) {
           <SheetContent
             side={getLocaleDirection(locale) === "rtl" ? "left" : "right"}
             closeLabel={toolT.navClose}
-            className="app-nav-sheet w-72 gap-0 p-0"
+            className="app-nav-sheet w-72 max-w-[calc(100%-0.5rem)] gap-0 p-0"
+            onOpenAutoFocus={(event) => {
+              // Radix skips links by default, putting focus on the language
+              // button below every destination.
+              const sheet = event.currentTarget;
+              if (!(sheet instanceof HTMLElement)) return;
+              const link = sheet.querySelector<HTMLElement>('nav a[aria-current="page"]')
+                ?? sheet.querySelector<HTMLElement>("nav a");
+              if (!link) return;
+              event.preventDefault();
+              link.focus();
+            }}
           >
             <SheetHeader className="min-h-16 shrink-0 justify-center border-b border-sidebar-border ps-5 pe-14 py-2">
               <SheetTitle className="flex items-center gap-3">
-                <BrandMark />
-                <span className="flex flex-col leading-tight text-start">
+                <BrandMark className="app-brand-mark" />
+                <span className="flex min-w-0 flex-col leading-tight text-start [overflow-wrap:anywhere]">
                   <span className="text-sm font-semibold tracking-tight text-foreground">
                     {siteConfig.name}
                   </span>
-                  <span className="text-xs font-normal text-muted-foreground">
+                  <span className="app-sheet-subtitle text-xs font-normal text-muted-foreground">
                     {toolT.brandTagline}
                   </span>
                 </span>
@@ -107,7 +107,7 @@ export function MobileNav({ active }: MobileNavProps) {
             </SheetHeader>
             <div
               className={cn(
-                "min-h-0 flex-1 overflow-y-auto overscroll-contain px-3",
+                "app-nav-body min-h-0 flex-1 overflow-y-auto overscroll-contain px-3",
                 appMenu ? "py-2" : "py-5",
               )}
             >
@@ -118,7 +118,7 @@ export function MobileNav({ active }: MobileNavProps) {
             </div>
             <div
               className={cn(
-                "shrink-0 border-t border-sidebar-border px-4",
+                "app-nav-footer shrink-0 border-t border-sidebar-border px-4",
                 appMenu ? "py-2" : "py-4",
               )}
             >
@@ -129,6 +129,6 @@ export function MobileNav({ active }: MobileNavProps) {
           </SheetContent>
         </Sheet>
       </div>
-    </header>
+    </nav>
   );
 }

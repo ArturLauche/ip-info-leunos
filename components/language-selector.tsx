@@ -14,6 +14,8 @@ import {
   DialogPortal,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { pickerDialogProps, usePickerList } from "@/hooks/use-picker-list";
+import { useShellOverlay } from "@/hooks/use-shell-overlay";
 import { matchesQuery } from "@/lib/command";
 import {
   getLocaleDefinition,
@@ -120,14 +122,14 @@ export function LocaleOptionRow({
           : "text-foreground hover:bg-accent/60",
       )}
     >
-      <span className="min-w-0 flex-1 truncate text-sm font-medium">
-        {definition.nativeName}
+      <span className="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-3 [overflow-wrap:anywhere]">
+        <span className="text-sm font-medium">{definition.nativeName}</span>
+        {definition.nativeName !== definition.englishName && (
+          <span lang="en" dir="ltr" className="text-xs text-muted-foreground">
+            {definition.englishName}
+          </span>
+        )}
       </span>
-      {definition.nativeName !== definition.englishName && (
-        <span className="min-w-0 truncate text-xs text-muted-foreground">
-          {definition.englishName}
-        </span>
-      )}
       {isCurrent && (
         <Check className="size-4 shrink-0" aria-hidden="true" />
       )}
@@ -146,13 +148,12 @@ export function LanguageSelector({ onLocaleSelected }: LanguageSelectorProps) {
   const { locale, ui: uiCopy, tool: t } = useI18n();
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useShellOverlay("navigation");
   const [query, setQuery] = useState("");
   // The keyboard cursor tracks a locale rather than a row index, so a filtered
   // list can never leave it pointing past the end of the options.
   const [highlightedLocale, setHighlightedLocale] = useState<Locale>(locale);
   const inputRef = useRef<HTMLInputElement>(null);
-  const listRef = useRef<HTMLDivElement>(null);
 
   const currentName = getNativeLocaleName(locale);
   const selectorLabel = uiCopy.languageSelectorLabel;
@@ -168,23 +169,13 @@ export function LanguageSelector({ onLocaleSelected }: LanguageSelectorProps) {
   const activeLocale = matches.includes(highlightedLocale)
     ? highlightedLocale
     : matches[0];
+  const { listRef, compactHint } = usePickerList(activeLocale, query, 20);
 
   useEffect(() => {
     if (!open) return;
     setQuery("");
     setHighlightedLocale(locale);
-    const frame = requestAnimationFrame(() => inputRef.current?.focus());
-    return () => cancelAnimationFrame(frame);
   }, [open, locale]);
-
-  // Keep the announced row visible when the panel opens and while filtering.
-  useEffect(() => {
-    if (!open || !activeLocale) return;
-    const node = listRef.current?.querySelector<HTMLElement>(
-      `[data-locale="${activeLocale}"]`,
-    );
-    node?.scrollIntoView({ block: "nearest" });
-  }, [open, activeLocale, matches]);
 
   function selectLocale(nextLocale: Locale) {
     setOpen(false);
@@ -244,6 +235,11 @@ export function LanguageSelector({ onLocaleSelected }: LanguageSelectorProps) {
       <DialogPortal>
         <DialogOverlay className="bg-black/45" />
         <DialogPrimitive.Content
+          {...pickerDialogProps}
+          onOpenAutoFocus={(event) => {
+            event.preventDefault();
+            inputRef.current?.focus({ preventScroll: true });
+          }}
           dir={getLocaleDirection(locale)}
           className={cn(
             "app-language-panel fixed left-[50%] top-[12dvh] z-50 flex w-full max-w-[calc(100%-2rem)] translate-x-[-50%] flex-col overflow-hidden border bg-popover shadow-lg sm:max-w-md",
@@ -256,7 +252,7 @@ export function LanguageSelector({ onLocaleSelected }: LanguageSelectorProps) {
             {currentName}
           </DialogDescription>
 
-          <div className="flex items-center gap-3 border-b border-border px-4 focus-within:border-ring">
+          <div className="app-picker-search flex items-center gap-3 border-b border-border px-4 focus-within:border-ring">
             <Search
               className="size-4 shrink-0 text-muted-foreground"
               aria-hidden
@@ -267,7 +263,7 @@ export function LanguageSelector({ onLocaleSelected }: LanguageSelectorProps) {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder={uiCopy.languageSearchPlaceholder}
+              placeholder={compactHint ? t.commandTriggerLabel : uiCopy.languageSearchPlaceholder}
               role="combobox"
               aria-label={uiCopy.languageSearchPlaceholder}
               aria-expanded={hasMatches}
@@ -280,7 +276,7 @@ export function LanguageSelector({ onLocaleSelected }: LanguageSelectorProps) {
               autoCapitalize="off"
               autoCorrect="off"
               spellCheck={false}
-              className="h-12 min-w-0 w-full bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
+              className="h-12 min-w-0 w-full bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground pointer-coarse:text-base"
             />
             <DialogPrimitive.Close asChild>
               <Button

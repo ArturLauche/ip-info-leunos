@@ -43,9 +43,9 @@ export function BrowserFingerprintView({
 
   return (
     <div className="relative border-b border-border/60 py-2 last:border-b-0">
-      <dt className="flex min-h-8 flex-wrap items-center gap-x-2 gap-y-1 pe-10 text-[13px] text-muted-foreground">
+      <dt className="flex min-h-8 flex-wrap items-center gap-x-2 gap-y-1 pe-10 text-[0.8125rem] text-muted-foreground">
         <span>{t.browserFingerprint}</span>
-        <span className="font-mono text-[11px]">{FINGERPRINT_HASH_ALGORITHM}</span>
+        <span className="font-mono text-[0.6875rem]">{FINGERPRINT_HASH_ALGORITHM}</span>
       </dt>
       <dd className="mt-1 min-w-0">
         {value ? (
@@ -80,7 +80,7 @@ export function BrowserFingerprintView({
               <div
                 dir="ltr"
                 aria-hidden="true"
-                className="app-fingerprint-grid grid w-full grid-cols-2 gap-x-3 gap-y-1 font-mono text-[13px] leading-5 text-foreground select-all min-[380px]:grid-cols-4"
+                className="app-fingerprint-grid grid w-full grid-cols-2 gap-x-3 gap-y-1 font-mono text-[0.8125rem] leading-5 text-foreground select-all min-[380px]:grid-cols-4"
               >
                 {groups.map((group, index) => (
                   <span key={index} data-fingerprint-group>

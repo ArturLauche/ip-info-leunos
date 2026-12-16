@@ -13,6 +13,7 @@ import {
 
 import { useI18n } from "@/components/i18n-provider";
 import { Button } from "@/components/ui/button";
+import { useShellOverlay } from "@/hooks/use-shell-overlay";
 import { cn } from "@/lib/utils";
 
 const loadCommandPalette = () =>
@@ -55,7 +56,7 @@ interface CommandMenuProviderProps {
  * it through {@link useCommandMenu}.
  */
 export function CommandMenuProvider({ children }: CommandMenuProviderProps) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useShellOverlay("global");
   const [hasOpened, setHasOpened] = useState(false);
 
   useEffect(() => {
@@ -64,10 +65,19 @@ export function CommandMenuProvider({ children }: CommandMenuProviderProps) {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.isComposing) return;
+      // Escape can arrive before the lazy palette has mounted its own listener.
+      if (open && event.key === "Escape") {
+        event.preventDefault();
+        setOpen(false);
+        return;
+      }
+      const insideOverlay =
+        event.target instanceof Element && event.target.closest('[role="dialog"], [role="menu"]');
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
         // A held key auto-repeats; toggling on each repeat would flicker.
-        if (!event.repeat) setOpen((previous) => !previous);
+        if (!event.repeat && (open || !insideOverlay)) setOpen((previous) => !previous);
         return;
       }
       if (
@@ -75,6 +85,7 @@ export function CommandMenuProvider({ children }: CommandMenuProviderProps) {
         !event.metaKey &&
         !event.ctrlKey &&
         !event.altKey &&
+        !insideOverlay &&
         !isEditableTarget(event.target)
       ) {
         event.preventDefault();
@@ -84,9 +95,9 @@ export function CommandMenuProvider({ children }: CommandMenuProviderProps) {
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [open, setOpen]);
 
-  const value = useMemo(() => ({ open, setOpen }), [open]);
+  const value = useMemo(() => ({ open, setOpen }), [open, setOpen]);
 
   return (
     <CommandMenuContext.Provider value={value}>
@@ -147,7 +158,7 @@ export function CommandTrigger({
       onFocus={prefetchCommandPalette}
       onTouchStart={prefetchCommandPalette}
       className={cn(
-        "group flex h-9 w-full pointer-coarse:h-11 items-center gap-2 rounded-md border border-border bg-card px-2.5 text-[13px] text-muted-foreground outline-none transition-colors hover:bg-accent/50 hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
+        "group flex h-9 w-full pointer-coarse:h-11 items-center gap-2 rounded-md border border-border bg-card px-2.5 text-[0.8125rem] text-muted-foreground outline-none transition-colors hover:bg-accent/50 hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
         className,
       )}
     >
@@ -155,7 +166,7 @@ export function CommandTrigger({
       <span className="flex-1 truncate text-start">
         {t.commandTriggerLabel}
       </span>
-      <kbd className="pointer-events-none hidden items-center rounded-sm border border-border bg-muted px-1.5 py-0.5 font-sans text-[11px] font-medium text-muted-foreground sm:inline-flex">
+      <kbd className="pointer-events-none hidden items-center rounded-sm border border-border bg-muted px-1.5 py-0.5 font-sans text-[0.6875rem] font-medium text-muted-foreground sm:inline-flex">
         {isMac ? "⌘K" : "Ctrl K"}
       </kbd>
     </button>

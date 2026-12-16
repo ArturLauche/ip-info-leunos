@@ -7,6 +7,7 @@ import { formatNumber, formatTemplate } from "@/lib/format";
 import type { Locale } from "@/lib/i18n";
 import type { ToolTranslation } from "@/lib/tool-i18n";
 import { cn } from "@/lib/utils";
+import { AddressText } from "@/components/address-text";
 import { DataColumn, EmptyColumn } from "./data-column";
 import { ASN_ROW_LIMIT } from "./helpers";
 import { SectionHeading } from "./section-heading";
@@ -56,8 +57,8 @@ function Netblock({ value }: { value: string }) {
   const length = slash > 0 ? value.slice(slash) : "";
 
   return (
-    <span className="min-w-0 font-mono text-[13px] break-all select-all">
-      <span className="font-semibold text-foreground">{address}</span>
+    <span className="min-w-0 font-mono text-[0.8125rem] select-all [overflow-wrap:anywhere]">
+      <span className="font-semibold text-foreground"><AddressText value={address} /></span>
       {length && <span className="font-medium text-muted-foreground">{length}</span>}
     </span>
   );
@@ -85,7 +86,7 @@ function PrefixItem({
 
   return (
     <li className="flex min-h-9 flex-col justify-center gap-0.5 border-b border-border/50 py-1.5 last:border-b-0">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <Netblock value={prefix.netblock} />
         {showRpki && <RpkiStatus prefix={prefix} t={t} />}
       </div>

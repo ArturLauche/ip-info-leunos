@@ -22,8 +22,8 @@ export interface DetailTab {
  * Section navigation for a loaded ASN, drawn as the header of the detail
  * card. The underline indicator reuses the measured sliding model of the
  * segment chip so switching sections reads as one continuous motion; on
- * phones the triggers share the full width in an equal grid (label over
- * count) so the bar never needs to scroll.
+ * phones the triggers share the full width. At larger text sizes, the
+ * underline follows the selected row as well as its column.
  */
 export function AsnDetailTabs({
   tabs,
@@ -51,9 +51,9 @@ export function AsnDetailTabs({
     <Tabs value={tab} onValueChange={setTab} className="gap-0">
       <div ref={containerRef} className="relative min-w-0 border-b border-border/70 px-2 @xl/asn:px-3">
         <span
-          className="tool-tab-indicator"
+          className="tool-tab-indicator top-[5px] bottom-auto"
           style={{
-            transform: `translate3d(${view.box.x}px, 0, 0)`,
+            transform: `translate3d(${view.box.x}px, ${view.box.y + view.box.height}px, 0)`,
             width: view.box.width,
             opacity: view.visible ? 1 : 0,
           }}
@@ -64,8 +64,8 @@ export function AsnDetailTabs({
         <TabsList
           aria-label={label}
           className={cn(
-            "grid h-auto w-full items-stretch gap-1 rounded-none bg-transparent p-0 @xl/asn:flex @xl/asn:w-auto @xl/asn:items-center @xl/asn:justify-start",
-            tabs.length >= 4 ? "grid-cols-4" : "grid-cols-3",
+            "grid h-auto w-full grid-cols-1 items-stretch gap-1 rounded-none bg-transparent p-0 @xl/asn:flex @xl/asn:w-auto @xl/asn:flex-wrap @xl/asn:justify-start",
+            tabs.length >= 4 ? "@min-[13rem]/asn:grid-cols-2 @min-[20rem]/asn:grid-cols-4" : "@min-[17rem]/asn:grid-cols-3",
           )}
         >
           {tabs.map((item) => (
@@ -73,7 +73,7 @@ export function AsnDetailTabs({
               key={item.value}
               value={item.value}
               className={cn(
-                "group my-1.5 h-auto min-h-11 min-w-0 flex-col justify-start gap-1 rounded-md @xl/asn:justify-center border-0 px-1.5 py-1.5 text-[13px] font-medium text-muted-foreground shadow-none transition-colors duration-(--motion-base) ease-[var(--ease-smooth)] hover:bg-muted/70 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none @xl/asn:min-h-9 @xl/asn:flex-initial @xl/asn:flex-row @xl/asn:gap-2 @xl/asn:px-3",
+                "group my-[6px] h-auto min-h-[44px] min-w-0 flex-col justify-start gap-1 rounded-md @max-[13rem]/asn:flex-row @max-[13rem]/asn:flex-wrap @max-[13rem]/asn:justify-between @xl/asn:justify-center border-0 px-1.5 py-1.5 text-[0.8125rem] font-medium text-muted-foreground shadow-none transition-colors duration-(--motion-base) ease-[var(--ease-smooth)] hover:bg-muted/70 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none @xl/asn:min-h-9 @xl/asn:flex-initial @xl/asn:flex-row @xl/asn:gap-2 @xl/asn:px-3",
                 "data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:hover:bg-muted/70",
                 "dark:text-muted-foreground dark:data-[state=active]:border-transparent dark:data-[state=active]:bg-transparent dark:data-[state=active]:text-foreground",
                 // Without a measured indicator (first paint, no JS) the active
@@ -85,7 +85,7 @@ export function AsnDetailTabs({
               {typeof item.count === "number" && (
                 <span
                   className={cn(
-                    "inline-flex items-center gap-0.5 rounded-sm px-1.5 font-mono text-xs leading-4 font-medium tabular-nums transition-colors",
+                    "inline-flex min-w-0 max-w-full items-center gap-0.5 rounded-sm whitespace-normal [overflow-wrap:anywhere] px-1.5 font-mono text-xs leading-4 font-medium tabular-nums transition-colors",
                     item.tone === "warning"
                       ? "bg-warning/12 text-warning"
                       : "bg-muted text-muted-foreground group-data-[state=active]:bg-foreground/10 group-data-[state=active]:text-foreground",

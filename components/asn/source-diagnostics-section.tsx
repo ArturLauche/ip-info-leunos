@@ -94,7 +94,7 @@ export function SourceDiagnosticsSection({
   // details, which this panel translates through the ui-copy labels.
   const warningList = result.warningDetails ?? [];
 
-  const headCell = "px-3 py-2 text-[13px] font-medium text-muted-foreground";
+  const headCell = "px-3 py-2 text-[0.8125rem] font-medium text-muted-foreground";
 
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-5">
@@ -185,7 +185,7 @@ export function SourceDiagnosticsSection({
 
       {warningList.length > 0 && (
         <div className="flex flex-col gap-2">
-          <h4 className="flex items-center gap-2 text-[13px] font-medium text-muted-foreground">
+          <h4 className="flex items-center gap-2 text-[0.8125rem] font-medium text-muted-foreground">
             {t.asnWarnings}
             <span className="rounded-full bg-warning/12 px-1.5 font-mono text-xs leading-4 font-medium text-warning tabular-nums normal-case">
               {formatNumber(warningList.length, locale)}

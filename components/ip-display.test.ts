@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { getTranslation } from "@/lib/i18n";
 import { withI18n } from "./i18n-test-utils";
+import { AddressText } from "./address-text";
 import { describeIpLookup, IpDisplay } from "./ip-display";
 
 const t = getTranslation("en");
@@ -44,6 +45,20 @@ describe("IpDisplay", () => {
   });
 });
 
+describe("AddressText", () => {
+  it.each([
+    ["198.51.100.238", "198.|51.|100.|238"],
+    ["2001:db8::9", "2001:|db8::|9"],
+    ["::ffff:192.0.2.1", "::|ffff:|192.|0.|2.|1"],
+    ["2001:db8::", "2001:|db8::"],
+    ["::1", "::|1"],
+  ])("breaks %s only between complete groups", (value, breaks) => {
+    const html = renderToStaticMarkup(createElement(AddressText, { value }));
+    expect(html.replaceAll("<wbr/>", "|")).toBe(breaks);
+    expect(html.replaceAll("<wbr/>", "")).toBe(value);
+  });
+});
+
 describe("IpDisplay server-known addresses", () => {
   it("renders the visitor's header-derived addresses in the first HTML", () => {
     const html = renderToStaticMarkup(
@@ -54,8 +69,11 @@ describe("IpDisplay server-known addresses", () => {
       ),
     );
 
-    expect(html).toContain("203.0.113.9");
-    expect(html).toContain("2001:db8::9");
+    const text = html.replaceAll("<wbr/>", "");
+    expect(text).toContain("203.0.113.9");
+    expect(text).toContain("2001:db8::9");
+    expect(html).toContain(`aria-label="${t.copyIpLabel}: IPv4"`);
+    expect(html).toContain(`aria-label="${t.copyIpLabel}: IPv6"`);
     expect(html).toContain('aria-busy="true"');
   });
 
@@ -69,6 +87,6 @@ describe("IpDisplay server-known addresses", () => {
       ),
     );
 
-    expect(html).not.toContain("203.0.113.9");
+    expect(html.replaceAll("<wbr/>", "")).not.toContain("203.0.113.9");
   });
 });

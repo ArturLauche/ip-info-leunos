@@ -233,7 +233,7 @@ export function CdnChecker({ initialTarget = "" }: CdnCheckerProps) {
                 {t.cdnCnameChain}
               </h3>
               {result.cnameChain.length > 0 ? (
-                <ul className="divide-y px-4 font-mono text-[13px] leading-5 [&>li]:py-1">
+                <ul className="divide-y px-4 font-mono text-[0.8125rem] leading-5 [&>li]:py-1">
                   {result.cnameChain.map((entry) => (
                     <li key={entry} className="font-mono break-all">
                       {entry}
@@ -248,7 +248,7 @@ export function CdnChecker({ initialTarget = "" }: CdnCheckerProps) {
             <Card className="gap-2 py-4">
               <h3 className="px-4 text-sm font-semibold">{t.cdnInterestingHeaders}</h3>
               {result.headers.length > 0 ? (
-                <ul className="divide-y px-4 font-mono text-[13px] leading-5 [&>li]:py-1">
+                <ul className="divide-y px-4 font-mono text-[0.8125rem] leading-5 [&>li]:py-1">
                   {result.headers.map((header) => (
                     <li key={header.key} className="break-all text-muted-foreground">
                       <span className="font-mono text-foreground">{header.key}</span>:{" "}

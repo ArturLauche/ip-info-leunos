@@ -15,9 +15,9 @@ import { SectionHeading } from "./section-heading";
 import { ShowMoreButton } from "./show-more-button";
 
 // One template for the header and every row keeps the numeric columns on a
-// shared grid. Below ~17.5rem of column width the peer counts move to a
+// shared grid. Below ~20rem of column width the peer counts move to a
 // second line instead of squeezing the ASN.
-const WIDE_ROW = "@min-[17.5rem]:grid-cols-[minmax(0,1fr)_3rem_3rem_5.25rem]";
+const WIDE_ROW = "@min-[20rem]:grid-cols-[minmax(0,1fr)_3rem_3rem_5.25rem]";
 
 function hasValue(value: number | null | undefined): value is number {
   return value !== null && value !== undefined;
@@ -60,28 +60,29 @@ function RelationRow({
       <Link
         href={`/asn/${relation.asn}`}
         aria-label={description}
-        className="flex min-w-0 items-center gap-1 font-mono text-[13px] font-semibold text-foreground outline-none after:absolute after:inset-0"
+        className="flex min-w-0 items-center gap-1 @max-[10rem]:col-span-2 font-mono text-[0.8125rem] font-semibold text-foreground outline-none after:absolute after:inset-0"
       >
-        <span className="truncate underline-offset-4 group-hover/row:underline">{relation.asn}</span>
+        <span className="underline-offset-4 group-hover/row:underline [overflow-wrap:anywhere]">{relation.asn}</span>
         <ArrowUpRight
-          className="size-3 shrink-0 text-muted-foreground/50 transition-colors duration-(--motion-fast) group-hover/row:text-foreground group-focus-within/row:text-foreground"
+          className="size-3 shrink-0 text-muted-foreground/50 @max-[10rem]:hidden transition-colors duration-(--motion-fast) group-hover/row:text-foreground group-focus-within/row:text-foreground"
           aria-hidden
         />
       </Link>
 
       {showMetrics && (
         <span aria-hidden className="contents">
-          <span className="hidden text-end font-mono text-xs text-muted-foreground tabular-nums @min-[17.5rem]:block">
+          <span className="hidden text-end font-mono text-xs text-muted-foreground tabular-nums @min-[20rem]:block">
             {v4 ?? "—"}
           </span>
-          <span className="hidden text-end font-mono text-xs text-muted-foreground tabular-nums @min-[17.5rem]:block">
+          <span className="hidden text-end font-mono text-xs text-muted-foreground tabular-nums @min-[20rem]:block">
             {v6 ?? "—"}
           </span>
-          <span className="flex items-center justify-end gap-2">
-            {power && <ScaleBar pct={relativeShare(relation.power, maxPower, 6)} className="w-7" />}
+          <span className="flex items-center justify-end gap-2 @max-[10rem]:col-span-2 @max-[10rem]:justify-start">
+            <span className="hidden text-xs text-muted-foreground @max-[10rem]:inline">{t.asnRelationPower}</span>
+            {power && <ScaleBar pct={relativeShare(relation.power, maxPower, 6)} className="hidden w-7 @min-[13rem]:block" />}
             <span
               className={cn(
-                "min-w-[2.75rem] text-end font-mono text-xs tabular-nums",
+                "text-end @min-[13rem]:min-w-[2.75rem] font-mono text-xs tabular-nums",
                 power ? "font-medium text-foreground/90" : "text-muted-foreground",
               )}
             >
@@ -89,7 +90,7 @@ function RelationRow({
             </span>
           </span>
           {(v4 || v6) && (
-            <span className="col-span-2 font-mono text-xs text-muted-foreground tabular-nums @min-[17.5rem]:hidden">
+            <span className="col-span-2 font-mono text-xs text-muted-foreground tabular-nums @min-[20rem]:hidden">
               {[v4 && `v4 ${v4}`, v6 && `v6 ${v6}`].filter(Boolean).join(" · ")}
             </span>
           )}
@@ -149,15 +150,15 @@ function RelationColumn({
             <div
               aria-hidden
               className={cn(
-                "grid grid-cols-[minmax(0,1fr)_auto] gap-x-2.5 pt-2.5 pb-1 text-xs font-medium tracking-wider text-muted-foreground uppercase",
+                "grid grid-cols-[minmax(0,1fr)_auto] gap-x-2.5 pt-2.5 @max-[10rem]:hidden pb-1 text-xs font-medium tracking-wider text-muted-foreground uppercase",
                 WIDE_ROW,
               )}
             >
               <span>ASN</span>
-              <span className="hidden text-end @min-[17.5rem]:block" title={t.asnRelationV4Peers}>
+              <span className="hidden text-end @min-[20rem]:block" title={t.asnRelationV4Peers}>
                 v4
               </span>
-              <span className="hidden text-end @min-[17.5rem]:block" title={t.asnRelationV6Peers}>
+              <span className="hidden text-end @min-[20rem]:block" title={t.asnRelationV6Peers}>
                 v6
               </span>
               <span className="text-end">{t.asnRelationPower}</span>

@@ -33,10 +33,10 @@ export function DataColumn({
 }) {
   return (
     <section className="@container flex min-w-0 flex-col">
-      <h4 className="flex items-center justify-between gap-3 border-b border-border/70 pb-2.5">
-        <span className="flex min-w-0 items-center gap-2 text-[13px] font-semibold text-foreground">
+      <h4 className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 border-b border-border/70 pb-2.5">
+        <span className="flex min-w-0 items-center gap-2 text-[0.8125rem] font-semibold text-foreground">
           {Icon && (
-            <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
+            <span className="hidden size-6 shrink-0 @min-[12rem]:flex items-center justify-center rounded-md bg-muted text-muted-foreground">
               <Icon className="size-3.5" aria-hidden />
             </span>
           )}
@@ -45,7 +45,7 @@ export function DataColumn({
         {typeof total === "number" && (
           <span
             className={cn(
-              "shrink-0 font-mono text-sm font-semibold tabular-nums",
+              "min-w-0 font-mono text-sm font-semibold tabular-nums [overflow-wrap:anywhere]",
               total === 0 ? "text-muted-foreground" : "text-foreground",
             )}
           >

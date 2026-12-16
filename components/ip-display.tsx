@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useI18n } from "@/components/i18n-provider";
 import type { Translation } from "@/lib/i18n";
 import { getApiErrorMessage, isRetryableLookupError } from "@/lib/api/error-message";
+import { AddressText } from "@/components/address-text";
 import { CountryFlag } from "@/components/country-flag";
 import { ErrorPanel } from "@/components/error-panel";
 import { readApiResponse } from "@/lib/api/client";
@@ -178,10 +179,10 @@ function DetailCardSkeleton({ rows = 4 }: { rows?: number }) {
 function DetailRow({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="app-detail-row grid min-h-10 grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-baseline gap-3 border-b border-border/70 py-2.5 last:border-b-0">
-      <dt className="app-detail-label text-[13px] leading-5 [overflow-wrap:anywhere] text-muted-foreground">
+      <dt className="app-detail-label text-[0.8125rem] leading-5 [overflow-wrap:anywhere] text-muted-foreground">
         {label}
       </dt>
-      <dd className="app-detail-value min-w-0 text-end text-[13px] leading-5 font-medium [overflow-wrap:anywhere] text-foreground">
+      <dd className="app-detail-value min-w-0 text-end text-[0.8125rem] leading-5 font-medium [overflow-wrap:anywhere] text-foreground">
         {children}
       </dd>
     </div>
@@ -251,23 +252,23 @@ function AddressRow({
         IPv{version}
       </span>
       {ip ? (
-        <div className="app-ip-value-row flex min-w-0 max-w-full items-center gap-1.5">
+        <div className="app-ip-value-row contents">
           <span
             translate="no"
             className={
               version === 4
-                ? "app-ip-value min-w-0 font-mono text-[clamp(1.25rem,6vw,2rem)] leading-tight font-semibold tracking-[-0.045em] [overflow-wrap:anywhere]"
-                : "app-ip-value min-w-0 font-mono text-sm font-medium tracking-tight [overflow-wrap:anywhere] sm:text-base"
+                ? "app-ip-value min-w-0 font-mono text-[clamp(1.25rem,6vw,2rem)] leading-tight font-semibold tracking-[-0.045em] text-balance [overflow-wrap:anywhere]"
+                : "app-ip-value min-w-0 font-mono text-sm font-medium tracking-tight text-balance [overflow-wrap:anywhere] sm:text-base"
             }
           >
-            {ip}
+            <AddressText value={ip} />
           </span>
           <CopyButton
             text={ip}
-            label={t.copyIpLabel}
+            label={`${t.copyIpLabel}: IPv${version}`}
             copiedLabel={t.copiedToClipboard}
             failedLabel={t.copyFailed}
-            className="size-8"
+            className="size-8 pointer-coarse:size-[44px] pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px]"
           />
         </div>
       ) : (
@@ -467,7 +468,7 @@ function IpDisplayContent({
   const addressTitle = targetIp ? t.queriedIpAddress : t.yourIpAddresses;
   const heroGrid =
     "app-ip-hero-grid grid min-h-48 grid-cols-1 md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]";
-  const addressBlock = "app-ip-hero-main flex min-w-0 flex-col justify-center gap-3 p-4 sm:p-6";
+  const addressBlock = "app-ip-hero-main @container/ip-hero flex min-w-0 flex-col justify-center gap-3 p-4 sm:p-6";
   const detailsGrid = "app-ip-details-grid grid grid-cols-1 gap-4 md:grid-cols-2";
 
   if (loading) {
@@ -481,13 +482,13 @@ function IpDisplayContent({
               <AddressRow
                 version={4}
                 ip={initialAddresses?.ipv4 ?? null}
-                fallback={<Skeleton className="h-10 w-44" />}
+                fallback={<Skeleton className="h-10 w-44 max-w-full" />}
                 t={t}
               />
               <AddressRow
                 version={6}
                 ip={initialAddresses?.ipv6 ?? null}
-                fallback={<Skeleton className="h-8 w-48" />}
+                fallback={<Skeleton className="h-8 w-48 max-w-full" />}
                 t={t}
               />
               <Skeleton className="h-5 w-32" />
@@ -586,7 +587,7 @@ function IpDisplayContent({
               ip={displayIpv6}
               fallback={
                 !targetIp && ipv6Loading ? (
-                  <Skeleton className="h-5 w-48" />
+                  <Skeleton className="h-5 w-48 max-w-full" />
                 ) : (
                   <span className="text-sm text-muted-foreground">{t.notAvailable}</span>
                 )
@@ -596,8 +597,8 @@ function IpDisplayContent({
 
             {locationSummary && (
               <p className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
-                <MapPin aria-hidden className="size-4 shrink-0" />
-                <CountryFlag countryCode={data.countryCode} />
+                <MapPin aria-hidden className="size-4 shrink-0 @max-[14rem]/ip-hero:hidden" />
+                <CountryFlag countryCode={data.countryCode} className="@max-[12rem]/ip-hero:hidden" />
                 <span className="min-w-0 [overflow-wrap:anywhere]">{locationSummary}</span>
               </p>
             )}
@@ -607,7 +608,7 @@ function IpDisplayContent({
         </div>
 
         <div className="app-ip-hero-summary flex flex-wrap items-center justify-between gap-3 border-t bg-muted/45 px-4 py-3 sm:px-6">
-          <div className="app-ip-connection-row flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px]">
+          <div className="app-ip-connection-row flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 text-[0.8125rem]">
             <ConnectionIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
             <span className="text-muted-foreground">{t.detectedConnectionType}</span>
             <span className="app-ip-connection-label font-medium">{connectionTypeLabel}</span>
@@ -622,7 +623,7 @@ function IpDisplayContent({
               asChild
               variant="outline"
               size="sm"
-              className="h-auto min-h-8 max-w-full whitespace-normal"
+              className="h-auto min-h-8 max-w-full whitespace-normal pointer-coarse:min-h-[44px]"
             >
               <Link href={`/reputation?ip=${encodeURIComponent(reputationIp)}`}>
                 <ShieldAlert aria-hidden />
@@ -634,7 +635,7 @@ function IpDisplayContent({
       </Card>
 
       {displayedProxyHints?.detected && (
-        <details className="group rounded-lg border bg-card text-[13px]">
+        <details className="group rounded-lg border bg-card text-[0.8125rem]">
           <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center gap-2 rounded-lg px-4 py-2 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
             <ShieldAlert className="size-4 shrink-0 text-warning" aria-hidden="true" />
             <span className="font-medium">{t.additionalProxyHint}</span>
