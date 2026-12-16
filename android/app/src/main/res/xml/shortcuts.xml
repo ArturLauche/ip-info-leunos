@@ -9,7 +9,7 @@
         <intent
             android:action="android.intent.action.VIEW"
             android:targetClass="com.leunos.ipinfo.diagnostics.NetworkDiagnosticsActivity"
-            android:targetPackage="@string/shortcut_package" />
+            android:targetPackage="com.leunos.ipinfo" />
     </shortcut>
     <shortcut
         android:shortcutId="settings"
@@ -20,6 +20,6 @@
         <intent
             android:action="android.intent.action.VIEW"
             android:targetClass="com.leunos.ipinfo.settings.SettingsActivity"
-            android:targetPackage="@string/shortcut_package" />
+            android:targetPackage="com.leunos.ipinfo" />
     </shortcut>
 </shortcuts>

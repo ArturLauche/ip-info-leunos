@@ -65,6 +65,15 @@ plain JVM unit tests; instrumentation tests cover the integration points that ne
   fixed local links in the integrated trusted page can invoke app actions; none of them installs an update.
   Standalone browsers and old clients get the ordinary web navigation. If an updated app loads an older site or
   hydration fails, a gear opens the native fallback instead. Back dismisses the active dialog before going back.
+- **Native navigation.** Diagnostics, Settings and About have the same globe and end-side menu as the mobile
+  site. The globe opens My IP, the menu links directly to the eight web tools and the native pages, and
+  “Return to website” resumes the current page without requesting a reload. The native menu works offline,
+  uses the device language (English/German) and follows the last observed site theme when available.
+  Language and theme controls remain on the website. System Back dismisses the menu before leaving the screen.
+  Opening the website from a native launcher shortcut makes it the root of that task once it resumes;
+  an existing WebView is reused rather than replaced. On older native-first stacks, native destinations
+  are brought forward without clearing a WebView. Shortcut targets use literal package names for each
+  build variant so the launcher also resolves them in the separate debug app.
 - **Failures.** Offline, DNS, TLS and gateway errors show a native retry screen and offer Network Diagnostics and
   Settings independently of the website. A failed document cannot dismiss its own error. Current WebViews provide
   a navigation identity and status; older providers use an explicit request/start and a guarded visual callback.

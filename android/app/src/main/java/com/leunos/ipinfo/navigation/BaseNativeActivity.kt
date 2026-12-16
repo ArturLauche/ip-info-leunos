@@ -1,63 +1,69 @@
 package com.leunos.ipinfo.navigation
 
-import android.content.Intent
+import android.graphics.Rect
 import android.os.Bundle
 import android.view.View
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import com.google.android.material.appbar.MaterialToolbar
-import com.leunos.ipinfo.MainActivity
+import com.leunos.ipinfo.IpInfoApplication
+import com.leunos.ipinfo.databinding.ViewNativeBarBinding
+import com.leunos.ipinfo.web.ThemeSampler
 
-/**
- * Shared behaviour of the native screens: edge-to-edge insets, toolbar with Up navigation, and a
- * Back/Up that returns to the existing website screen instead of recreating it.
- */
+/** Native tools share the site's header and the last observed site theme, even when offline. */
 abstract class BaseNativeActivity : AppCompatActivity() {
+    internal var websiteHandoffInFlight = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge()
+        val background = (application as IpInfoApplication).graph.preferences.lastWebBackground
+        if (background != 0) {
+            delegate.localNightMode = if (ThemeSampler.isLight(background)) {
+                AppCompatDelegate.MODE_NIGHT_NO
+            } else {
+                AppCompatDelegate.MODE_NIGHT_YES
+            }
+        }
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
     }
 
-    protected fun setUpToolbar(toolbar: MaterialToolbar) {
-        setSupportActionBar(toolbar)
-        supportActionBar?.setDisplayHomeAsUpEnabled(true)
+    override fun onResume() {
+        super.onResume()
+        applyPageTransitions()
+    }
+
+    protected fun setUpNavigation(bar: ViewNativeBarBinding) {
+        bar.brand.setOnClickListener { AppNavigator.website(this, "/") }
+        bar.openNavigation.setOnClickListener {
+            val manager = supportFragmentManager
+            if (!manager.isStateSaved && manager.findFragmentByTag(NativeMenuSheet.TAG) == null) {
+                NativeMenuSheet().showNow(manager, NativeMenuSheet.TAG)
+            }
+        }
+        for (button in listOf(bar.openNavigation, bar.actionRefresh, bar.actionSections)) {
+            button.tooltipText = button.contentDescription
+        }
     }
 
     /**
      * Pads the app bar by the status bar / cutout insets and the scrolling content by the navigation
      * bar inset, keeping the content's own padding.
      */
-    protected fun applyEdgeToEdgeInsets(root: View, appBar: View, scrollingContent: View) {
-        val basePadding = intArrayOf(
-            scrollingContent.paddingLeft,
-            scrollingContent.paddingTop,
-            scrollingContent.paddingRight,
-            scrollingContent.paddingBottom,
-        )
+    protected fun applyEdgeToEdgeInsets(root: View, appBar: View, vararg contents: View) {
+        val padding = contents.associateWith { view ->
+            Rect(view.paddingLeft, view.paddingTop, view.paddingRight, view.paddingBottom)
+        }
         ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
-            appBar.setPadding(bars.left, bars.top, bars.right, 0)
-            scrollingContent.setPadding(
-                basePadding[0] + bars.left,
-                basePadding[1],
-                basePadding[2] + bars.right,
-                basePadding[3] + bars.bottom,
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.ime(),
             )
+            appBar.setPadding(bars.left, bars.top, bars.right, 0)
+            for ((view, base) in padding) {
+                view.setPadding(base.left + bars.left, base.top, base.right + bars.right, base.bottom + bars.bottom)
+            }
             WindowInsetsCompat.CONSUMED
         }
-    }
-
-    override fun onSupportNavigateUp(): Boolean {
-        // Opened from a launcher shortcut or notification as the first screen: Up leads to the website.
-        if (isTaskRoot) {
-            startActivity(
-                Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP),
-            )
-        }
-        finish()
-        return true
     }
 }

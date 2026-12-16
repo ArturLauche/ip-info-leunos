@@ -11,4 +11,7 @@
     <color name="brand_border">#E5E5E5</color>
     <color name="brand_destructive">#B42327</color>
     <color name="splash_background">#0A0A0A</color>
+    <color name="brand_secondary">#F2F2F2</color>
+    <color name="brand_rule">#B3E5E5E5</color>
+    <color name="brand_success">#117144</color>
 </resources>

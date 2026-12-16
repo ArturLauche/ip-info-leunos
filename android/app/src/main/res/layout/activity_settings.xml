@@ -11,12 +11,10 @@
         android:layout_height="wrap_content"
         android:background="?attr/colorSurface">
 
-        <com.google.android.material.appbar.MaterialToolbar
-            android:id="@+id/toolbar"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:minHeight="56dp"
-            app:title="@string/settings_title" />
+        <include
+            android:id="@+id/native_bar"
+            layout="@layout/view_native_bar" />
+
         <View style="@style/Widget.IPInfo.Divider" />
     </com.google.android.material.appbar.AppBarLayout>
 
@@ -27,7 +25,6 @@
         android:clipToPadding="false"
         android:fillViewport="true"
         android:paddingStart="16dp"
-        android:paddingTop="8dp"
         android:paddingEnd="16dp"
         android:paddingBottom="24dp"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
@@ -37,57 +34,76 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <!-- App updates -->
-            <com.google.android.material.card.MaterialCardView style="@style/Widget.IPInfo.Card">
+            <TextView
+                style="@style/Widget.IPInfo.PageTitle"
+                app:drawableStartCompat="@drawable/ic_nav_settings"
+                android:text="@string/settings_title" />
+
+            <TextView
+                style="@style/Widget.IPInfo.PageSubtitle"
+                android:text="@string/settings_subtitle" />
+
+            <LinearLayout style="@style/Widget.IPInfo.Panel">
+                <TextView
+                    style="@style/Widget.IPInfo.PanelTitle"
+                    android:text="@string/settings_section_updates"
+                    app:drawableStartCompat="@drawable/ic_history" />
 
                 <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
+                    style="@style/Widget.IPInfo.PanelBody"
+                    android:paddingBottom="14dp">
 
-                    <TextView
-                        style="@style/Widget.IPInfo.SectionTitle"
-                        android:text="@string/settings_section_updates" />
+                    <com.leunos.ipinfo.ui.DetailRow
+                        style="@style/Widget.IPInfo.DetailRow.Ruled">
 
-                    <TextView
-                        style="@style/Widget.IPInfo.Label"
-                        android:layout_marginTop="16dp"
-                        android:text="@string/settings_installed_label" />
+                        <TextView
+                            style="@style/Widget.IPInfo.DetailLabel"
+                            android:text="@string/settings_installed_label" />
 
-                    <TextView
-                        android:id="@+id/installed_version"
-                        style="@style/Widget.IPInfo.Data" />
+                        <TextView
+                            android:id="@+id/installed_version"
+                            style="@style/Widget.IPInfo.Identifier" />
+                    </com.leunos.ipinfo.ui.DetailRow>
 
-                    <TextView
-                        style="@style/Widget.IPInfo.Label"
-                        android:layout_marginTop="12dp"
-                        android:text="@string/settings_latest_label" />
+                    <com.leunos.ipinfo.ui.DetailRow
+                        style="@style/Widget.IPInfo.DetailRow.Ruled">
 
-                    <TextView
-                        android:id="@+id/latest_version"
-                        style="@style/Widget.IPInfo.Data" />
+                        <TextView
+                            style="@style/Widget.IPInfo.DetailLabel"
+                            android:text="@string/settings_latest_label" />
 
-                    <TextView
-                        android:id="@+id/last_check"
-                        style="@style/Widget.IPInfo.Hint"
-                        android:layout_marginTop="4dp" />
+                        <TextView
+                            android:id="@+id/latest_version"
+                            style="@style/Widget.IPInfo.DetailValue" />
+                    </com.leunos.ipinfo.ui.DetailRow>
 
-                    <TextView
-                        android:id="@+id/channel_note"
-                        style="@style/Widget.IPInfo.Hint"
-                        android:layout_marginTop="12dp"
-                        android:text="@string/settings_channel_note"
-                        android:visibility="gone" />
+                    <com.leunos.ipinfo.ui.DetailRow
+                        style="@style/Widget.IPInfo.DetailRow.Ruled">
+
+                        <TextView
+                            style="@style/Widget.IPInfo.DetailLabel"
+                            android:text="@string/settings_last_check" />
+
+                        <TextView
+                            android:id="@+id/last_check"
+                            style="@style/Widget.IPInfo.DetailValue" />
+                    </com.leunos.ipinfo.ui.DetailRow>
 
                     <TextView
                         android:id="@+id/status_text"
                         style="@style/Widget.IPInfo.Body"
-                        android:layout_marginTop="16dp"
+                        android:layout_marginTop="12dp"
                         android:accessibilityLiveRegion="polite"
-                        android:background="?attr/colorSurfaceVariant"
-                        android:padding="12dp"
-                        android:fontFamily="sans-serif-medium" />
+                        android:fontFamily="sans-serif-medium"
+                        android:lineSpacingExtra="2dp" />
+
+                    <TextView
+                        android:id="@+id/channel_note"
+                        style="@style/Widget.IPInfo.Hint"
+                        android:layout_marginTop="6dp"
+                        android:lineSpacingExtra="3dp"
+                        android:text="@string/settings_channel_note"
+                        android:visibility="gone" />
 
                     <com.google.android.material.progressindicator.LinearProgressIndicator
                         android:id="@+id/progress"
@@ -149,7 +165,7 @@
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/cancel_button"
                         style="@style/Widget.Material3.Button.OutlinedButton"
-                        app:cornerRadius="8dp"
+                        app:cornerRadius="6dp"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
@@ -160,7 +176,7 @@
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/check_button"
                         style="@style/Widget.Material3.Button.OutlinedButton"
-                        app:cornerRadius="8dp"
+                        app:cornerRadius="6dp"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
@@ -190,7 +206,7 @@
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/notes_button"
                             style="@style/Widget.Material3.Button.TextButton"
-                            app:cornerRadius="8dp"
+                            app:cornerRadius="6dp"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:minHeight="48dp"
@@ -200,261 +216,208 @@
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/releases_button"
                         style="@style/Widget.Material3.Button.TextButton"
-                        app:cornerRadius="8dp"
+                        app:cornerRadius="6dp"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:minHeight="48dp"
                         android:text="@string/update_open_releases" />
                 </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
 
-            <!-- Automatic updates -->
-            <com.google.android.material.card.MaterialCardView style="@style/Widget.IPInfo.Card">
+            <LinearLayout
+                android:id="@+id/automatic_updates_panel"
+                style="@style/Widget.IPInfo.Panel"
+                android:visibility="gone">
+                <TextView
+                    style="@style/Widget.IPInfo.PanelTitle"
+                    android:text="@string/settings_section_automatic"
+                    app:drawableStartCompat="@drawable/ic_nav_settings" />
 
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <TextView
-                        style="@style/Widget.IPInfo.SectionTitle"
-                        android:text="@string/settings_section_automatic" />
+                <LinearLayout style="@style/Widget.IPInfo.PanelBody">
 
                     <com.google.android.material.materialswitch.MaterialSwitch
+                        style="@style/Widget.IPInfo.Option"
                         android:id="@+id/switch_auto_check"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:minHeight="48dp"
                         android:text="@string/switch_auto_check" />
 
                     <TextView
-                        style="@style/Widget.IPInfo.Hint"
+                        style="@style/Widget.IPInfo.Note.Ruled"
                         android:text="@string/switch_auto_check_hint" />
 
-                    <View style="@style/Widget.IPInfo.Divider"
-                        android:layout_marginTop="12dp" />
-
                     <com.google.android.material.materialswitch.MaterialSwitch
+                        style="@style/Widget.IPInfo.Option"
                         android:id="@+id/switch_auto_download"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:minHeight="48dp"
                         android:text="@string/switch_auto_download" />
 
                     <TextView
-                        style="@style/Widget.IPInfo.Hint"
+                        style="@style/Widget.IPInfo.Note.Ruled"
                         android:text="@string/switch_auto_download_hint" />
 
-                    <View style="@style/Widget.IPInfo.Divider"
-                        android:layout_marginTop="12dp" />
-
                     <com.google.android.material.materialswitch.MaterialSwitch
+                        style="@style/Widget.IPInfo.Option"
                         android:id="@+id/switch_metered"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:minHeight="48dp"
                         android:text="@string/switch_metered" />
 
                     <TextView
-                        style="@style/Widget.IPInfo.Hint"
+                        style="@style/Widget.IPInfo.Note.Ruled"
                         android:text="@string/switch_metered_hint" />
 
-                    <View style="@style/Widget.IPInfo.Divider"
-                        android:layout_marginTop="12dp" />
-
                     <com.google.android.material.materialswitch.MaterialSwitch
+                        style="@style/Widget.IPInfo.Option"
                         android:id="@+id/switch_notifications"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:minHeight="48dp"
                         android:text="@string/switch_notifications" />
 
                     <TextView
-                        style="@style/Widget.IPInfo.Hint"
+                        style="@style/Widget.IPInfo.Note"
                         android:text="@string/switch_notifications_hint" />
                 </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
 
-            <!-- Permissions -->
-            <com.google.android.material.card.MaterialCardView style="@style/Widget.IPInfo.Card">
+            <LinearLayout style="@style/Widget.IPInfo.Panel">
+                <TextView
+                    style="@style/Widget.IPInfo.PanelTitle"
+                    android:text="@string/settings_section_permissions"
+                    app:drawableStartCompat="@drawable/ic_reputation" />
 
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
+                <LinearLayout style="@style/Widget.IPInfo.PanelBody">
 
-                    <TextView
-                        style="@style/Widget.IPInfo.SectionTitle"
-                        android:text="@string/settings_section_permissions" />
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
-                        android:orientation="vertical">
+                    <com.leunos.ipinfo.ui.DetailRow
+                        style="@style/Widget.IPInfo.DetailRow">
 
                         <TextView
-                            style="@style/Widget.IPInfo.Body"
+                            style="@style/Widget.IPInfo.DetailLabel"
                             android:text="@string/permission_install_label" />
 
                         <TextView
                             android:id="@+id/install_permission_status"
-                            style="@style/Widget.IPInfo.Label" />
+                            style="@style/Widget.IPInfo.Tag" />
+                    </com.leunos.ipinfo.ui.DetailRow>
 
-                        <TextView
-                            style="@style/Widget.IPInfo.Hint"
-                            android:text="@string/permission_install_hint" />
+                    <TextView
+                        style="@style/Widget.IPInfo.Hint"
+                        android:lineSpacingExtra="3dp"
+                        android:text="@string/permission_install_hint" />
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/install_permission_button"
-                            style="@style/Widget.Material3.Button.TonalButton"
-                            app:cornerRadius="8dp"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:minHeight="48dp"
-                            android:text="@string/action_manage" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/install_permission_button"
+                        android:contentDescription="@string/manage_install_permission"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
-                        android:orientation="vertical">
+                        android:minHeight="48dp"
+                        android:layout_marginVertical="6dp"
+                        android:text="@string/action_manage"
+                        app:cornerRadius="6dp" />
+
+                    <View style="@style/Widget.IPInfo.Rule" />
+
+                    <com.leunos.ipinfo.ui.DetailRow
+                        style="@style/Widget.IPInfo.DetailRow">
 
                         <TextView
-                            style="@style/Widget.IPInfo.Body"
+                            style="@style/Widget.IPInfo.DetailLabel"
                             android:text="@string/permission_notifications_label" />
 
                         <TextView
                             android:id="@+id/notification_permission_status"
-                            style="@style/Widget.IPInfo.Label" />
+                            style="@style/Widget.IPInfo.Tag" />
+                    </com.leunos.ipinfo.ui.DetailRow>
 
-                        <TextView
-                            style="@style/Widget.IPInfo.Hint"
-                            android:text="@string/permission_notifications_hint" />
+                    <TextView
+                        style="@style/Widget.IPInfo.Hint"
+                        android:lineSpacingExtra="3dp"
+                        android:text="@string/permission_notifications_hint" />
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/notification_permission_button"
-                            style="@style/Widget.Material3.Button.TonalButton"
-                            app:cornerRadius="8dp"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:minHeight="48dp"
-                            android:text="@string/action_manage" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/notification_permission_button"
+                        android:contentDescription="@string/manage_notification_permission"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
-                        android:orientation="vertical">
+                        android:minHeight="48dp"
+                        android:layout_marginVertical="6dp"
+                        android:text="@string/action_manage"
+                        app:cornerRadius="6dp" />
+
+                    <View style="@style/Widget.IPInfo.Rule" />
+
+                    <com.leunos.ipinfo.ui.DetailRow
+                        style="@style/Widget.IPInfo.DetailRow">
 
                         <TextView
-                            style="@style/Widget.IPInfo.Body"
+                            style="@style/Widget.IPInfo.DetailLabel"
                             android:text="@string/permission_location_label" />
 
                         <TextView
                             android:id="@+id/location_permission_status"
-                            style="@style/Widget.IPInfo.Label" />
-
-                        <TextView
-                            style="@style/Widget.IPInfo.Hint"
-                            android:text="@string/permission_location_hint" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/location_permission_button"
-                            style="@style/Widget.Material3.Button.TonalButton"
-                            app:cornerRadius="8dp"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:minHeight="48dp"
-                            android:text="@string/action_manage" />
-                    </LinearLayout>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Privacy and about -->
-            <com.google.android.material.card.MaterialCardView style="@style/Widget.IPInfo.Card">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
+                            style="@style/Widget.IPInfo.Tag" />
+                    </com.leunos.ipinfo.ui.DetailRow>
 
                     <TextView
-                        style="@style/Widget.IPInfo.SectionTitle"
-                        android:text="@string/settings_section_privacy" />
+                        style="@style/Widget.IPInfo.Hint"
+                        android:lineSpacingExtra="3dp"
+                        android:text="@string/permission_location_hint" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/location_permission_button"
+                        android:contentDescription="@string/manage_location_permission"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:layout_marginVertical="6dp"
+                        android:text="@string/action_manage"
+                        app:cornerRadius="6dp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout style="@style/Widget.IPInfo.Panel">
+                <TextView
+                    style="@style/Widget.IPInfo.PanelTitle"
+                    android:text="@string/settings_section_privacy"
+                    app:drawableStartCompat="@drawable/ic_lock" />
+
+                <LinearLayout style="@style/Widget.IPInfo.PanelBody">
 
                     <TextView
                         android:id="@+id/privacy_summary"
                         style="@style/Widget.IPInfo.Body"
-                        android:layout_marginTop="12dp" />
+                        android:layout_marginVertical="12dp"
+                        android:lineSpacingExtra="4dp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/privacy_button"
-                        style="@style/Widget.Material3.Button.TextButton"
-                        app:cornerRadius="8dp"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:minHeight="48dp"
+                        style="@style/Widget.IPInfo.PanelLink.Ruled"
                         android:text="@string/action_privacy_policy" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/clear_data_button"
+                        style="@style/Widget.IPInfo.PanelLink"
                         android:textColor="?attr/colorError"
-                        style="@style/Widget.Material3.Button.TextButton"
-                        app:cornerRadius="8dp"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:minHeight="48dp"
                         android:text="@string/action_clear_data" />
                 </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
 
-            <com.google.android.material.card.MaterialCardView style="@style/Widget.IPInfo.Card">
+            <LinearLayout style="@style/Widget.IPInfo.Panel">
+                <TextView
+                    style="@style/Widget.IPInfo.PanelTitle"
+                    android:text="@string/settings_section_about"
+                    app:drawableStartCompat="@drawable/ic_nav_info" />
 
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <TextView
-                        style="@style/Widget.IPInfo.SectionTitle"
-                        android:text="@string/settings_section_about" />
+                <LinearLayout style="@style/Widget.IPInfo.PanelBody">
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/about_button"
-                        style="@style/Widget.Material3.Button.TextButton"
-                        app:cornerRadius="8dp"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:minHeight="48dp"
+                        style="@style/Widget.IPInfo.PanelLink.Ruled"
                         android:text="@string/action_about" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/source_button"
-                        style="@style/Widget.Material3.Button.TextButton"
-                        app:cornerRadius="8dp"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:minHeight="48dp"
+                        style="@style/Widget.IPInfo.PanelLink"
                         android:text="@string/action_source" />
                 </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="56dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingEnd="8dp">
+
+        <TextView
+            style="@style/Widget.IPInfo.SectionTitle"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            app:drawableStartCompat="@drawable/ic_brand"
+            android:drawablePadding="10dp"
+            android:gravity="center_vertical"
+            android:text="@string/site_name" />
+
+        <ImageButton
+            android:id="@+id/close_navigation"
+            style="@style/Widget.IPInfo.BarAction"
+            android:contentDescription="@string/menu_close"
+            android:src="@drawable/ic_close" />
+    </LinearLayout>
+
+    <View style="@style/Widget.IPInfo.Divider" />
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/navigation_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingHorizontal="12dp"
+        android:paddingBottom="8dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/Widget.IPInfo.NavGroup"
+                android:text="@string/menu_overview" />
+
+            <TextView
+                android:id="@+id/nav_home"
+                style="@style/Widget.IPInfo.NavRow"
+                app:drawableStartCompat="@drawable/ic_globe"
+                android:text="@string/menu_home" />
+
+            <TextView
+                android:id="@+id/nav_check"
+                style="@style/Widget.IPInfo.NavRow"
+                app:drawableStartCompat="@drawable/ic_lookup"
+                android:text="@string/menu_check" />
+
+            <TextView
+                style="@style/Widget.IPInfo.NavGroup"
+                android:text="@string/menu_tools" />
+
+            <TextView
+                android:id="@+id/nav_asn"
+                style="@style/Widget.IPInfo.NavRow"
+                app:drawableStartCompat="@drawable/ic_asn"
+                android:text="@string/menu_asn" />
+
+            <TextView
+                android:id="@+id/nav_ping"
+                style="@style/Widget.IPInfo.NavRow"
+                app:drawableStartCompat="@drawable/ic_ping"
+                android:text="@string/menu_ping" />
+
+            <TextView
+                android:id="@+id/nav_dns"
+                style="@style/Widget.IPInfo.NavRow"
+                app:drawableStartCompat="@drawable/ic_dns"
+                android:text="@string/menu_dns" />
+
+            <TextView
+                android:id="@+id/nav_whois"
+                style="@style/Widget.IPInfo.NavRow"
+                app:drawableStartCompat="@drawable/ic_whois"
+                android:text="@string/menu_whois" />
+
+            <TextView
+                android:id="@+id/nav_cdn"
+                style="@style/Widget.IPInfo.NavRow"
+                app:drawableStartCompat="@drawable/ic_cdn"
+                android:text="@string/menu_cdn" />
+
+            <TextView
+                android:id="@+id/nav_reputation"
+                style="@style/Widget.IPInfo.NavRow"
+                app:drawableStartCompat="@drawable/ic_reputation"
+                android:text="@string/menu_reputation" />
+
+            <TextView
+                style="@style/Widget.IPInfo.NavGroup"
+                android:text="@string/menu_android" />
+
+            <TextView
+                android:id="@+id/nav_update"
+                style="@style/Widget.IPInfo.NavRow"
+                app:drawableStartCompat="@drawable/ic_update"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/nav_diagnostics"
+                style="@style/Widget.IPInfo.NavRow"
+                app:drawableStartCompat="@drawable/ic_nav_wifi"
+                android:text="@string/menu_diagnostics" />
+
+            <TextView
+                android:id="@+id/nav_settings"
+                style="@style/Widget.IPInfo.NavRow"
+                app:drawableStartCompat="@drawable/ic_nav_settings"
+                android:text="@string/menu_settings" />
+
+            <TextView
+                android:id="@+id/nav_about"
+                style="@style/Widget.IPInfo.NavRow"
+                app:drawableStartCompat="@drawable/ic_nav_info"
+                android:text="@string/menu_about" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <View style="@style/Widget.IPInfo.Divider" />
+
+    <TextView
+        android:id="@+id/resume_website"
+        style="@style/Widget.IPInfo.NavRow"
+        android:layout_marginHorizontal="12dp"
+        android:layout_marginVertical="4dp"
+        app:drawableStartCompat="@drawable/ic_return_web"
+        android:text="@string/menu_website_resume"
+        android:textColor="?attr/colorOnSurface" />
+</LinearLayout>

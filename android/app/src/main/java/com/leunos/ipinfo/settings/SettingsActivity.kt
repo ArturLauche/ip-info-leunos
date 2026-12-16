@@ -55,11 +55,12 @@ class SettingsActivity : BaseNativeActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivitySettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        setUpToolbar(binding.toolbar)
+        setUpNavigation(binding.nativeBar)
         applyEdgeToEdgeInsets(binding.root, binding.appBar, binding.scroll)
 
         bindStaticTexts()
-        bindSwitches()
+        binding.automaticUpdatesPanel.isVisible = updates.updaterEnabled
+        if (updates.updaterEnabled) bindSwitches()
         bindButtons()
 
         lifecycleScope.launch {
@@ -68,6 +69,11 @@ class SettingsActivity : BaseNativeActivity() {
                     .collect { (state, progress, checking) -> renderUpdates(state, progress, checking) }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.getBooleanExtra(SHOW_UPDATES, false)) binding.scroll.scrollTo(0, 0)
     }
 
     override fun onResume() {
@@ -81,7 +87,7 @@ class SettingsActivity : BaseNativeActivity() {
 
     private fun bindStaticTexts() {
         binding.installedVersion.text = getString(R.string.settings_installed_version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)
-        binding.channelNote.isVisible = !BuildConfig.UPDATER_ENABLED
+        binding.channelNote.isVisible = !updates.updaterEnabled
         binding.privacySummary.text = getString(R.string.privacy_summary)
     }
 
@@ -269,6 +275,7 @@ class SettingsActivity : BaseNativeActivity() {
     }
 
     private fun onNotificationPermissionResult(granted: Boolean) {
+        if (!updates.updaterEnabled) return
         if (granted) {
             preferences.updateNotifications = true
         } else {
@@ -319,10 +326,16 @@ class SettingsActivity : BaseNativeActivity() {
             else -> getString(R.string.value_not_available)
         }
         binding.lastCheck.text = state.lastCheckSuccessAt?.let {
-            getString(R.string.settings_last_check, DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(it)))
+            DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(it))
         } ?: getString(R.string.settings_last_check_never)
 
         binding.statusText.text = statusText(ui.status, state, progress)
+        val tone = when (ui.status) {
+            UpdateStatus.UP_TO_DATE, UpdateStatus.READY_TO_INSTALL -> R.color.brand_success
+            UpdateStatus.DOWNLOAD_FAILED, UpdateStatus.INSTALL_FAILED, UpdateStatus.CHECK_FAILED -> R.color.brand_destructive
+            else -> R.color.brand_foreground
+        }
+        binding.statusText.setTextColor(getColor(tone))
 
         binding.progress.isVisible = ui.showProgress
         if (ui.showProgress) {
@@ -392,5 +405,9 @@ class SettingsActivity : BaseNativeActivity() {
         CheckError.INVALID_RELEASE -> getString(R.string.check_error_invalid)
         CheckError.UNSUPPORTED_DEVICE -> getString(R.string.update_status_unsupported, state.unsupportedVersion.orEmpty())
         null -> getString(R.string.update_status_never)
+    }
+
+    companion object {
+        internal const val SHOW_UPDATES = "show_updates"
     }
 }

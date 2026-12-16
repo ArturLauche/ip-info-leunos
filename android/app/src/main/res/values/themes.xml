@@ -2,7 +2,6 @@
 <resources>
     <style name="Theme.IPInfo" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="materialButtonStyle">@style/Widget.IPInfo.Button</item>
-        <item name="toolbarStyle">@style/Widget.IPInfo.Toolbar</item>
         <item name="colorPrimary">@color/brand_primary</item>
         <item name="colorOnPrimary">@color/brand_on_primary</item>
         <item name="colorPrimaryContainer">@color/brand_muted</item>

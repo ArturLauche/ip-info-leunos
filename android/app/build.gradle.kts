@@ -62,8 +62,6 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField("String", "RELEASE_APPLICATION_ID", "\"$releaseApplicationId\"")
-        // Static shortcuts must name the installed package, which differs for debug builds.
-        resValue("string", "shortcut_package", releaseApplicationId)
         buildConfigField("String", "PINNED_SIGNING_CERT_SHA256", "\"${pinnedFingerprints.joinToString(",")}\"")
     }
 
@@ -84,7 +82,6 @@ android {
         debug {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
-            resValue("string", "shortcut_package", "$releaseApplicationId.debug")
             // Debug builds never self-update: they carry a different package id and signing key.
             buildConfigField("boolean", "UPDATER_ENABLED", "false")
         }

@@ -11,25 +11,10 @@
         android:layout_height="wrap_content"
         android:background="?attr/colorSurface">
 
-        <com.google.android.material.appbar.MaterialToolbar
-            android:id="@+id/toolbar"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:minHeight="56dp">
+        <include
+            android:id="@+id/native_bar"
+            layout="@layout/view_native_bar" />
 
-            <TextView
-                android:id="@+id/diagnostics_title"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="start|center_vertical"
-                android:accessibilityHeading="true"
-                android:breakStrategy="balanced"
-                android:hyphenationFrequency="full"
-                android:paddingVertical="8dp"
-                android:text="@string/diag_title"
-                android:textAppearance="?attr/textAppearanceTitleLarge"
-                android:textColor="?attr/colorOnSurface" />
-        </com.google.android.material.appbar.MaterialToolbar>
         <View style="@style/Widget.IPInfo.Divider" />
     </com.google.android.material.appbar.AppBarLayout>
 
@@ -39,18 +24,30 @@
         android:layout_height="match_parent"
         android:clipToPadding="false"
         android:paddingStart="16dp"
-        android:paddingTop="4dp"
         android:paddingEnd="16dp"
         android:paddingBottom="24dp"
         app:layout_behavior="@string/appbar_scrolling_view_behavior" />
 
-    <com.google.android.material.progressindicator.CircularProgressIndicator
+    <!-- Keep the title and first panel in place even while Android obtains the initial snapshot. -->
+    <LinearLayout
         android:id="@+id/loading"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:contentDescription="@string/loading"
-        app:indicatorSize="28dp"
-        app:trackThickness="3dp"
-        android:indeterminate="true" />
+        style="@style/Widget.IPInfo.PanelBody"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
+        <include layout="@layout/item_diag_intro" />
+
+        <LinearLayout
+            style="@style/Widget.IPInfo.Panel"
+            android:layout_marginTop="16dp">
+            <TextView
+                style="@style/Widget.IPInfo.PanelTitle"
+                android:text="@string/diag_section_overview"
+                app:drawableStartCompat="@drawable/ic_ping" />
+
+            <TextView
+                style="@style/Widget.IPInfo.DetailLabel"
+                android:padding="16dp"
+                android:text="@string/loading" />
+        </LinearLayout>
+    </LinearLayout>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
