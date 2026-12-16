@@ -42,10 +42,8 @@ class NativeNavigationStackInstrumentedTest {
             Triple("settings", R.id.resume_website, null),
             Triple("network_diagnostics", R.id.nav_dns, "/dns"),
         )
-        val registered = context.getSystemService(ShortcutManager::class.java).manifestShortcuts
         for ((entry, row, path) in shortcuts) {
-            val shortcut = checkNotNull(registered.single { it.id == entry }.intent)
-            inIsolatedTask<BaseNativeActivity>(shortcut) { start, id ->
+            inIsolatedTask<BaseNativeActivity>(shortcut(entry)) { start, id ->
                 assertTrue(ui { start.isTaskRoot })
                 ui { start.choose(R.id.nav_about) }
                 val about = awaitResumed<AboutActivity>(id)
@@ -91,6 +89,30 @@ class NativeNavigationStackInstrumentedTest {
             assertEquals(null, ui { website.intent.getStringExtra(MainActivity.EXTRA_OPEN_PATH) })
             assertSame(webView, ui { website.webView() })
         }
+    }
+
+    @Test
+    fun aWebsiteAlreadyAboveAnOlderNativeRootIsNotRecreatedOrFinished() = offline {
+        inIsolatedTask<SettingsActivity>(shortcut("settings")) { settings, id ->
+            // Build the old task shape without the current handoff.
+            ui { settings.startActivity(Intent(settings, MainActivity::class.java)) }
+            val website = awaitResumed<MainActivity>(id)
+            assertFalse(ui { website.isTaskRoot })
+            val webView = ui { website.webView() }
+
+            ui { AppNavigator.about(website) }
+            val about = awaitResumed<AboutActivity>(id)
+            ui { about.choose(R.id.resume_website) }
+            assertSame(website, awaitResumed<MainActivity>(id))
+            assertSame(webView, ui { website.webView() })
+        }
+    }
+
+    private fun shortcut(id: String): Intent {
+        val shortcuts = context.getSystemService(ShortcutManager::class.java).manifestShortcuts
+        val intent = checkNotNull(shortcuts.single { it.id == id }.intent)
+        assertEquals("Manifest shortcut must resolve to this app", context.packageName, intent.component?.packageName)
+        return intent
     }
 
     private fun <A : Activity> inIsolatedTask(launch: Intent, block: (A, Int) -> Unit) {

@@ -13,6 +13,7 @@ import com.leunos.ipinfo.web.ThemeSampler
 
 /** Native tools share the site's header and the last observed site theme, even when offline. */
 abstract class BaseNativeActivity : AppCompatActivity() {
+    internal var websiteHandoffInFlight = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val background = (application as IpInfoApplication).graph.preferences.lastWebBackground
