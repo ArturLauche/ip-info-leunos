@@ -49,7 +49,7 @@ export function SourceStatusList({
         return (
           <li
             key={source}
-            className="inline-flex items-center gap-1.5"
+            className="inline-flex min-w-0 items-center gap-1.5 [overflow-wrap:anywhere]"
             title={`${sourceName(source)}: ${label}`}
           >
             <SourceStatusMark status={status} />

@@ -4,6 +4,7 @@ import * as React from "react";
 import { Monitor, MoonStar, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 
+import { useShellOverlay } from "@/hooks/use-shell-overlay";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -26,6 +27,7 @@ interface ModeToggleProps {
 export function ModeToggle({ labels, align = "end" }: ModeToggleProps) {
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = React.useState(false);
+  const [open, setOpen] = useShellOverlay("navigation");
 
   React.useEffect(() => setMounted(true), []);
 
@@ -36,7 +38,7 @@ export function ModeToggle({ labels, align = "end" }: ModeToggleProps) {
   ] as const;
 
   return (
-    <DropdownMenu modal={false}>
+    <DropdownMenu modal={false} open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="icon" aria-label={labels.toggle} type="button">
           <Sun className="size-4 opacity-100 transition-opacity dark:opacity-0" aria-hidden="true" />

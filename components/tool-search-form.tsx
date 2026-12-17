@@ -1,7 +1,7 @@
 "use client";
 
 import { Loader2, Search } from "lucide-react";
-import { useEffect, useId, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type MouseEvent } from "react";
 
 import { LiveRegion } from "@/components/live-region";
 import { Button } from "@/components/ui/button";
@@ -51,12 +51,19 @@ export function ToolSearchForm({
   compact = false,
 }: ToolSearchFormProps) {
   const inputId = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
   const inputLabel = ariaLabel || placeholder;
   const [value, setValue] = useState(initialValue);
 
   useEffect(() => {
     setValue(initialValue);
   }, [initialValue, syncKey]);
+
+  // Submitting disables the button and cancelling removes it. Keep keyboard
+  // focus in the form without reopening the virtual keyboard after a tap.
+  const keepKeyboardFocus = (event: MouseEvent<HTMLButtonElement>) => {
+    if (event.detail === 0) inputRef.current?.focus();
+  };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -93,6 +100,7 @@ export function ToolSearchForm({
           aria-hidden="true"
         />
         <Input
+          ref={inputRef}
           id={inputId}
           name="q"
           type="text"
@@ -105,8 +113,8 @@ export function ToolSearchForm({
           spellCheck={false}
           dir="ltr"
           className={cn(
-            "h-10 bg-card pl-10 font-mono text-sm placeholder:font-sans dark:bg-card",
-            compact && "h-9 pl-9 text-[13px] pointer-coarse:h-11",
+            "h-10 bg-card pl-10 font-mono text-sm placeholder:font-sans pointer-coarse:h-11 dark:bg-card",
+            compact && "h-9 pl-9 text-[0.8125rem]",
           )}
         />
       </div>
@@ -114,8 +122,12 @@ export function ToolSearchForm({
         type="submit"
         size={compact ? "default" : "lg"}
         variant={compact && !edited ? "outline" : "default"}
+        onClick={keepKeyboardFocus}
         disabled={loading || !value.trim()}
-        className={cn("min-h-10 h-auto max-w-full shrink-0 whitespace-normal sm:min-w-32", compact && "min-h-9 sm:min-w-28 pointer-coarse:h-11")}
+        className={cn(
+          "h-auto min-h-10 max-w-full shrink-0 whitespace-normal sm:min-w-32 pointer-coarse:min-h-11",
+          compact && "min-h-9 sm:min-w-28",
+        )}
       >
         {loading ? (
           <>
@@ -130,8 +142,14 @@ export function ToolSearchForm({
         <Button
           type="button"
           variant="outline"
-          onClick={onCancel}
-          className={cn("min-h-10 h-auto max-w-full shrink-0 whitespace-normal", compact && "min-h-9 pointer-coarse:min-h-11")}
+          onClick={(event) => {
+            keepKeyboardFocus(event);
+            onCancel();
+          }}
+          className={cn(
+            "h-auto min-h-10 max-w-full shrink-0 whitespace-normal pointer-coarse:min-h-11",
+            compact && "min-h-9",
+          )}
         >
           {cancelLabel}
         </Button>

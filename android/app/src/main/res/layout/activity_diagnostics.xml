@@ -29,25 +29,33 @@
         app:layout_behavior="@string/appbar_scrolling_view_behavior" />
 
     <!-- Keep the title and first panel in place even while Android obtains the initial snapshot. -->
-    <LinearLayout
+    <androidx.core.widget.NestedScrollView
         android:id="@+id/loading"
-        style="@style/Widget.IPInfo.PanelBody"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
-        <include layout="@layout/item_diag_intro" />
+        <LinearLayout style="@style/Widget.IPInfo.PanelBody">
 
-        <LinearLayout
-            style="@style/Widget.IPInfo.Panel"
-            android:layout_marginTop="16dp">
-            <TextView
-                style="@style/Widget.IPInfo.PanelTitle"
-                android:text="@string/diag_section_overview"
-                app:drawableStartCompat="@drawable/ic_ping" />
+            <include layout="@layout/item_diag_intro" />
 
-            <TextView
-                style="@style/Widget.IPInfo.DetailLabel"
-                android:padding="16dp"
-                android:text="@string/loading" />
+            <LinearLayout
+                style="@style/Widget.IPInfo.Panel"
+                android:layout_marginTop="16dp">
+                <TextView
+                    style="@style/Widget.IPInfo.PanelTitle"
+                    android:text="@string/diag_section_overview"
+                    app:drawableStartCompat="@drawable/ic_ping" />
+
+                <TextView
+                    style="@style/Widget.IPInfo.DetailLabel"
+                    android:accessibilityLiveRegion="polite"
+                    android:gravity="center_vertical"
+                    android:minHeight="40dp"
+                    android:paddingHorizontal="@dimen/panel_inset"
+                    android:paddingVertical="4dp"
+                    android:text="@string/loading" />
+            </LinearLayout>
         </LinearLayout>
-    </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

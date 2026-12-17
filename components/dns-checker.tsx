@@ -1,5 +1,6 @@
 "use client";
 
+import { AddressText } from "@/components/address-text";
 import { EmptyState } from "@/components/empty-state";
 import { useI18n } from "@/components/i18n-provider";
 import { CopyButton } from "@/components/copy-button";
@@ -185,7 +186,7 @@ export function DnsChecker({ initialTarget = "" }: DnsCheckerProps) {
           )}
 
           <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1 border-b pb-3">
-            <p className="text-[13px] font-medium text-muted-foreground">
+            <p className="text-[0.8125rem] font-medium text-muted-foreground">
               {t.resolvedAddresses}
             </p>
             <ul className="flex flex-wrap gap-x-4 gap-y-1.5">
@@ -193,10 +194,10 @@ export function DnsChecker({ initialTarget = "" }: DnsCheckerProps) {
                 result.addresses.map((address) => (
                   <li
                     key={`${address.address}-${address.family}`}
-                    className="min-w-0 font-mono text-[13px] break-all text-foreground"
+                    className="min-w-0 font-mono text-[0.8125rem] text-foreground [overflow-wrap:anywhere]"
                   >
-                    {address.address}
-                    <span className="ms-1.5 text-muted-foreground">
+                    <AddressText value={address.address} />
+                    <span className="ms-1.5 whitespace-nowrap text-muted-foreground">
                       IPv{address.family}
                     </span>
                   </li>
@@ -220,30 +221,32 @@ export function DnsChecker({ initialTarget = "" }: DnsCheckerProps) {
           )}
 
           <div>
-            <p className="mb-2 text-[13px] font-medium text-muted-foreground">
+            <p className="mb-2 text-[0.8125rem] font-medium text-muted-foreground">
               {t.recordDetails}
             </p>
             {visibleRecords.length > 0 ? (
-              <div
-                className="overflow-hidden rounded-lg border"
-              >
-                <Table className="table-fixed">
-                  <TableHeader>
+              <div className="@container/records overflow-hidden rounded-lg border">
+                <Table aria-label={t.recordDetails} className="table-fixed">
+                  <TableHeader className="@max-[16rem]/records:sr-only">
                     <TableRow className="bg-muted/40 hover:bg-muted/40">
-                      <TableHead className="w-20 sm:w-24">{t.dnsTableType}</TableHead>
-                      <TableHead>{t.dnsTableValue}</TableHead>
+                      <TableHead scope="col" className="w-20 whitespace-normal [overflow-wrap:anywhere] sm:w-24">{t.dnsTableType}</TableHead>
+                      <TableHead scope="col" className="whitespace-normal [overflow-wrap:anywhere]">{t.dnsTableValue}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {visibleRecords.map((record, index) => (
-                      <TableRow key={`${record.type}-${index}`}>
-                        <TableCell className="align-top">
+                      <TableRow key={`${record.type}-${index}`} className="@max-[16rem]/records:grid @max-[16rem]/records:grid-cols-1">
+                        <TableCell className="align-top @max-[16rem]/records:pb-0">
                           <Badge variant="outline" className="font-mono">
                             {record.type}
                           </Badge>
                         </TableCell>
-                        <TableCell className="font-mono text-[13px] break-all whitespace-normal text-foreground">
-                          {formatDnsRecordValue(record)}
+                        <TableCell className="font-mono text-[0.8125rem] whitespace-normal text-foreground [overflow-wrap:anywhere] @max-[16rem]/records:pt-1">
+                          {record.type === "A" || record.type === "AAAA" ? (
+                            <AddressText value={formatDnsRecordValue(record)} />
+                          ) : (
+                            formatDnsRecordValue(record)
+                          )}
                         </TableCell>
                       </TableRow>
                     ))}
@@ -260,7 +263,7 @@ export function DnsChecker({ initialTarget = "" }: DnsCheckerProps) {
           </div>
 
           {visibleRecords.length > 0 && (
-            <div className="flex flex-wrap gap-2">
+            <div className="app-result-actions flex flex-wrap gap-2">
               <Button
                 type="button"
                 variant="outline"
@@ -346,7 +349,7 @@ function DnsTypeFilter({
             key={type}
             value={type}
             className={cn(
-              "relative z-10 h-8 flex-none rounded-sm px-3 font-mono text-[13px] transition-colors",
+              "relative z-10 h-auto min-h-8 flex-none rounded-sm px-3 font-mono text-[0.8125rem] transition-colors pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px]",
               view.visible &&
                 "data-[state=on]:border-transparent data-[state=on]:bg-transparent data-[state=on]:text-foreground data-[state=on]:shadow-none",
             )}

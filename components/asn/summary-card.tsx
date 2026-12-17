@@ -79,8 +79,8 @@ function AsnIdentity({ result, t, locale }: { result: AsnProfile; t: ToolTransla
       key: "country",
       label: t.asnLabelCountry,
       value: (
-        <span className="inline-flex max-w-full min-w-0 items-center gap-1.5">
-          <CountryFlag countryCode={code} />
+        <span className="inline-flex max-w-full min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
+          <CountryFlag countryCode={code} className="@max-[12rem]/asn:hidden" />
           <span className="min-w-0 break-words">{countryName(code, locale)}</span>
           <span className="shrink-0 font-mono text-xs font-medium text-muted-foreground">{code}</span>
         </span>
@@ -113,11 +113,11 @@ function AsnIdentity({ result, t, locale }: { result: AsnProfile; t: ToolTransla
   return (
     <div className="flex flex-col gap-4 p-4 @xl/asn:p-5">
       <div className="flex min-w-0 flex-col gap-2">
-        <p className="text-[13px] font-medium text-muted-foreground">
+        <p className="text-[0.8125rem] font-medium text-muted-foreground">
           {t.asnIdentityEyebrow}
         </p>
-        <div className="flex items-center gap-1">
-          <h2 className="min-w-0 font-mono text-[1.375rem] [overflow-wrap:anywhere] leading-none font-semibold tracking-tight text-foreground @xl/asn:text-3xl">
+        <div className="flex flex-wrap items-center gap-1">
+          <h2 className="min-w-0 font-mono text-base text-balance [overflow-wrap:anywhere] @min-[12rem]/asn:text-[1.375rem] leading-tight font-semibold tracking-tight text-foreground @xl/asn:text-3xl">
             {result.asn}
           </h2>
           <CopyButton
@@ -125,7 +125,7 @@ function AsnIdentity({ result, t, locale }: { result: AsnProfile; t: ToolTransla
             label={t.asnCopyAsn}
             copiedLabel={baseT.copiedToClipboard}
             failedLabel={baseT.copyFailed}
-            className="size-9 pointer-coarse:size-11 [&_svg]:size-3.5"
+            className="size-9 pointer-coarse:size-[44px] pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px] [&_svg]:size-3.5"
           />
         </div>
         <p
@@ -263,7 +263,7 @@ function AsnMetrics({ result, t, locale }: { result: AsnProfile; t: ToolTranslat
   ];
 
   return (
-    <dl className="grid grid-cols-1 min-[300px]:grid-cols-2 gap-px border-t bg-border @2xl/asn:grid-cols-4 [overflow-wrap:anywhere]">
+    <dl className="grid grid-cols-1 @min-[17rem]/asn:grid-cols-2 gap-px border-t bg-border @2xl/asn:grid-cols-4 [overflow-wrap:anywhere]">
       {metrics.map((metric) => {
         const missing = metric.value === null;
         const empty = metric.value === 0;
@@ -275,7 +275,7 @@ function AsnMetrics({ result, t, locale }: { result: AsnProfile; t: ToolTranslat
             className="row-span-3 grid min-w-0 grid-rows-subgrid gap-y-1 bg-card px-4 py-3 @xl/asn:px-5"
           >
             <dt className="flex min-w-0 items-start gap-1.5 self-end text-xs font-medium text-muted-foreground">
-              <metric.icon className="mt-px size-3.5 shrink-0 opacity-70" aria-hidden />
+              <metric.icon className="mt-px size-3.5 shrink-0 opacity-70 @max-[12rem]/asn:hidden" aria-hidden />
               <span className="min-w-0 break-words">{metric.label}</span>
             </dt>
             <dd

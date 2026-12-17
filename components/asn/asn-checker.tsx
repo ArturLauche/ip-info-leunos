@@ -86,14 +86,13 @@ export function AsnChecker({ initialAsn = "" }: AsnCheckerProps) {
     void loadAsnResult();
   }, []);
 
-  // Re-sync the source-info flag whenever the URL changes under us. Reacting
-  // to searchParams (not hashchange/popstate) also covers client-side
-  // pushState navigations from the command palette or in-page links.
-  const sourceInfoInUrl = searchParams.has("source-info") || searchParams.has("sourceInfo");
-
+  // A fragment-only navigation (including Back) doesn't change searchParams.
   useEffect(() => {
-    setShowSourceInfo(sourceInfoInUrl || window.location.hash === "#source-info");
-  }, [sourceInfoInUrl]);
+    const sync = () => setShowSourceInfo(hasSourceInfoFlag());
+    sync();
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, [searchParams]);
 
   // Once a lookup is running or answered, the form steps back to a quiet
   // toolbar so the result owns the hierarchy. Keeping it compact while a new

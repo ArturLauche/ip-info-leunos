@@ -31,7 +31,7 @@ function ProfileGroup({ heading, fields }: { heading: string; fields: ProfileFie
 
   return (
     <div className="flex min-w-0 flex-col">
-      <h4 className="pb-1.5 text-[13px] font-medium text-muted-foreground">
+      <h4 className="pb-1.5 text-[0.8125rem] font-medium text-muted-foreground">
         {heading}
       </h4>
       <dl className="flex flex-col border-t border-border/70">
@@ -176,10 +176,10 @@ export function PeeringDbProfileSection({
                 href={recordUrl}
                 text={String(profile.netId)}
                 label={`${t.asnLabelPeeringDbRecord} ${profile.netId}`}
-                className="font-mono text-[13px]"
+                className="font-mono text-[0.8125rem]"
               />
             ) : (
-              <span className="font-mono text-[13px]">{profile.netId}</span>
+              <span className="font-mono text-[0.8125rem]">{profile.netId}</span>
             ),
         },
         {

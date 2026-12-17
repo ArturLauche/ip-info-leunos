@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <dimen name="reading_width">768dp</dimen>
     <dimen name="copy_row_height">48dp</dimen>
     <dimen name="panel_radius">8dp</dimen>
     <dimen name="panel_inset">16dp</dimen>

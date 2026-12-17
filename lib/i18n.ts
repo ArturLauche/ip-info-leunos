@@ -130,7 +130,7 @@ export const translations: Record<Locale, Translation> = Object.assign(
     de: {
       homeTitle: "IP Auskunft",
       homeSubtitle: "Deine öffentliche IP und Netzwerk-Details auf einen Blick",
-      checkTitle: "IP Abfrage",
+      checkTitle: "IP-Abfrage",
       checkSubtitle: "Beliebige IP-Adresse oder Domain nachschlagen",
       queryOtherIp: "Andere IP-Adresse abfragen",
       backToOwnIp: "Zurück zur eigenen IP",

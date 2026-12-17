@@ -1,6 +1,7 @@
 package com.leunos.ipinfo.diagnostics
 
 import android.graphics.Typeface
+import android.graphics.text.LineBreaker
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -66,13 +67,16 @@ class DiagnosticsAdapter(
     private inner class FieldHolder(val binding: ItemDiagFieldBinding) : RecyclerView.ViewHolder(binding.root) {
         private val bodyTypeface = binding.value.typeface
         private val bodyDirection = binding.value.textDirection
+        private val bodyBreaks = binding.value.breakStrategy
 
         fun bind(row: DiagnosticsRow.Field) {
-            val identifier = row.presentation == Presentation.IDENTIFIER
+            val address = row.presentation == Presentation.ADDRESS
+            val identifier = address || row.presentation == Presentation.IDENTIFIER
             binding.value.typeface = if (identifier) Typeface.MONOSPACE else bodyTypeface
             binding.value.textDirection = if (identifier) View.TEXT_DIRECTION_LTR else bodyDirection
+            binding.value.breakStrategy = if (address) LineBreaker.BREAK_STRATEGY_BALANCED else bodyBreaks
             binding.label.text = row.label
-            binding.value.text = row.value
+            binding.value.text = if (address) addressText(row.value) else row.value
             val color = if (row.unavailable) R.color.brand_muted_foreground else R.color.brand_foreground
             binding.value.setTextColor(binding.root.context.getColor(color))
             val copyable = row.copyText != null

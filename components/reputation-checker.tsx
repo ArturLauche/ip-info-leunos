@@ -5,6 +5,7 @@ import type { Locale } from "@/lib/locale-config";
 import { ApiClientError } from "@/lib/api/client";
 import { getApiErrorMessage } from "@/lib/api/error-message";
 import type { ToolTranslation } from "@/lib/tool-i18n";
+import { AddressText } from "@/components/address-text";
 import { EmptyState } from "@/components/empty-state";
 import { ErrorPanel } from "@/components/error-panel";
 import { useI18n } from "@/components/i18n-provider";
@@ -299,7 +300,7 @@ function ContextCell({
     <div className="min-w-0 bg-card px-4 py-3 [overflow-wrap:anywhere]">
       <div className="flex items-center gap-1.5 text-muted-foreground">
         <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-        <p className="text-[13px] font-medium">{label}</p>
+        <p className="text-[0.8125rem] font-medium">{label}</p>
       </div>
       <p className="mt-1 text-sm font-medium text-foreground">{primary}</p>
       {secondary && <p className="mt-0.5 text-xs break-words text-muted-foreground">{secondary}</p>}
@@ -518,8 +519,8 @@ export function ReputationChecker({ initialIp = "" }: ReputationCheckerProps) {
               ) : (
                 <RiskIcon level={result.level} />
               )}
-              <h2 className="font-mono text-lg font-semibold break-all tracking-tight">
-                {result.ip}
+              <h2 className="min-w-0 font-mono text-lg font-semibold tracking-tight text-balance [overflow-wrap:anywhere]">
+                <AddressText value={result.ip} />
               </h2>
               <Badge variant={noChecks ? "warning" : riskVariant(result.level)}>{verdict}</Badge>
             </div>
@@ -636,7 +637,7 @@ export function ReputationChecker({ initialIp = "" }: ReputationCheckerProps) {
               <div className="border-b p-2">
                 <TabsList
                   aria-label={t.reputationSectionSummary}
-                  className="app-reputation-tabs grid h-auto w-full grid-cols-1 gap-1 min-[360px]:grid-cols-2 sm:grid-cols-4 [&>button]:h-full [&>button]:min-h-8 [&>button]:whitespace-normal [&>button]:[overflow-wrap:anywhere]"
+                  className="app-reputation-tabs grid h-auto w-full grid-cols-1 gap-1 min-[22.5rem]:grid-cols-2 sm:grid-cols-4 [&>button]:h-full [&>button]:min-h-8 [&>button]:whitespace-normal [&>button]:[overflow-wrap:anywhere]"
                 >
                   <TabsTrigger value="all">
                     {t.reputationFilterAll} ({formatNumber(evidenceGroups.all.length, locale)})

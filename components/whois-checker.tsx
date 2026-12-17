@@ -41,10 +41,10 @@ function SummaryRow({ label, value }: { label: string; value?: string }) {
 
   return (
     <div className="app-whois-row grid grid-cols-1 items-baseline gap-1.5 py-2.5 sm:grid-cols-[minmax(9rem,22%)_minmax(0,1fr)] sm:gap-4">
-      <dt className="text-[13px] font-medium break-words text-muted-foreground">
+      <dt className="text-[0.8125rem] font-medium break-words text-muted-foreground">
         {label}
       </dt>
-      <dd className="min-w-0 font-mono text-[13px] leading-5 [overflow-wrap:anywhere] text-foreground">
+      <dd className="min-w-0 font-mono text-[0.8125rem] leading-5 [overflow-wrap:anywhere] text-foreground">
         {value}
       </dd>
     </div>
@@ -112,19 +112,19 @@ export function WhoisChecker({ initialTarget = "" }: WhoisCheckerProps) {
         <ResultPanel title={`${t.whoisFor} ${result.target}`}>
           <dl className="divide-y divide-border/70">
             <div className="app-whois-row grid grid-cols-1 items-baseline gap-1.5 py-2.5 first:pt-0 last:pb-0 sm:grid-cols-[minmax(9rem,22%)_minmax(0,1fr)] sm:gap-4">
-              <dt className="text-[13px] font-medium break-words text-muted-foreground">
+              <dt className="text-[0.8125rem] font-medium break-words text-muted-foreground">
                 {t.queriedServer}
               </dt>
-              <dd className="min-w-0 font-mono text-[13px] leading-5 [overflow-wrap:anywhere] text-foreground">
+              <dd className="min-w-0 font-mono text-[0.8125rem] leading-5 [overflow-wrap:anywhere] text-foreground">
                 {result.server}
               </dd>
             </div>
             {result.refer && (
               <div className="app-whois-row grid grid-cols-1 items-baseline gap-1.5 py-2.5 last:pb-0 sm:grid-cols-[minmax(9rem,22%)_minmax(0,1fr)] sm:gap-4">
-                <dt className="text-[13px] font-medium break-words text-muted-foreground">
+                <dt className="text-[0.8125rem] font-medium break-words text-muted-foreground">
                   {t.referralSource}
                 </dt>
-                <dd className="min-w-0 font-mono text-[13px] leading-5 [overflow-wrap:anywhere] text-foreground">
+                <dd className="min-w-0 font-mono text-[0.8125rem] leading-5 [overflow-wrap:anywhere] text-foreground">
                   {result.refer}
                 </dd>
               </div>
@@ -163,7 +163,7 @@ export function WhoisChecker({ initialTarget = "" }: WhoisCheckerProps) {
               result.summary.nameservers.length > 0) && (
               <div className="grid gap-4 border-t pt-4 md:grid-cols-2">
                 <div>
-                  <p className="text-[13px] font-medium text-muted-foreground">
+                  <p className="text-[0.8125rem] font-medium text-muted-foreground">
                     {t.whoisStatusLabel}
                   </p>
                   <div className="mt-2.5 flex flex-wrap gap-1.5">
@@ -183,7 +183,7 @@ export function WhoisChecker({ initialTarget = "" }: WhoisCheckerProps) {
                   </div>
                 </div>
                 <div>
-                  <p className="text-[13px] font-medium text-muted-foreground">
+                  <p className="text-[0.8125rem] font-medium text-muted-foreground">
                     {t.whoisNameservers}
                   </p>
                   <ul className="mt-2.5 space-y-1 text-sm text-muted-foreground">
@@ -204,7 +204,7 @@ export function WhoisChecker({ initialTarget = "" }: WhoisCheckerProps) {
               </div>
             )}
 
-          <div className="flex flex-wrap gap-2">
+          <div className="app-result-actions flex flex-wrap gap-2">
             <Button
               type="button"
               variant="outline"

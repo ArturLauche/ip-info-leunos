@@ -66,7 +66,7 @@ export function ShowMoreButton({
         <span />
       )}
       {capped && (
-        <p className="text-[11px] text-muted-foreground tabular-nums">
+        <p className="text-[0.6875rem] text-muted-foreground tabular-nums">
           {formatTemplate(t.asnListedOfTotal, {
             shown: formatNumber(listed, locale),
             total: formatNumber(total, locale),

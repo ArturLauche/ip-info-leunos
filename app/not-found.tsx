@@ -45,7 +45,7 @@ export default async function NotFound() {
     <main
       id="main-content"
       tabIndex={-1}
-      className="flex flex-1 flex-col items-center justify-center px-4 py-10 outline-none"
+      className="app-recovery flex flex-1 flex-col items-center justify-center px-4 py-10 outline-none"
     >
       <Card className="w-full max-w-md items-start gap-3 p-5 [overflow-wrap:anywhere] sm:p-6">
         <span className="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary ring-1 ring-inset ring-primary/20">
@@ -58,7 +58,7 @@ export default async function NotFound() {
         <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
           {t.notFoundDescription}
         </p>
-        <Button asChild className="mt-2 h-auto min-h-9 max-w-full whitespace-normal">
+        <Button asChild className="mt-2 h-auto min-h-9 max-w-full whitespace-normal pointer-coarse:min-h-11">
           <Link href="/">
             <ArrowLeft aria-hidden="true" className="size-4 rtl:rotate-180" />
             {t.notFoundBackHome}

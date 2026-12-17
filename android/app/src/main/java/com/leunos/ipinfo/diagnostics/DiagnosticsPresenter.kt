@@ -40,7 +40,7 @@ sealed interface DiagnosticsRow {
         val sensitive: Boolean,
         val presentation: Presentation = Presentation.TEXT,
     ) : DiagnosticsRow {
-        enum class Presentation { TEXT, IDENTIFIER, STATUS }
+        enum class Presentation { TEXT, IDENTIFIER, ADDRESS, STATUS }
     }
 
     data class Notice(override val id: String, val text: String, val actionLabel: String?, val action: NoticeAction?) : DiagnosticsRow
@@ -91,6 +91,8 @@ class DiagnosticsPresenter(private val context: Context) {
             presentation = when {
                 unavailable -> Presentation.TEXT
                 !compactLayout && item.values.singleOrNull() is Value.Flag && item.copyText == null -> Presentation.STATUS
+                item.key == FieldKey.LOCAL_IPV4 || item.key == FieldKey.LOCAL_IPV6 ||
+                    item.key == FieldKey.DNS_SERVERS || item.key == FieldKey.GATEWAY || item.key == FieldKey.NAT64 -> Presentation.ADDRESS
                 item.copyText != null && item.key != FieldKey.WIFI_SSID -> Presentation.IDENTIFIER
                 else -> Presentation.TEXT
             },

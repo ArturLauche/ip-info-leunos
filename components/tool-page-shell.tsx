@@ -135,13 +135,13 @@ export function ToolPageShell({
         <div className={`app-page-footer-inner mx-auto flex w-full ${width} flex-wrap items-center justify-end gap-2 px-4 py-2 sm:px-6 lg:px-10`}>
           <Link
             href="/privacy-policy"
-            className="rounded-md px-2 py-2 text-xs text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60"
+            className="inline-flex items-center rounded-md px-2 py-2 text-xs text-muted-foreground pointer-coarse:min-h-[44px] outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60"
           >
             {privacyLabel}
           </Link>
           <Link
             href="/terms-of-use"
-            className="rounded-md px-2 py-2 text-xs text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60"
+            className="inline-flex items-center rounded-md px-2 py-2 text-xs text-muted-foreground pointer-coarse:min-h-[44px] outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60"
           >
             {termsLabel}
           </Link>

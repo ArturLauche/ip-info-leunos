@@ -1,11 +1,13 @@
 package com.leunos.ipinfo.navigation
 
 import android.content.Context
+import android.graphics.Rect
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.View
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.doOnPreDraw
 import androidx.core.view.isVisible
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.Lifecycle
@@ -48,6 +50,17 @@ class NativeMenuSheet : DialogFragment(R.layout.sheet_native_navigation) {
 
         fun View.destination(active: Boolean = false, go: () -> Unit) {
             isSelected = active
+            if (active && savedInstanceState == null) {
+                doOnPreDraw { row ->
+                    val bounds = Rect()
+                    row.getDrawingRect(bounds)
+                    with(b.navigationScroll) {
+                        offsetDescendantRectToMyCoords(row, bounds)
+                        if (bounds.bottom > height) scrollTo(0, bounds.centerY() - height / 2)
+                    }
+                    if (!row.isInTouchMode) row.requestFocus()
+                }
+            }
             setOnClickListener {
                 if (isStateSaved) return@setOnClickListener
                 dismiss()

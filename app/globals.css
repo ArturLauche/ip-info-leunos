@@ -168,6 +168,10 @@
     overflow-wrap: anywhere;
   }
 
+  :where(.app-page-main) {
+    overflow-wrap: anywhere;
+  }
+
   :where(button, a, input, select, [role='switch']) {
     touch-action: manipulation;
   }
@@ -389,7 +393,7 @@
   /* Allow padded lists to grow with touch targets and wrapped labels, even
      when a tool uses compact height utilities for desktop tabs. */
   [data-slot='tabs-list'] { block-size: auto; }
-  [data-slot='tabs-trigger'] { min-block-size: 2.75rem; }
+  [data-slot='tabs-trigger'] { min-block-size: 44px; }
 
   .toaster [data-sonner-toast][data-styled='true'] [data-close-button] {
     width: 2.75rem;
@@ -455,6 +459,31 @@ body:has(> .tool-overlay[role='dialog'][data-state='closed']) .app-shell {
   to { opacity: 0; }
 }
 
+/* Operating-system contrast themes replace box shadows and fill colors. */
+@media (forced-colors: active) {
+  :where(a, button, input, [tabindex]):focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  .app-picker-search input {
+    padding-inline: 6px;
+    outline-offset: -2px;
+  }
+
+  :is([role='option'][aria-selected='true'], [role='menuitemradio'][data-highlighted]) {
+    outline: 2px solid Highlight;
+    outline-offset: -3px;
+  }
+
+  :is(a[aria-current='page'], [role='tab'][aria-selected='true']) {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  [data-slot='switch-thumb'] { border: 0.5rem solid ButtonText; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tool-route-exit { display: none; }
 
@@ -472,7 +501,7 @@ body:has(> .tool-overlay[role='dialog'][data-state='closed']) .app-shell {
  * The shell is mobile-first, so ordinary phones already reflow. These rules
  * cover the two form factors the default breakpoints do not describe:
  *
- * - smartwatches: viewports below ~320 px, including circular Wear OS
+ * - narrow layouts: below 20rem, including large browser fonts and Wear OS
  *   displays whose browser does not implement the CSS `shape` feature;
  * - foldables: viewport segments and the folded posture exposed by Chrome /
  *   Samsung Internet, so the two panels are used instead of drawing across
@@ -489,15 +518,153 @@ body:has(> .tool-overlay[role='dialog'][data-state='closed']) .app-shell {
   --display-round-block: 0px;
 }
 
-@media (max-width: 320px) {
+.app-result-actions > button {
+  max-width: 100%;
+  height: auto;
+  min-height: 2rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (pointer: coarse) {
+  .app-result-actions > button { min-height: 44px; }
+}
+
+.app-ip-address-row:has(.app-ip-value-row) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+/* On narrow cards put copy next to its protocol, not on a line of its own. */
+@container ip-hero (max-width: 17.5rem) {
+  .app-ip-address-row:has(.app-ip-value-row) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    justify-items: start;
+    row-gap: 0;
+  }
+
+  .app-ip-value-row button {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .app-ip-value-row .app-ip-value {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    font-size: 0.875rem;
+  }
+}
+
+/* Icon-only controls must share the mobile bar even when text grows. A rem
+ * media breakpoint alone does not track the page's computed root font size. */
+.app-mobile-nav button {
+  max-width: 44px;
+  max-height: 44px;
+}
+
+.app-mobile-nav button svg {
+  max-width: 24px;
+  max-height: 24px;
+}
+
+@media (pointer: coarse) {
+  .app-mobile-nav button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+/* The same label needs the same space at large browser text sizes, even on
+ * a wide phone. Only the icon controls have a fixed footprint. */
+@media (max-width: 20rem), (max-height: 24rem) {
+  .app-nav-sheet [data-slot='sheet-header'] {
+    min-height: 56px;
+    padding-block: 8px;
+    padding-inline: 16px 60px;
+  }
+
+  .app-nav-sheet .app-sheet-subtitle,
+  .app-dialog-shortcuts { display: none; }
+
+  .app-nav-sheet > [data-slot='sheet-close'] {
+    top: 6px;
+    inset-inline-end: 8px;
+  }
+
+  .app-nav-sheet > [data-slot='sheet-close'],
+  .app-picker-search button,
+  .app-mobile-nav button {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+  }
+
+  .app-nav-sheet .app-brand-mark,
+  .app-mobile-nav .app-brand-mark {
+    width: min(2rem, 40px);
+    height: min(2rem, 40px);
+  }
+
+  .app-nav-sheet .app-brand-mark svg,
+  .app-mobile-nav .app-brand-mark svg {
+    width: 75%;
+    height: 75%;
+  }
+
+  .app-picker-search svg,
+  .app-nav-sheet > [data-slot='sheet-close'] svg {
+    max-width: 24px;
+    max-height: 24px;
+  }
+
+  /* Let the labels scale without doubling the surrounding icons and gutters. */
+  .app-nav-body,
+  .app-command-panel [role='listbox'],
+  .app-language-panel [role='listbox'] {
+    --spacing: min(0.25rem, 5px);
+  }
+
+  .app-nav-sheet nav a,
+  .app-nav-footer button {
+    min-height: 44px;
+    height: auto;
+    padding-block: 8px;
+  }
+
+  .app-nav-sheet .app-nav-footer { padding-block: 8px; }
+
+  .app-nav-footer button { max-width: 100%; }
+
+  .app-command-panel,
+  .app-language-panel {
+    top: 4dvh;
+    max-width: calc(100vw - 0.75rem);
+    max-height: 92dvh;
+  }
+
+  .app-picker-search {
+    gap: 8px;
+    padding-inline: 12px 6px;
+  }
+
+  .app-picker-search input { height: max(48px, 2em); }
+}
+
+@media (max-width: 20rem) {
   :root {
     --display-inline-start: max(0.75rem, env(safe-area-inset-left, 0px));
     --display-inline-end: max(0.75rem, env(safe-area-inset-right, 0px));
   }
 
+  /* Avoid spending the space for a recovery action on three nested rem gutters. */
+  .app-recovery { padding: 24px 12px; }
+  .app-recovery [data-slot='card'] { padding: 16px; }
+  .app-recovery [data-slot='button'] { padding-inline: 12px; }
+
   .app-mobile-nav {
     height: auto;
-    min-height: 3rem;
+    min-height: min(3rem, 64px);
     gap: 0.25rem;
     padding-inline: var(--display-inline-start) var(--display-inline-end);
     padding-block: calc(0.375rem + var(--display-round-block)) 0.375rem;
@@ -563,39 +730,6 @@ body:has(> .tool-overlay[role='dialog'][data-state='closed']) .app-shell {
     overflow-wrap: anywhere;
   }
 
-  .app-ip-address-row {
-    flex-wrap: wrap;
-    gap: 0.375rem;
-  }
-
-  /* Put copy next to the protocol label and give the address a full line. */
-  .app-ip-address-row:has(.app-ip-value-row) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    justify-items: start;
-    row-gap: 0;
-  }
-
-  .app-ip-value-row { display: contents; }
-
-  .app-ip-value-row button {
-    grid-column: 2;
-    grid-row: 1;
-  }
-
-  .app-ip-value-row .app-ip-value {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    font-size: 0.875rem;
-    text-wrap: balance;
-  }
-
-  .app-ip-value {
-    font-size: 0.95rem;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-
   .app-detail-card dl {
     padding-inline: 0.75rem;
   }
@@ -622,23 +756,11 @@ body:has(> .tool-overlay[role='dialog'][data-state='closed']) .app-shell {
     padding: 0.75rem;
   }
 
-  .app-empty-state {
-    padding: 1.25rem;
-  }
+  .app-empty-state { padding: min(1.25rem, 20px); }
 
+  .app-search-form > div > svg { display: none; }
+  .app-search-form input { padding-inline: 12px; }
   .app-search-form button { width: 100%; }
-
-  .app-nav-sheet {
-    width: min(18rem, calc(100vw - 0.5rem));
-    max-width: calc(100vw - 0.5rem);
-  }
-
-  .app-command-panel,
-  .app-language-panel {
-    top: 4dvh;
-    max-width: calc(100vw - 0.75rem);
-    max-height: 92dvh;
-  }
 
   [data-slot='dialog-content'] {
     padding: 1rem;
@@ -654,24 +776,24 @@ body:has(> .tool-overlay[role='dialog'][data-state='closed']) .app-shell {
     display: none;
   }
 
-  .app-ping-modes {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .app-ping-auth-label {
-    min-width: 0;
-    flex-wrap: wrap;
-  }
-
   .app-reputation-verdict-stats {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-@media (max-width: 240px) {
-  .app-brand-wordmark {
-    display: none;
+@media (max-width: 240px), (max-width: 16rem) {
+  .app-ping-auth-toggle {
+    flex-direction: column;
+    align-items: flex-start;
   }
+}
+
+@media (max-width: 240px), (max-width: 12rem) {
+  .app-brand-wordmark { display: none; }
+}
+
+@media (max-width: 240px) {
+  .app-picker-search > svg { display: none; }
 
   .app-mobile-nav .app-brand-mark {
     width: 1.75rem;
@@ -683,6 +805,7 @@ body:has(> .tool-overlay[role='dialog'][data-state='closed']) .app-shell {
     width: 2rem;
     min-width: 2rem;
     height: 2rem;
+    min-height: 2rem;
   }
 
   .app-card-title,
@@ -701,15 +824,6 @@ body:has(> .tool-overlay[role='dialog'][data-state='closed']) .app-shell {
   .app-ip-hero-main,
   .app-ip-hero-summary {
     padding: 0.75rem;
-  }
-
-  .app-ip-value {
-    font-size: 0.85rem;
-  }
-
-  .app-ping-auth-toggle {
-    flex-direction: column;
-    align-items: flex-start;
   }
 
   .app-ip-connection-row {
@@ -771,19 +885,6 @@ html[data-display-shape='round'] .app-page-header-inner {
 
 html[data-display-shape='round'] .app-page-footer-inner {
   padding-block: 0.75rem calc(0.75rem + var(--display-round-block));
-}
-
-/* A round display loses more inline space than a rectangular one at the same
- * width. Give the address its own row instead of truncating it next to the
- * badge and copy button. */
-html[data-display-shape='round'] .app-ip-address-row {
-  flex-wrap: wrap;
-  gap: 0.375rem;
-}
-
-html[data-display-shape='round'] .app-ip-value-row {
-  width: 100%;
-  flex-wrap: wrap;
 }
 
 html[data-display-shape='round'] .app-ip-value {
@@ -860,7 +961,6 @@ html[data-display-shape='round'] .app-ip-value {
     grid-column: auto;
   }
 
-  .app-ping-modes,
   .app-reputation-tabs,
   .app-reputation-verdict-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));

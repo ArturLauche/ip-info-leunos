@@ -15,6 +15,7 @@ import {
   DialogPortal,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { pickerDialogProps, usePickerList } from "@/hooks/use-picker-list";
 import { buildActionTargets, classifyQuery, matchesQuery } from "@/lib/command";
 import { cn } from "@/lib/utils";
 
@@ -60,7 +61,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
-  const listRef = useRef<HTMLDivElement>(null);
+  const { listRef, compactHint, canActivateOption } = usePickerList(activeIndex, query, 32);
 
   const classification = useMemo(() => classifyQuery(query), [query]);
 
@@ -101,19 +102,6 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
     setActiveIndex(0);
   }, [open]);
 
-  // Keep the highlighted row valid as the result set changes while typing.
-  useEffect(() => {
-    setActiveIndex(0);
-  }, [query]);
-
-  // Keep the active row scrolled into view during keyboard navigation.
-  useEffect(() => {
-    const node = listRef.current?.querySelector<HTMLElement>(
-      `[data-index="${activeIndex}"]`,
-    );
-    node?.scrollIntoView({ block: "nearest" });
-  }, [activeIndex]);
-
   const select = (item: ResolvedItem) => {
     returnFocus.current = null;
     onOpenChange(false);
@@ -131,6 +119,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
       setActiveIndex((index) => (index - 1 + items.length) % items.length);
     } else if (event.key === "Enter") {
       event.preventDefault();
+      if (event.repeat || !canActivateOption()) return;
       const item = items[activeIndex];
       if (item) select(item);
     }
@@ -166,14 +155,14 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
           <Icon className="size-4 text-muted-foreground" aria-hidden="true" />
         </span>
         <span className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate text-sm font-medium">{item.title}</span>
-          <span className="truncate text-xs text-muted-foreground">
+          <span className="text-sm font-medium [overflow-wrap:anywhere]">{item.title}</span>
+          <span className="truncate text-xs text-muted-foreground max-[20rem]:sr-only">
             {item.subtitle}
           </span>
         </span>
         {isActive && (
           <CornerDownLeft
-            className="size-3.5 shrink-0 text-muted-foreground"
+            className="size-3.5 shrink-0 text-muted-foreground max-[20rem]:hidden"
             aria-hidden
           />
         )}
@@ -187,6 +176,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
         {/* Plain dim scrim without blur; the surface below is opaque. */}
         <DialogOverlay className="command-scrim bg-black/45" />
         <DialogPrimitive.Content
+          {...pickerDialogProps}
           onOpenAutoFocus={(event) => {
             // A shortcut can originate in a query field or either navigation bar.
             const origin = document.activeElement;
@@ -212,7 +202,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
             {t.commandPlaceholder}
           </DialogDescription>
 
-          <div className="flex items-center gap-3 border-b border-border px-4 focus-within:border-ring">
+          <div className="app-picker-search flex items-center gap-3 border-b border-border px-4 focus-within:border-ring">
             <Search
               className="size-4 shrink-0 text-muted-foreground"
               aria-hidden
@@ -221,15 +211,18 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
               name="command"
               ref={inputRef}
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) => {
+                setQuery(event.target.value);
+                setActiveIndex(0);
+              }}
               onKeyDown={handleKeyDown}
-              placeholder={t.commandPlaceholder}
+              placeholder={compactHint ? t.commandTriggerLabel : t.commandPlaceholder}
               role="combobox"
               aria-label={t.commandPlaceholder}
-              aria-expanded="true"
+              aria-expanded={items.length > 0}
               aria-haspopup="listbox"
               aria-autocomplete="list"
-              aria-controls="command-list"
+              aria-controls={items.length > 0 ? "command-list" : undefined}
               aria-activedescendant={
                 items.length > 0 ? `command-item-${activeIndex}` : undefined
               }
@@ -237,7 +230,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
               autoCapitalize="off"
               autoCorrect="off"
               spellCheck={false}
-              className="h-12 min-w-0 w-full bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
+              className="h-12 min-w-0 w-full bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground pointer-coarse:text-base"
             />
             <DialogPrimitive.Close asChild>
               <Button
@@ -252,48 +245,45 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
             </DialogPrimitive.Close>
           </div>
 
-          <div
-            id="command-list"
-            ref={listRef}
-            role="listbox"
-            aria-label={t.commandPlaceholder}
-            className="min-h-0 max-h-[min(60dvh,24rem)] overflow-y-auto overscroll-contain p-2"
-          >
-            {items.length > 0 && (
-              <>
-                {actionItems.length > 0 && (
-                  <div
-                    role="group"
-                    aria-labelledby="command-group-actions"
-                    className="mb-1"
+          {items.length > 0 ? (
+            <div
+              id="command-list"
+              ref={listRef}
+              role="listbox"
+              aria-label={t.commandPlaceholder}
+              className="min-h-0 max-h-[min(60dvh,24rem)] overflow-y-auto overscroll-contain p-2"
+            >
+              {actionItems.length > 0 && (
+                <div
+                  role="group"
+                  aria-labelledby="command-group-actions"
+                  className="mb-1"
+                >
+                  <p
+                    id="command-group-actions"
+                    className="px-3 py-1.5 text-xs font-medium text-muted-foreground"
                   >
-                    <p
-                      id="command-group-actions"
-                      className="px-3 py-1.5 text-xs font-medium text-muted-foreground"
-                    >
-                      {t.commandGroupActions}
-                    </p>
-                    {actionItems.map((item, index) => renderItem(item, index))}
-                  </div>
-                )}
-                {pageItems.length > 0 && (
-                  <div role="group" aria-labelledby="command-group-pages">
-                    <p
-                      id="command-group-pages"
-                      className="px-3 py-1.5 text-xs font-medium text-muted-foreground"
-                    >
-                      {t.commandGroupPages}
-                    </p>
-                    {pageItems.map((item, index) =>
-                      renderItem(item, actionItems.length + index),
-                    )}
-                  </div>
-                )}
-              </>
-            )}
-          </div>
-          {items.length === 0 && (
-            <p className="px-3 py-8 text-center text-sm text-muted-foreground">
+                    {t.commandGroupActions}
+                  </p>
+                  {actionItems.map((item, index) => renderItem(item, index))}
+                </div>
+              )}
+              {pageItems.length > 0 && (
+                <div role="group" aria-labelledby="command-group-pages">
+                  <p
+                    id="command-group-pages"
+                    className="px-3 py-1.5 text-xs font-medium text-muted-foreground"
+                  >
+                    {t.commandGroupPages}
+                  </p>
+                  {pageItems.map((item, index) =>
+                    renderItem(item, actionItems.length + index),
+                  )}
+                </div>
+              )}
+            </div>
+          ) : (
+            <p role="status" className="px-3 py-8 text-center text-sm text-muted-foreground">
               {t.commandEmpty}
             </p>
           )}

@@ -6,9 +6,11 @@ import android.view.View
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.leunos.ipinfo.IpInfoApplication
+import com.leunos.ipinfo.R
 import com.leunos.ipinfo.databinding.ViewNativeBarBinding
 import com.leunos.ipinfo.web.ThemeSampler
 
@@ -47,23 +49,32 @@ abstract class BaseNativeActivity : AppCompatActivity() {
         }
     }
 
-    /**
-     * Pads the app bar by the status bar / cutout insets and the scrolling content by the navigation
-     * bar inset, keeping the content's own padding.
-     */
+    /** Keep labels and values within one readable column, including in resizable windows. */
     protected fun applyEdgeToEdgeInsets(root: View, appBar: View, vararg contents: View) {
         val padding = contents.associateWith { view ->
             Rect(view.paddingLeft, view.paddingTop, view.paddingRight, view.paddingBottom)
         }
+        val readingWidth = resources.getDimensionPixelSize(R.dimen.reading_width)
+        var bars = Insets.NONE
+
+        fun padContents() {
+            val gutter = ((root.width - bars.left - bars.right - readingWidth) / 2).coerceAtLeast(0)
+            for ((view, base) in padding) {
+                view.setPadding(base.left + bars.left + gutter, base.top, base.right + bars.right + gutter, base.bottom + bars.bottom)
+            }
+        }
+
+        root.addOnLayoutChangeListener { _, left, _, right, _, oldLeft, _, oldRight, _ ->
+            if (right - left != oldRight - oldLeft) padContents()
+        }
         ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
-            val bars = insets.getInsets(
+            bars = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.ime(),
             )
             appBar.setPadding(bars.left, bars.top, bars.right, 0)
-            for ((view, base) in padding) {
-                view.setPadding(base.left + bars.left, base.top, base.right + bars.right, base.bottom + bars.bottom)
-            }
-            WindowInsetsCompat.CONSUMED
+            padContents()
+            // Material feedback still needs the navigation bar inset at the bottom of this root.
+            insets
         }
     }
 }

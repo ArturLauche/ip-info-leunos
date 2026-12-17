@@ -496,7 +496,7 @@ export function PingChecker({
                 <div className="app-ping-auth-toggle flex items-center justify-between gap-3 border-t pt-4">
                   <Label
                     htmlFor="ping-use-auth"
-                    className="app-ping-auth-label flex cursor-pointer items-center gap-2.5 text-sm font-medium text-foreground"
+                    className="flex min-w-0 cursor-pointer items-center gap-2.5 text-sm font-medium text-foreground [overflow-wrap:anywhere]"
                   >
                     <LockKeyhole
                       className={cn(
@@ -564,7 +564,7 @@ export function PingChecker({
               <Button
                 type="button"
                 variant="outline"
-                className="h-10"
+                className="h-auto min-h-10 whitespace-normal [overflow-wrap:anywhere] pointer-coarse:min-h-11"
                 onClick={cancel}
               >
                 {t.cancelLookup}
@@ -573,7 +573,7 @@ export function PingChecker({
             <Button
               type="submit"
               disabled={loading}
-              className="h-10 w-full shrink-0 sm:w-auto sm:min-w-36"
+              className="h-auto min-h-10 w-full whitespace-normal [overflow-wrap:anywhere] pointer-coarse:min-h-11 sm:w-auto sm:min-w-36"
             >
               {loading ? (
                 <>
@@ -647,7 +647,7 @@ export function PingChecker({
 
             <dl className="app-ping-result-stats grid grid-cols-1 gap-3 border-y py-3 sm:grid-cols-3">
               <div>
-                <dt className="text-[13px] font-medium text-muted-foreground">
+                <dt className="text-[0.8125rem] font-medium text-muted-foreground">
                   {t.pingModeLabel}
                 </dt>
                 <dd className="mt-1 font-mono text-sm text-foreground uppercase">
@@ -657,7 +657,7 @@ export function PingChecker({
                 </dd>
               </div>
               <div>
-                <dt className="text-[13px] font-medium text-muted-foreground">
+                <dt className="text-[0.8125rem] font-medium text-muted-foreground">
                   {t.pingLatencyLabel}
                 </dt>
                 <dd className="mt-1 font-mono text-sm text-foreground tabular-nums">
@@ -665,7 +665,7 @@ export function PingChecker({
                 </dd>
               </div>
               <div>
-                <dt className="text-[13px] font-medium text-muted-foreground">
+                <dt className="text-[0.8125rem] font-medium text-muted-foreground">
                   {t.pingTargetLabel}
                 </dt>
                 <dd className="mt-1 font-mono text-sm break-all text-foreground">
@@ -676,7 +676,7 @@ export function PingChecker({
 
             {result.details && (
               <>
-                <div className="flex flex-wrap gap-2">
+                <div className="app-result-actions flex flex-wrap gap-2">
                   <Button
                     type="button"
                     variant="outline"
@@ -754,7 +754,7 @@ function PingModeTabs({
       onValueChange={(value) => onModeChange(value as PingMode)}
       className="gap-2.5"
     >
-      <div ref={containerRef} className="relative isolate">
+      <div ref={containerRef} className="@container/modes relative isolate">
         <span
           className="tool-segment-highlight"
           style={{
@@ -771,14 +771,14 @@ function PingModeTabs({
         <TabsList
           aria-labelledby="ping-mode-label"
           aria-describedby={`ping-mode-helper-${mode}`}
-          className="app-ping-modes grid h-auto w-full grid-cols-4"
+          className="app-ping-modes grid h-auto w-full grid-cols-1 @min-[10rem]/modes:grid-cols-2 @min-[18rem]/modes:grid-cols-4"
         >
           {PING_MODES.map((value) => (
             <TabsTrigger
               key={value}
               value={value}
               className={cn(
-                "relative z-10 h-auto min-h-8 px-1 py-1.5 text-xs whitespace-normal [overflow-wrap:anywhere] transition-colors sm:text-[13px]",
+                "relative z-10 h-auto min-h-8 px-1 py-1.5 text-xs whitespace-normal [overflow-wrap:anywhere] transition-colors sm:text-[0.8125rem]",
                 view.visible &&
                   "data-[state=active]:bg-transparent data-[state=active]:shadow-none dark:data-[state=active]:border-transparent dark:data-[state=active]:bg-transparent",
               )}

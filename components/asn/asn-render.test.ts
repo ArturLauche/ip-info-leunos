@@ -256,10 +256,10 @@ describe("PrefixSection", () => {
   it("separates IPv4 from IPv6 and distinguishes RPKI states by label", () => {
     const html = renderToStaticMarkup(createElement(PrefixSection, { result: createProfile(), t, locale: "en" }));
 
-    // Address and prefix length render as separate weights.
-    expect(html).toContain("62.128.0.0</span>");
+    // Address and prefix length have separate weights. Only complete groups may wrap.
+    expect(html).toContain("62.<wbr/>128.<wbr/>0.<wbr/>0</span>");
     expect(html).toContain("/12</span>");
-    expect(html).toContain("2001:1b00::</span>");
+    expect(html).toContain("2001:<wbr/>1b00::</span>");
     expect(html).toContain("RPKI valid");
     expect(html).toContain("RPKI invalid");
     expect(html).toContain("566");

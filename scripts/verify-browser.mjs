@@ -88,6 +88,7 @@ function installFixtures() {
       const call = {url, body:args[1]?.body};
       window.__calls.push(call);
       const plan = window.__plan.shift() ?? {};
+      if (plan.hold) await plan.hold;
       await new Promise(resolve=>setTimeout(resolve, plan.delay ?? 250));
       window.__completed++;
       if (plan.raw) return new Response(plan.raw, {status:502});
@@ -252,10 +253,19 @@ function verifyBrowser() {
   });
 
   check("cancelled slow lookups cannot overwrite a newer result", () => {
-    evaluate("window.__plan.push({delay:1800},{delay:100})");
-    submit("old.example.com");
-    clickRole("button", "Cancel");
+    evaluate("window.__plan.push({hold:new Promise(resolve => { window.__finishOld = resolve; })},{delay:100})");
+    browser("fill", "input[name=q]", "old.example.com");
+    browser("press", "Tab");
+    browser("press", "Enter");
+    waitFor("!!document.querySelector('.app-search-form[aria-busy=true]')");
+    assert.equal(evaluate("document.activeElement === document.querySelector('input[name=q]')"), true);
+    browser("press", "Tab");
+    browser("press", "Enter");
+    waitFor("!!document.querySelector('.app-search-form[aria-busy=false]')");
+    assert.equal(evaluate("document.activeElement === document.querySelector('input[name=q]')"), true);
     submit("new.example.com");
+    waitFor("document.querySelector('h2')?.textContent.includes('new.example.com')");
+    evaluate("window.__finishOld()");
     waitFor("window.__completed === window.__calls.length");
     assert.ok(evaluate("document.querySelector('h2')?.textContent.includes('new.example.com')"));
     assert.equal(evaluate("window.__calls.length"), 3);
@@ -289,6 +299,22 @@ function verifyBrowser() {
     browser("set", "viewport", "320", "740");
     assertFits();
     assert.equal(evaluate("document.querySelector('.app-page-subtitle').scrollHeight <= document.querySelector('.app-page-subtitle').clientHeight + 1"), true);
+  });
+
+  check("DNS values use the row width at double text size without altering copyable text", () => {
+    const original = evaluate("document.querySelector('tbody tr td:last-child').textContent");
+    evaluate("document.documentElement.style.fontSize = '200%'");
+    try {
+      assertFits();
+      assert.ok(evaluate(`(() => {
+        const row = document.querySelector('tbody tr');
+        return row.cells[1].clientWidth > row.clientWidth * 0.9
+          && row.cells[1].scrollWidth <= row.cells[1].clientWidth + 1;
+      })()`));
+      assert.equal(evaluate("document.querySelector('tbody tr td:last-child').textContent"), original);
+    } finally {
+      evaluate("document.documentElement.style.removeProperty('font-size')");
+    }
   });
 
   check("watch, round-watch and foldable widths keep every visible element inside the viewport", () => {
@@ -351,6 +377,10 @@ function verifyBrowser() {
     browser("press", "Control+k");
     waitFor("document.activeElement?.getAttribute('role') === 'combobox'");
     assert.ok(evaluate("document.activeElement.getAttribute('aria-label')"));
+    browser("fill", "[role=combobox]", "???____!");
+    waitFor("document.querySelector('[role=combobox]').getAttribute('aria-expanded') === 'false'");
+    assert.equal(evaluate("document.querySelector('[role=combobox]').hasAttribute('aria-activedescendant')"), false);
+    assert.ok(evaluate("document.querySelector('[role=dialog] [role=status]')?.textContent.trim()"));
     clickRole("button", "Close");
     waitFor("!document.querySelector('[role=combobox]')");
     browser("press", "Control+k");
@@ -397,6 +427,53 @@ function verifyBrowser() {
     waitFor("document.activeElement === document.querySelector('aside button[aria-haspopup=dialog]')");
     assert.ok(evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches || window.__exitIsolated"));
     assert.equal(evaluate("getComputedStyle(document.querySelector('.app-shell')).pointerEvents"), "auto");
+  });
+
+  check("the current language stays visible after opening and shrinking the picker", () => {
+    const visible = `(() => {
+      const row = document.querySelector('#language-list [aria-current=true][aria-selected=true]');
+      if (!row) return false;
+      const bounds = row.getBoundingClientRect();
+      const list = row.closest('[role=listbox]').getBoundingClientRect();
+      return row.dataset.locale === 'tr' && bounds.top >= list.top - 1 && bounds.bottom <= list.bottom + 1;
+    })()`;
+    browser("set", "headers", JSON.stringify({"accept-language":"tr"}));
+    try {
+      open("/dns");
+      browser("click", "aside button[aria-haspopup=dialog]");
+      waitFor(visible);
+      browser("set", "viewport", "1440", "380");
+      waitFor(visible);
+      browser("press", "Control+k");
+      // Escape during IME composition dismisses a candidate, not the picker.
+      evaluate(`document.activeElement.dispatchEvent(new KeyboardEvent('keydown', {
+        key: 'Escape', isComposing: true, bubbles: true, cancelable: true
+      }))`);
+      assert.equal(evaluate("document.activeElement.name"), "language");
+      browser("press", "Escape");
+      waitFor("!document.querySelector('#language-list')");
+    } finally {
+      browser("set", "viewport", "1440", "1000");
+      browser("set", "headers", "{}");
+    }
+  });
+
+  check("Back dismisses the shell overlays and leaves the destination interactive", () => {
+    open("/dns");
+    for (const show of [
+      () => browser("press", "Control+k"),
+      () => browser("click", "aside button[aria-haspopup=dialog]"),
+      () => browser("click", "aside button[aria-haspopup=menu]"),
+    ]) {
+      browser("click", "aside a[href='/whois']");
+      browser("wait", "--url", "**/whois");
+      show();
+      waitFor("!!document.querySelector('[role=dialog], [role=menu]')");
+      browser("back");
+      browser("wait", "--url", "**/dns");
+      waitFor("!document.querySelector('[role=dialog], [role=menu]')");
+      assert.equal(evaluate("getComputedStyle(document.querySelector('.app-shell')).pointerEvents"), "auto");
+    }
   });
 
   check("interrupted route fades keep the live form interactive and retire every header", () => {
@@ -676,7 +753,7 @@ function verifyBrowser() {
     browser("set", "viewport", "390", "844");
     // Scope to the phone header: the desktop sidebar keeps its own (hidden) copies
     // of these controls, which a role search can match first.
-    const themeTrigger = "header.sticky button[aria-label='Toggle theme']";
+    const themeTrigger = ".app-mobile-nav button[aria-label='Toggle theme']";
     browser("click", themeTrigger);
     clickRole("menuitemradio", "Light");
     waitFor("document.documentElement.classList.contains('light')");
@@ -690,8 +767,9 @@ function verifyBrowser() {
     waitFor("!document.querySelector('[role=menu]')");
     assertFits();
     browser("screenshot", join(artifacts, "ip-mobile-light.png"));
-    browser("click", "header.sticky button[aria-label='Menu']");
+    browser("click", ".app-mobile-nav button[aria-label='Menu']");
     waitFor("document.querySelector('[role=dialog]')?.getAnimations().length === 0");
+    assert.equal(evaluate("document.activeElement.matches('.app-nav-sheet a[aria-current=page]')"), true);
     browser("click", "[role=dialog] a[href='/dns']");
     browser("wait", "--url", "**/dns");
     assertHealthy();
@@ -712,7 +790,7 @@ function verifyBrowser() {
     // The document language is the full BCP 47 tag (see getIntlLocale), not the registry key.
     assert.equal(evaluate("document.documentElement.lang"), "de-DE");
     assert.ok(evaluate("document.body.innerText.includes('WHOIS war nicht verfügbar.')"));
-    clickRole("button", "Rohausgabe anzeigen");
+    clickRole("button", "Rohdaten anzeigen");
     assert.equal(evaluate("document.querySelector('#whois-raw-result').textContent"), data.raw);
     assert.equal(evaluate("document.querySelector('button[aria-controls=whois-raw-result]').getAttribute('aria-expanded')"), "true");
     assertFits();

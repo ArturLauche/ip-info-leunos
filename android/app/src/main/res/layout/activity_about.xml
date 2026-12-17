@@ -77,6 +77,7 @@
 
                     <com.leunos.ipinfo.ui.DetailRow
                         android:screenReaderFocusable="false"
+                        android:paddingVertical="4dp"
                         style="@style/Widget.IPInfo.DetailRow.Ruled">
 
                         <TextView
@@ -86,6 +87,8 @@
                         <TextView
                             android:id="@+id/application_id_value"
                             style="@style/Widget.IPInfo.Identifier"
+                            android:gravity="center_vertical"
+                            android:minHeight="@dimen/copy_row_height"
                             android:textIsSelectable="true" />
                     </com.leunos.ipinfo.ui.DetailRow>
 

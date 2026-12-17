@@ -61,6 +61,8 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/diagnostics_button"
+            android:breakStrategy="high_quality"
+            android:hyphenationFrequency="normal"
             style="@style/Widget.Material3.Button.OutlinedButton"
             app:cornerRadius="8dp"
             android:layout_width="match_parent"

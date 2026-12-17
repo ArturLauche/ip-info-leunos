@@ -21,6 +21,7 @@ import com.leunos.ipinfo.R
 import com.leunos.ipinfo.databinding.ActivityDiagnosticsBinding
 import com.leunos.ipinfo.navigation.AppNavigator
 import com.leunos.ipinfo.navigation.BaseNativeActivity
+import com.leunos.ipinfo.ui.showPrompt
 import com.leunos.ipinfo.util.ClipboardHelper
 import kotlinx.coroutines.launch
 
@@ -71,6 +72,11 @@ class NetworkDiagnosticsActivity : BaseNativeActivity() {
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    viewModel.refreshCompleted.collect {
+                        Snackbar.make(binding.root, R.string.diag_refreshed, Snackbar.LENGTH_SHORT).show()
+                    }
+                }
                 viewModel.model.collect { model ->
                     if (model != null) adapter.submitList(listOf(DiagnosticsRow.Intro) + presenter.rows(model)) {
                         binding.loading.isVisible = false
@@ -141,6 +147,6 @@ class NetworkDiagnosticsActivity : BaseNativeActivity() {
                 permissionLauncher.launch(DiagnosticsPermissions.RUNTIME_PERMISSIONS)
             }
             .setNegativeButton(R.string.action_not_now, null)
-            .show()
+            .showPrompt()
     }
 }
