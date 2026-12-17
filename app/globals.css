@@ -530,27 +530,9 @@ body:has(> .tool-overlay[role='dialog'][data-state='closed']) .app-shell {
   .app-result-actions > button { min-height: 44px; }
 }
 
-.app-ip-address-row:has(.app-ip-value-row) {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-}
-
-/* On narrow cards put copy next to its protocol, not on a line of its own. */
+/* The address and copy control wrap together after the protocol badge. */
 @container ip-hero (max-width: 17.5rem) {
-  .app-ip-address-row:has(.app-ip-value-row) {
-    grid-template-columns: minmax(0, 1fr) auto;
-    justify-items: start;
-    row-gap: 0;
-  }
-
-  .app-ip-value-row button {
-    grid-column: 2;
-    grid-row: 1;
-  }
-
   .app-ip-value-row .app-ip-value {
-    grid-column: 1 / -1;
-    grid-row: 2;
     font-size: 0.875rem;
   }
 }

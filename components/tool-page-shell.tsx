@@ -1,4 +1,4 @@
-import { Search, type LucideIcon } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { getTranslation, type Locale } from "@/lib/i18n";
@@ -12,7 +12,6 @@ import {
   navGroups,
   type ToolKey,
 } from "@/components/shell/nav-config";
-import { Button } from "@/components/ui/button";
 import { PageStructuredData } from "@/components/page-structured-data";
 import { ToolStructuredData } from "@/components/tool-structured-data";
 
@@ -110,14 +109,6 @@ export function ToolPageShell({
               {subtitle}
             </p>
           </div>
-          {active === "home" && (
-            <Button variant="outline" asChild className="hidden sm:inline-flex">
-              <Link href="/check">
-                <Search aria-hidden />
-                {coreT.checkTitle}
-              </Link>
-            </Button>
-          )}
         </div>
       </header>
 
