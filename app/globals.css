@@ -307,12 +307,12 @@
   .ip-point {
     position: absolute;
     translate: -50% -50%;
-    inline-size: 10px;
-    block-size: 10px;
+    inline-size: 9px;
+    block-size: 9px;
     background: var(--success);
-    border: 2px solid var(--card);
+    border: 1.5px solid var(--card);
     border-radius: 50%;
-    box-shadow: 0 0 0 5px color-mix(in srgb, var(--success) 25%, transparent);
+    box-shadow: 0 0 12px 1px color-mix(in srgb, var(--success) 45%, transparent);
   }
 
   .tool-skeleton {
