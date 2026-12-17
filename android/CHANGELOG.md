@@ -4,6 +4,15 @@ Release notes for the IP Info Android app. The release workflow publishes the se
 `versionName` in `android/version.properties` as the GitHub Release notes
 (see [docs/android-release.md](../docs/android-release.md)).
 
+## [1.0.1]
+
+First public Android release. The signed 1.0.0 build was never published.
+
+- IP Info opens in the app, with network diagnostics available offline.
+- Settings cover updates, notifications, and permissions. The app supports English and German and follows your theme preference.
+- Updates are checked against the APK checksum and signing certificate before installation.
+- The release workflow now verifies public download URLs after publication, so draft URLs no longer block a valid release.
+
 ## [1.0.0]
 
 First release.
