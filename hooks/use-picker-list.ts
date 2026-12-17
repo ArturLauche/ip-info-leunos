@@ -27,9 +27,12 @@ export const pickerDialogProps = {
   },
 };
 
-function reveal(list: HTMLDivElement | null) {
-  list?.querySelector<HTMLElement>('[role="option"][aria-selected="true"]')
-    ?.scrollIntoView({ block: "nearest" });
+function activeOption(list: HTMLDivElement | null) {
+  return list?.querySelector<HTMLElement>('[role="option"][aria-selected="true"]');
+}
+
+function reveal(option: HTMLElement | null | undefined) {
+  option?.scrollIntoView({ block: "nearest", behavior: "instant" });
 }
 
 /** The portal can mount after its parent effect. Follow the actual listbox and
@@ -38,7 +41,7 @@ export function usePickerList(active: string | number | undefined, query: string
   const [list, setList] = useState<HTMLDivElement | null>(null);
   const [compactHint, setCompactHint] = useState(false);
 
-  useLayoutEffect(() => reveal(list), [list, active, query]);
+  useLayoutEffect(() => reveal(activeOption(list)), [list, active, query]);
 
   useEffect(() => {
     if (!list) return;
@@ -46,11 +49,26 @@ export function usePickerList(active: string | number | undefined, query: string
       // Focused inputs clip long placeholders mid-word. Use the shorter localized hint
       // when the space available in the panel (in em) is too small.
       setCompactHint(entry.contentRect.width < fullHintWidth * parseFloat(getComputedStyle(list).fontSize));
-      reveal(list);
+      reveal(activeOption(list));
     });
     resize.observe(list);
     return () => resize.disconnect();
   }, [list, fullHintWidth]);
 
-  return { listRef: setList, compactHint };
+  function canActivateOption() {
+    const option = activeOption(list);
+    if (!list || !option) return false;
+    const clip = list.getBoundingClientRect();
+    const row = option.getBoundingClientRect();
+    if (clip.height > 0 && row.height > 0 && row.bottom > clip.top && row.top < clip.bottom) {
+      return true;
+    }
+
+    // Let people scroll freely. If Enter would act on a hidden option, reveal
+    // it instead so they can decide whether to activate it.
+    reveal(option);
+    return false;
+  }
+
+  return { listRef: setList, compactHint, canActivateOption };
 }

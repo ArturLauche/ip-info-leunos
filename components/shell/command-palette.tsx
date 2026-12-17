@@ -61,7 +61,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
-  const { listRef, compactHint } = usePickerList(activeIndex, query, 32);
+  const { listRef, compactHint, canActivateOption } = usePickerList(activeIndex, query, 32);
 
   const classification = useMemo(() => classifyQuery(query), [query]);
 
@@ -119,6 +119,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
       setActiveIndex((index) => (index - 1 + items.length) % items.length);
     } else if (event.key === "Enter") {
       event.preventDefault();
+      if (event.repeat || !canActivateOption()) return;
       const item = items[activeIndex];
       if (item) select(item);
     }

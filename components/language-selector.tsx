@@ -169,7 +169,7 @@ export function LanguageSelector({ onLocaleSelected }: LanguageSelectorProps) {
   const activeLocale = matches.includes(highlightedLocale)
     ? highlightedLocale
     : matches[0];
-  const { listRef, compactHint } = usePickerList(activeLocale, query, 20);
+  const { listRef, compactHint, canActivateOption } = usePickerList(activeLocale, query, 20);
 
   useEffect(() => {
     if (!open) return;
@@ -205,6 +205,7 @@ export function LanguageSelector({ onLocaleSelected }: LanguageSelectorProps) {
       moveHighlight(-1);
     } else if (event.key === "Enter") {
       event.preventDefault();
+      if (event.repeat || !canActivateOption()) return;
       selectLocale(activeLocale);
     }
   }

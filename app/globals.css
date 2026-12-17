@@ -555,6 +555,25 @@ body:has(> .tool-overlay[role='dialog'][data-state='closed']) .app-shell {
   }
 }
 
+/* Icon-only controls must share the mobile bar even when text grows. A rem
+ * media breakpoint alone does not track the page's computed root font size. */
+.app-mobile-nav button {
+  max-width: 44px;
+  max-height: 44px;
+}
+
+.app-mobile-nav button svg {
+  max-width: 24px;
+  max-height: 24px;
+}
+
+@media (pointer: coarse) {
+  .app-mobile-nav button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
 /* The same label needs the same space at large browser text sizes, even on
  * a wide phone. Only the icon controls have a fixed footprint. */
 @media (max-width: 20rem), (max-height: 24rem) {
@@ -593,7 +612,6 @@ body:has(> .tool-overlay[role='dialog'][data-state='closed']) .app-shell {
     height: 75%;
   }
 
-  .app-mobile-nav button svg,
   .app-picker-search svg,
   .app-nav-sheet > [data-slot='sheet-close'] svg {
     max-width: 24px;
