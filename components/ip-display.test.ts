@@ -72,8 +72,11 @@ describe("IpDisplay server-known addresses", () => {
     const text = html.replaceAll("<wbr/>", "");
     expect(text).toContain("203.0.113.9");
     expect(text).toContain("2001:db8::9");
-    expect(html).toContain(`aria-label="${t.copyIpLabel}: IPv4"`);
-    expect(html).toContain(`aria-label="${t.copyIpLabel}: IPv6"`);
+    const addressGroups = Array.from(text.matchAll(/<div class="app-ip-value-row [^"]*"><span[^>]*>([^<]+)<\/span><button[^>]*aria-label="([^"]+)"/g));
+    expect(addressGroups.map(([, address, label]) => [address, label])).toEqual([
+      ["203.0.113.9", `${t.copyIpLabel}: IPv4`],
+      ["2001:db8::9", `${t.copyIpLabel}: IPv6`],
+    ]);
     expect(html).toContain('aria-busy="true"');
   });
 

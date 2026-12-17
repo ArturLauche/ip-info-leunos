@@ -252,7 +252,7 @@ function AddressRow({
         IPv{version}
       </span>
       {ip ? (
-        <div className="app-ip-value-row contents">
+        <div className="app-ip-value-row flex min-w-0 max-w-full items-center gap-1">
           <span
             translate="no"
             className={
