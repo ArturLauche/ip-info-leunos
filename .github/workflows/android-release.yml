@@ -429,8 +429,8 @@ jobs:
             const asset = release.assets.find((candidate) => candidate.name === name);
             if (!asset || asset.state !== 'uploaded' || asset.size !== size) throw new Error(`Draft asset ${name} is missing, not uploaded, or has the wrong size.`);
             const expectedUrl = `https://github.com/${REPOSITORY}/releases/download/${TAG}/${name}`;
-            if (asset.browser_download_url !== expectedUrl) throw new Error(`Draft asset ${name} has an unexpected public download URL.`);
-            urls[name] = asset.browser_download_url;
+            // GitHub may use an opaque untagged URL while the release is a draft.
+            urls[name] = expectedUrl;
           }
           await writeFile(path.join(process.env.RUNNER_TEMP, 'android-public-asset-urls.json'), `${JSON.stringify(urls, null, 2)}\n`);
           NODE
@@ -470,6 +470,16 @@ jobs:
           const release = JSON.parse(await readFile(process.env.RELEASE_JSON, 'utf8'));
           if (release.tag_name !== process.env.TAG || release.name !== process.env.RELEASE_TITLE || release.draft !== false || release.prerelease !== false) {
             throw new Error('Published Android release is not public, stable, or tagged as expected.');
+          }
+          const { APK_NAME, CHECKSUM_NAME, REPOSITORY, TAG } = process.env;
+          const names = [APK_NAME, CHECKSUM_NAME, 'android-update.json'];
+          if (release.assets.length !== names.length) throw new Error('Published release does not contain exactly the three contract assets.');
+          for (const name of names) {
+            const asset = release.assets.find((candidate) => candidate.name === name);
+            const expectedUrl = `https://github.com/${REPOSITORY}/releases/download/${TAG}/${name}`;
+            if (!asset || asset.state !== 'uploaded' || asset.browser_download_url !== expectedUrl) {
+              throw new Error(`Published asset ${name} is missing, not uploaded, or has an unexpected public download URL.`);
+            }
           }
           NODE
             curl --fail --location --silent --show-error --retry 5 --retry-all-errors --retry-delay 2 --connect-timeout 15 --max-time 1200 --proto '=https' --proto-redir '=https' "$APK_URL" --output "$PUBLIC_DIR/$APK_NAME" || return 1
