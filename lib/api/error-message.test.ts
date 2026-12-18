@@ -17,4 +17,9 @@ describe("isRetryableLookupError", () => {
     expect(isRetryableLookupError(null)).toBe(false);
     expect(isRetryableLookupError(undefined)).toBe(false);
   });
+
+  it("never offers a retry for an abort or timeout signal", () => {
+    expect(isRetryableLookupError(new DOMException("aborted", "AbortError"))).toBe(false);
+    expect(isRetryableLookupError(new DOMException("timed out", "TimeoutError"))).toBe(false);
+  });
 });

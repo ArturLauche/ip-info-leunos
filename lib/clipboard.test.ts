@@ -62,6 +62,25 @@ describe("writeClipboardText", () => {
     await expect(writeClipboardText("x", {})).rejects.toThrow();
   });
 
+  it("restores focus after a failed selection copy", async () => {
+    const { doc, field, previous } = createDocument(false);
+
+    await expect(writeClipboardText("x", { document: doc })).rejects.toThrow();
+    expect(field.remove).toHaveBeenCalled();
+    expect(previous.focus).toHaveBeenCalled();
+  });
+
+  it("cleans up and restores focus when execCommand throws", async () => {
+    const { doc, field, previous, raw } = createDocument(true);
+    raw.execCommand = vi.fn(() => {
+      throw new Error("denied");
+    });
+
+    await expect(writeClipboardText("x", { document: doc })).rejects.toThrow("denied");
+    expect(field.remove).toHaveBeenCalled();
+    expect(previous.focus).toHaveBeenCalled();
+  });
+
   it("re-throws the original API error when there is no document to fall back to", async () => {
     const failure = new Error("denied");
     const writeText = vi.fn(async () => {
