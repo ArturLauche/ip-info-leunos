@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createToolQueryTracker } from "@/lib/tool-query-tracker";
 
 /**
@@ -29,13 +29,20 @@ export function useToolUrlEcho(initialValue = "") {
 export function useToolQuery(initialQuery = "") {
   const { key, markSubmitted, observe } = useToolUrlEcho(initialQuery);
   const [querySync, setQuerySync] = useState({ query: key, revision: 0 });
+  // Set to the token an external navigation is about to replace, within the
+  // same commit that classified it. querySync only catches up on the next
+  // render, so consumers use this to defer work (notably a locale refresh)
+  // until the pending navigation has landed instead of acting on a stale
+  // token. Local echoes never set it: their key divergence is permanent.
+  const pendingSyncRef = useRef<typeof querySync | null>(null);
 
   useEffect(() => {
     if (observe(key) !== "external") return;
+    pendingSyncRef.current = querySync;
     // A revision also resets a local draft when navigation returns to the same
     // value we last synchronized (e.g. clearing a self-submitted deep link).
     setQuerySync((previous) => ({ query: key, revision: previous.revision + 1 }));
-  }, [key, observe]);
+  }, [key, observe, querySync]);
 
-  return { querySync, markSubmitted };
+  return { querySync, markSubmitted, pendingSyncRef };
 }
