@@ -121,11 +121,14 @@ export function useToolLookup<T>(options: ToolLookupOptions) {
   // One effect for both triggers. Running them separately made a commit that
   // changed the deep link and the locale start the same lookup twice.
   useEffect(() => {
-    // An external URL change classified earlier in this same commit flush has
-    // not landed in querySync yet (the sync effect only schedules the state
-    // update). Defer so the pending navigation wins over a locale refresh
-    // instead of re-fetching the outgoing query; the sync's own commit
-    // re-runs this effect with the fresh token.
+    // Defer while an external URL change classified earlier in this same
+    // commit flush has not landed in querySync yet, so the pending navigation
+    // wins over a locale refresh instead of re-fetching the outgoing query.
+    // This relies on useToolQuery being called above: its sync effect is
+    // registered earlier in this component, so it runs first in the flush and
+    // sets pendingSyncRef before this effect reads it. The sync's own commit
+    // then re-runs this effect with a new querySync object that no longer
+    // matches the marker, which is cleared below before planning.
     if (pendingSyncRef.current === querySync) return;
     pendingSyncRef.current = null;
 

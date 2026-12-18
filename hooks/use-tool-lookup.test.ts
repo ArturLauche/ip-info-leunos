@@ -1,4 +1,4 @@
-import { createElement, useEffect } from "react";
+import { createElement, StrictMode, useEffect } from "react";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -171,6 +171,18 @@ describe("useToolLookup URL/locale synchronization", () => {
     expect(fetchCalls).toEqual([apiUrl(IP_A, "en"), apiUrl(IP_A, "de")]);
   });
 
+  it("fetches the new query once on a plain key-only external navigation", async () => {
+    const renderer = await mount({ initialQuery: IP_A, locale: "en" });
+    expect(fetchCalls).toEqual([apiUrl(IP_A, "en")]);
+
+    // Only the query changes, so the combined effect does not run in the
+    // classifying commit; the deferred sync must still land and start exactly
+    // one lookup (guards against over-deferral).
+    await update(renderer, { initialQuery: IP_B, locale: "en" });
+
+    expect(fetchCalls).toEqual([apiUrl(IP_A, "en"), apiUrl(IP_B, "en")]);
+  });
+
   it("ignores a local submission's URL echo and refreshes the submitted query on a later locale change", async () => {
     const renderer = await mount({ initialQuery: IP_A, locale: "en" });
 
@@ -204,6 +216,43 @@ describe("useToolLookup URL/locale synchronization", () => {
     await update(renderer, { initialQuery: IP_A, locale: "en" });
 
     expect(fetchCalls).toEqual([apiUrl(IP_A, "en"), apiUrl(IP_B, "en"), apiUrl(IP_A, "en")]);
+  });
+
+  it("keeps the mount and race behavior under Strict Mode effect replay", async () => {
+    // Strict Mode replays effects on mount. The initial key classifies as
+    // "unchanged", so the deferral marker is never set on mount and the deep
+    // link still starts; updates are not replayed, so the race fix must hold
+    // there as well.
+    let renderer!: ReactTestRenderer;
+    await act(async () => {
+      renderer = create(
+        createElement(
+          StrictMode,
+          null,
+          createElement(Harness, { initialQuery: IP_A, locale: "en" }),
+        ),
+      );
+      await flush();
+    });
+    renderers.push(renderer);
+
+    expect(fetchCalls.length).toBeGreaterThanOrEqual(1);
+    expect(fetchCalls.every((url) => url === apiUrl(IP_A, "en"))).toBe(true);
+    expect(latest?.result).toEqual({ ip: IP_A });
+
+    const afterMount = fetchCalls.length;
+    await act(async () => {
+      renderer.update(
+        createElement(
+          StrictMode,
+          null,
+          createElement(Harness, { initialQuery: IP_B, locale: "de" }),
+        ),
+      );
+      await flush();
+    });
+
+    expect(fetchCalls.slice(afterMount)).toEqual([apiUrl(IP_B, "de")]);
   });
 
   it("cancel aborts the in-flight request and clears the view", async () => {
