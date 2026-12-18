@@ -40,7 +40,14 @@ export async function notify(
   isCurrent?: () => boolean,
 ): Promise<void> {
   for (const request of mountRequests) request();
-  const [{ toast }] = await Promise.all([import("sonner"), mounted]);
+  let toast: (typeof import("sonner"))["toast"];
+  try {
+    [{ toast }] = await Promise.all([import("sonner"), mounted]);
+  } catch {
+    // A failed chunk load must not turn a copy action into an unhandled
+    // rejection; the action itself already succeeded or failed visibly.
+    return;
+  }
   if (isCurrent && !isCurrent()) return;
   toast[kind](message);
 }

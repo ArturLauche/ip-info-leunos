@@ -4,6 +4,13 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { readApiResponse } from "@/lib/api/client";
 import { isRetryableLookupError } from "@/lib/api/error-message";
+import {
+  LookupController,
+  planLookupEffect,
+  retryQueryFor,
+  type LookupEffectMemory,
+  type LookupState,
+} from "@/lib/lookup-controller";
 import { fetchWithRetry } from "@/lib/network/retry";
 import { useToolQuery } from "@/hooks/use-tool-query";
 
@@ -40,7 +47,8 @@ interface ToolLookupOptions {
  *
  * Errors are stored raw (never as pre-rendered strings) and mapped through
  * `mapError` during render, so the message always reflects the current
- * `t`/locale of the owning checker.
+ * `t`/locale of the owning checker. The async lifecycle lives in
+ * `LookupController`; this hook binds it to React state and effects.
  */
 export function useToolLookup<T>(options: ToolLookupOptions) {
   const router = useRouter();
@@ -48,159 +56,109 @@ export function useToolLookup<T>(options: ToolLookupOptions) {
   // A deep link fetches as soon as it mounts, so the server HTML and first
   // client render already show the pending state instead of a flash of the
   // empty state.
-  const [loading, setLoading] = useState(() => Boolean(options.initialQuery?.trim()));
-  // `query` is set for lookup failures (retryable), not for client-side errors.
-  const [thrownError, setThrownError] = useState<{ value: unknown; query?: string } | null>(null);
-  const [result, setResult] = useState<T | null>(null);
-  const requestSeq = useRef(0);
-  const abortRef = useRef<AbortController | null>(null);
-  // The query whose result/error/loading state is currently shown. It differs
-  // from querySync.query after a local submission (whose URL echo is ignored),
-  // so refreshes and retries must use this, not the deep link.
-  const activeQuery = useRef<string | null>(null);
+  const initialLoading = Boolean(options.initialQuery?.trim());
+  const [state, setState] = useState<LookupState<T>>(() => ({
+    loading: initialLoading,
+    error: null,
+    result: null,
+  }));
   const { querySync, markSubmitted } = useToolQuery(options.initialQuery);
 
+  // Latest render-scoped callbacks, read by the long-lived controller.
   const optionsRef = useRef(options);
+  const routerRef = useRef(router);
   useEffect(() => {
     optionsRef.current = options;
+    routerRef.current = router;
   });
+
+  // Created lazily from effects and handlers (never during render). It reads
+  // the latest api/URL callbacks through the refs above.
+  const controllerRef = useRef<LookupController<T> | null>(null);
+  const controller = useCallback(() => {
+    if (controllerRef.current === null) {
+      controllerRef.current = new LookupController<T>({
+        execute: (query, signal) =>
+          fetchWithRetry(
+            optionsRef.current.buildApiUrl(query),
+            { signal },
+            {
+              signal,
+              // Loading stays visible during the backoff, so keep the budget
+              // short: 1s and 2s between at most three attempts.
+              maxAttempts: 3,
+              maxRetryAfterMs: 5_000,
+            },
+          ).then((response) => readApiResponse<T>(response)),
+        onChange: setState,
+        onStart: () => optionsRef.current.onStart?.(),
+        buildHref: (query) => optionsRef.current.buildHref?.(query) ?? null,
+        isCrossPath: (href) =>
+          new URL(href, window.location.href).pathname !== window.location.pathname,
+        navigate: (href) => routerRef.current.replace(href, { scroll: false }),
+        markSubmitted,
+        initialLoading,
+      });
+    }
+    return controllerRef.current;
+  }, [markSubmitted, initialLoading]);
 
   // Derived, not state: re-mapping on every render keeps the message in the
   // language currently shown on screen (a stored string would go stale when
   // router.refresh() swaps the locale while an error is visible).
-  const error = thrownError ? options.mapError(thrownError.value) : null;
+  const error = state.error ? options.mapError(state.error.value) : null;
 
-  // Abort any in-flight lookup when the checker unmounts so superseded
-  // navigations don't waste server egress after the UI is gone.
+  // Invalidate in-flight work on unmount (and on React Strict Mode's effect
+  // replay): a late response must not update state or waste server egress.
+  const memoryRef = useRef<LookupEffectMemory | null>(null);
   useEffect(() => {
     return () => {
-      requestSeq.current += 1;
-      abortRef.current?.abort();
+      memoryRef.current = null;
+      controllerRef.current?.invalidate();
     };
   }, []);
 
-  const run = useCallback(
-    async (query: string, updateUrl = true) => {
-      const trimmed = query.trim();
-      if (!trimmed) return;
-
-      const { buildApiUrl, buildHref, onStart } = optionsRef.current;
-      const href = updateUrl ? buildHref?.(trimmed) : null;
-      if (href && new URL(href, window.location.href).pathname !== window.location.pathname) {
-        // A pathname change mounts a new checker (notably /asn → /asn/AS…).
-        // Let that destination own the request instead of starting one here
-        // that will immediately be aborted and repeated after navigation.
-        router.replace(href, { scroll: false });
-        return;
-      }
-      // Supersede the previous lookup: abort its fetch (saves egress) and
-      // bump the sequence guard so a late response can never overwrite this one.
-      abortRef.current?.abort();
-      const controller = new AbortController();
-      abortRef.current = controller;
-      activeQuery.current = trimmed;
-      const seq = ++requestSeq.current;
-      setLoading(true);
-      setThrownError(null);
-      setResult(null);
-      onStart?.();
-
-      try {
-        if (href) {
-          markSubmitted(trimmed);
-          router.replace(href, { scroll: false });
-        }
-        const response = await fetchWithRetry(
-          buildApiUrl(trimmed),
-          { signal: controller.signal },
-          {
-            signal: controller.signal,
-            // Loading stays visible during the backoff, so keep the budget
-            // short: 1s and 2s between at most three attempts.
-            maxAttempts: 3,
-            maxRetryAfterMs: 5_000,
-          },
-        );
-        const data = await readApiResponse<T>(response);
-        if (!controller.signal.aborted && seq === requestSeq.current) setResult(data);
-      } catch (lookupError) {
-        // An abort is always superseded by a newer run (or unmount): never
-        // surface it as an error state.
-        if (controller.signal.aborted) return;
-        if (seq === requestSeq.current) setThrownError({ value: lookupError, query: trimmed });
-      } finally {
-        if (seq === requestSeq.current) setLoading(false);
-      }
-    },
-    [router, markSubmitted],
-  );
-
-  const cancel = useCallback(() => {
-    activeQuery.current = null;
-    requestSeq.current += 1;
-    abortRef.current?.abort();
-    setLoading(false);
-    setThrownError(null);
-    setResult(null);
-  }, []);
-
-  /**
-   * Surfaces a raw error (e.g. client-side validation) without running a
-   * lookup. The value is mapped through the current `mapError` on render, so
-   * it too follows locale switches.
-   */
-  const showError = useCallback((value: unknown) => {
-    activeQuery.current = null;
-    abortRef.current?.abort();
-    requestSeq.current += 1;
-    setLoading(false);
-    setResult(null);
-    setThrownError({ value });
-  }, []);
-
+  // One effect for both triggers. Running them separately made a commit that
+  // changed the deep link and the locale start the same lookup twice.
   useEffect(() => {
-    if (querySync.query) {
-      run(querySync.query, false);
-    } else {
-      // The deep-linked query was removed (e.g. the command palette navigating
-      // to the bare tool route): abort any in-flight lookup, invalidate its
-      // sequence guard, and clear the previously shown result/error so nothing
-      // stale lingers.
-      activeQuery.current = null;
-      abortRef.current?.abort();
-      requestSeq.current += 1;
-      setLoading(false);
-      setThrownError(null);
-      setResult(null);
+    const lookup = controller();
+    const action = planLookupEffect(memoryRef.current, {
+      query: querySync.query,
+      syncToken: querySync,
+      refreshKey,
+      activeQuery: lookup.activeQuery,
+    });
+    memoryRef.current = { syncToken: querySync, refreshKey };
+
+    switch (action.type) {
+      case "start":
+      case "refresh":
+        void lookup.run(action.query, { syncUrl: false });
+        break;
+      case "clear":
+        lookup.cancel();
+        break;
+      case "none":
+        break;
     }
-  }, [querySync, run]);
+  }, [querySync, refreshKey, controller]);
 
-  // refreshKey (a locale for language-sensitive tools) re-runs the query that
-  // is on screen; router.refresh() alone keeps the client result mounted. It
-  // must not fall back to the deep link: after a local submission that would
-  // swap in the original URL's result, and without one it would clear the view.
-  const lastRefreshKey = useRef(refreshKey);
-  useEffect(() => {
-    if (lastRefreshKey.current === refreshKey) return;
-    lastRefreshKey.current = refreshKey;
-    if (activeQuery.current) run(activeQuery.current, false);
-  }, [refreshKey, run]);
+  const run = useCallback(
+    (query: string, updateUrl = true) => controller().run(query, { syncUrl: updateUrl }),
+    [controller],
+  );
+  const cancel = useCallback(() => controller().cancel(), [controller]);
+  const showError = useCallback((value: unknown) => controller().showError(value), [controller]);
 
-  const failedQuery = thrownError?.query;
-  /**
-   * Repeats a failed lookup in place, or null when repeating cannot help
-   * (validation errors, blocked targets) or nothing failed.
-   */
-  const retryQuery =
-    failedQuery && isRetryableLookupError(thrownError?.value) ? failedQuery : null;
+  const retryQuery = retryQueryFor(state, isRetryableLookupError);
   const retry = useCallback(() => {
-    if (retryQuery) run(retryQuery, false);
-  }, [retryQuery, run]);
+    if (retryQuery) void controller().run(retryQuery, { syncUrl: false });
+  }, [retryQuery, controller]);
 
   return {
-    loading,
+    loading: state.loading,
     error,
-    result,
+    result: state.result,
     run,
     retry: retryQuery ? retry : undefined,
     showError,

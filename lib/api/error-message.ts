@@ -46,5 +46,10 @@ const NON_RETRYABLE_CODES: ReadonlySet<string> = new Set([
  */
 export function isRetryableLookupError(error: unknown): boolean {
   if (error instanceof ApiClientError) return !NON_RETRYABLE_CODES.has(error.code);
+  // Aborts and timeouts represent cancellation or a caller deadline; repeating
+  // them is never useful even if one leaks to the UI.
+  if (error instanceof Error && (error.name === "AbortError" || error.name === "TimeoutError")) {
+    return false;
+  }
   return error !== null && error !== undefined;
 }

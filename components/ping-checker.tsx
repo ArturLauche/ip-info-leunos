@@ -39,6 +39,7 @@ import { Switch } from "@/components/ui/switch";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useSegmentHighlight } from "@/hooks/use-segment-highlight";
+import { useToolUrlEcho } from "@/hooks/use-tool-query";
 import { useRouter } from "next/navigation";
 import { FormEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -206,16 +207,18 @@ export function PingChecker({
       abortRef.current?.abort();
     };
   }, []);
-  // Values we last pushed into the URL ourselves via router.replace on submit.
-  // Lets the sync effect distinguish our own URL update (which must not cancel
-  // the in-flight request) from external navigation (command palette, links).
-  const selfSubmitted = useRef<string | null>(null);
   const initialHref = buildPingHref({
     mode: initialMode,
     target: initialTarget,
     port: initialPort,
     databaseType: initialDatabaseType,
   });
+  // Distinguishes our own router.replace echo from external navigation
+  // (command palette, links, history). Multiple pending submissions are
+  // tracked in order, so the echo of a superseded submission cannot cancel a
+  // newer request.
+  const { markSubmitted: markHrefSubmitted, observe: observeHref } =
+    useToolUrlEcho(initialHref);
   const { tool: t, ui, core } = useI18n();
   // Derived from the raw error on every render so the message follows locale
   // switches made while it is on screen (same pattern as useToolLookup).
@@ -245,12 +248,9 @@ export function PingChecker({
   // in-flight request and clear stale output so an old result can't linger or
   // land after the target changed.
   useEffect(() => {
-    const self = selfSubmitted.current;
-    selfSubmitted.current = null;
-    if (self === initialHref) {
-      // This prop change is the echo of our own submit — keep the request alive.
-      return;
-    }
+    // The prop change is the echo of our own submit (or the initial render):
+    // keep the request alive.
+    if (observeHref(initialHref) !== "external") return;
 
     // External navigation: abort the obsolete request before invalidating
     // its sequence guard so it stops consuming server time after discard.
@@ -268,7 +268,7 @@ export function PingChecker({
     setLoading(false);
     setThrownError(null);
     setResult(null);
-  }, [initialTarget, initialPort, initialMode, initialDatabaseType, initialHref, commitDestination]);
+  }, [initialTarget, initialPort, initialMode, initialDatabaseType, initialHref, commitDestination, observeHref]);
 
   const modeLabels: Record<PingMode, string> = {
     tcp: "TCP",
@@ -339,8 +339,7 @@ export function PingChecker({
     setShowDetails(false);
 
     const href = buildPingHref({ mode, target, port, databaseType });
-    // A replacement with the same props cannot produce a sync effect.
-    selfSubmitted.current = href === initialHref ? null : href;
+    markHrefSubmitted(href);
     router.replace(href, { scroll: false });
 
     try {

@@ -386,7 +386,13 @@ function IpDisplayContent({
   }, [targetIp, locale, retryNonce]);
 
   useEffect(() => {
-    if (targetIp) return;
+    if (targetIp) {
+      // The IPv6 discovery belongs to the visitor view only; clear its state
+      // so it cannot stay pending if the same component later shows a target.
+      setIpv6Loading(false);
+      setClientIpv6(null);
+      return;
+    }
 
     // Aborting on unmount stops third-party requests after navigation.
     const controller = new AbortController();
