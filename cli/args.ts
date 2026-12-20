@@ -34,7 +34,7 @@ const KNOWN_GLOBAL_FLAGS: ReadonlySet<string> = new Set([
 ]);
 
 /** Flags that consume the next argv entry as their value. */
-const VALUE_FLAGS: ReadonlySet<string> = new Set(["--base-url", "--timeout"]);
+const PING_FLAGS = new Set(["--port", "--mode", "--probe-timeout"]);
 
 /**
  * Validates a base URL: must be HTTP or HTTPS with no embedded credentials.
@@ -45,7 +45,7 @@ export function validateBaseUrl(raw: string): string {
   try {
     url = new URL(raw);
   } catch {
-    throw new UsageError(`Invalid --base-url: "${raw}" is not a valid URL.`);
+    throw new UsageError(`Invalid --base-url: expected an HTTP or HTTPS URL.`);
   }
 
   if (url.protocol !== "http:" && url.protocol !== "https:") {
@@ -99,6 +99,9 @@ export function parseArgs(argv: string[]): ParsedArgs {
       const inlineValue = eqIndex === -1 ? null : arg.slice(eqIndex + 1);
 
       if (KNOWN_GLOBAL_FLAGS.has(flagName)) {
+        if (inlineValue !== null && flagName !== "--base-url" && flagName !== "--timeout") {
+          throw new UsageError(`${flagName} does not take a value.`);
+        }
         switch (flagName) {
           case "--base-url": {
             const raw = inlineValue ?? argv[++i];
@@ -129,19 +132,10 @@ export function parseArgs(argv: string[]): ParsedArgs {
         continue;
       }
 
-      // Command-specific flag: stored for the command to interpret.
-      if (VALUE_FLAGS.has(flagName)) {
-        // Already handled above; unreachable but keeps the type narrow.
-        continue;
-      }
-
-      if (inlineValue !== null) {
-        flags.set(flagName, inlineValue);
-      } else if (i + 1 < argv.length && !argv[i + 1].startsWith("--")) {
-        flags.set(flagName, argv[++i]);
-      } else {
-        flags.set(flagName, "");
-      }
+      if (!PING_FLAGS.has(flagName)) throw new UsageError(`Unknown option: ${flagName}`);
+      const value = inlineValue ?? argv[++i];
+      if (!value || value.startsWith("--")) throw new UsageError(`${flagName} requires a value.`);
+      flags.set(flagName, value);
       continue;
     }
 
@@ -156,8 +150,9 @@ export function parseArgs(argv: string[]): ParsedArgs {
     }
   }
 
-  // Re-validate base URL if it was set via the default path.
-  globals.baseUrl = validateBaseUrl(globals.baseUrl);
+  if (flags.size && command !== "ping") {
+    throw new UsageError(`${flags.keys().next().value} is only available for ping.`);
+  }
 
   return { globals, command, positionals, flags };
 }

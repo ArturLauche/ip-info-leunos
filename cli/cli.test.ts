@@ -606,3 +606,68 @@ describe("apiErrorCodeLabel", () => {
     expect(apiErrorCodeLabel("custom_code")).toBe("custom_code");
   });
 });
+
+describe("terminal summaries", () => {
+  it("keeps meaningful false and zero values and hides absent fields", () => {
+    const output = formatResult({ ipv4: "8.8.8.8", proxy: false, ipv6: null }, "ip", "dns.google");
+    expect(output).toContain("IP  dns.google");
+    expect(output).toMatch(/Proxy signal +no/);
+    expect(output).not.toContain("IPv6");
+    expect(output).not.toContain("\x1b");
+    expect(formatResult({ score: 0 }, "reputation")).toContain("0/100");
+  });
+
+  it("uses zone notation for DNS and retains partial failures", () => {
+    const output = formatResult({
+      records: [
+        { type: "MX", value: { exchange: "", priority: 0 } },
+        { type: "TXT", value: ["one", "two"] },
+      ],
+      recordErrors: [{ type: "AAAA", error: "ETIMEOUT" }],
+    }, "dns");
+    expect(output).toMatch(/MX +0 \./);
+    expect(output).toContain("onetwo");
+    expect(output).toMatch(/AAAA +ETIMEOUT/);
+  });
+
+  it("keeps warnings and source information without dumping raw records", () => {
+    expect(formatResult({ warnings: ["Limited results"] }, "asn")).toContain("Limited results");
+    const result = formatResult({ server: "rdap.org", raw: "long record", summary: { created: "1992" } }, "whois");
+    expect(result).toContain("1992");
+    expect(result).not.toContain("long record");
+    expect(formatResult({ reachable: false }, "cdn")).toContain("unreachable");
+  });
+
+  it("distinguishes partial checks and unsuccessful probes", () => {
+    for (const messageKey of ["udp_sent", "eb_no_http"]) {
+      expect(formatResult({ ok: true, messageKey }, "ping")).toContain("No response");
+    }
+    const result = formatResult({ ok: false, latencyMs: 0 }, "ping", "example.com", true);
+    expect(result).toContain("Failed");
+    expect(result).toContain("0 ms");
+    expect(result).toContain("\x1b[");
+  });
+
+  it("wraps long messages and removes terminal controls only from human output", () => {
+    const data = { message: "\x1b[31mfirst line\nsecond line\x1b[0m" };
+    const result = formatResult(data, "ping", "test", false, 24);
+    expect(result).toMatch(/first line\n +second line/);
+    expect(result).not.toContain("\x1b");
+    expect(JSON.parse(formatJsonResult(data))).toEqual(data);
+  });
+
+  it("shows relevant options and runnable examples for each command", () => {
+    for (const command of COMMANDS) {
+      const text = buildHelpText("1", command);
+      expect(text).toContain(command.usage);
+      expect(text.includes("--probe-timeout")).toBe(command.name === "ping");
+      expect(() => command.buildRequest(parseArgs([command.name, ...command.example.split(" ")]))).not.toThrow();
+    }
+  });
+
+  it("rejects typos, misplaced flags and missing option values", () => {
+    for (const args of [["dns", "--jsno"], ["ip", "--port", "443"], ["ping", "--mode"], ["--json=no"]]) {
+      expect(() => parseArgs(args)).toThrow(UsageError);
+    }
+  });
+});

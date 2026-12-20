@@ -184,14 +184,28 @@ pnpm cli cdn example.com
 pnpm cli ping example.com --port 443
 pnpm cli ping example.com --port 53 --mode udp
 pnpm cli reputation 8.8.8.8
-pnpm cli dns example.com --base-url https://your-deployment.example --json
+pnpm cli ping --help
+pnpm -s cli dns example.com --base-url https://your-deployment.example --json
 ```
 
 ### Output behavior
 
-- Default output is human-readable: pretty-printed JSON for complex payloads, plain text for primitives.
-- With `--json`, stdout contains only valid JSON — no logs, decorations, or additional text. Errors and diagnostics always go to stderr.
-- Successful `{ ok: true, data }` envelopes are unwrapped; only the `data` payload is printed.
+The default view shows a summary for each command. For example, a TCP check might print the following result.
+
+```text
+  PING  example.com
+
+  Result     Passed
+  Mode       TCP
+  Port       443
+  Remote IP  172.66.147.243
+  Latency    39 ms
+  Details    TCP connection established.
+```
+
+- Run `pnpm cli <command> --help` for syntax and examples. Use `pnpm -s cli` to hide pnpm’s script banner. The CLI disables color when output is redirected or `NO_COLOR` is set.
+- For scripts, use `pnpm -s cli ip 8.8.8.8 --json`. The `-s` flag keeps pnpm’s own logs out of stdout. The CLI writes the complete unwrapped payload, including details omitted from summaries, and sends errors to stderr.
+- A completed ping can report a failed probe or no response. Exit code 0 means the API request succeeded. Inspect the result to determine reachability.
 
 ### Exit codes
 

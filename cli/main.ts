@@ -12,7 +12,7 @@ import { dirname, join } from "node:path";
 import { parseArgs } from "./args.ts";
 import { findCommand } from "./commands.ts";
 import { executeRequest } from "./http.ts";
-import { buildHelpText, formatJsonResult, formatResult } from "./output.ts";
+import { buildHelpText, formatJsonResult, formatResult, plain } from "./output.ts";
 import { classifyError, EXIT_OK, UsageError } from "./errors.ts";
 
 const CLI_VERSION = JSON.parse(
@@ -20,6 +20,10 @@ const CLI_VERSION = JSON.parse(
 ).version as string;
 
 export async function run(argv: string[]): Promise<number> {
+  const color = Boolean(
+    process.stdout.isTTY && process.stdout.hasColors() && !process.env.NO_COLOR && process.env.TERM !== "dumb",
+  );
+  let help = "pnpm cli --help";
   try {
     const args = parseArgs(argv);
 
@@ -28,22 +32,18 @@ export async function run(argv: string[]): Promise<number> {
       return EXIT_OK;
     }
 
-    if (args.globals.help || args.command === null) {
-      if (args.command === null && !args.globals.help) {
-        process.stderr.write(buildHelpText(CLI_VERSION) + "\n");
-        return 2;
-      }
-      process.stdout.write(buildHelpText(CLI_VERSION) + "\n");
+    const command = args.command ? findCommand(args.command) : undefined;
+    if (args.command && !command) throw new UsageError(`Unknown command: "${args.command}".`);
+    if (args.globals.help) {
+      process.stdout.write(buildHelpText(CLI_VERSION, command, color) + "\n");
       return EXIT_OK;
     }
-
-    const command = findCommand(args.command);
     if (!command) {
-      throw new UsageError(
-        `Unknown command: "${args.command}". Run with --help to list commands.`,
-      );
+      process.stderr.write(buildHelpText(CLI_VERSION) + "\n");
+      return 2;
     }
 
+    help = `pnpm cli ${command.name} --help`;
     const request = command.buildRequest(args);
     const result = await executeRequest(
       args.globals.baseUrl,
@@ -53,12 +53,13 @@ export async function run(argv: string[]): Promise<number> {
 
     const output = args.globals.json
       ? formatJsonResult(result.data)
-      : formatResult(result.data);
+      : formatResult(result.data, command.name, args.positionals[0], color, process.stdout.columns || 80);
     process.stdout.write(output + "\n");
     return EXIT_OK;
   } catch (error) {
     const { message, exitCode } = classifyError(error);
-    process.stderr.write(message + "\n");
+    const hint = error instanceof UsageError ? `\n  Try ${help}` : "";
+    process.stderr.write(`  ${plain(message)}${hint}\n`);
     return exitCode;
   }
 }

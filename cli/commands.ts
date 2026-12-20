@@ -24,6 +24,7 @@ export interface HttpRequest {
 export interface CommandSpec {
   readonly name: string;
   readonly summary: string;
+  readonly example: string;
   readonly usage: string;
   buildRequest: (args: ParsedArgs) => HttpRequest;
 }
@@ -92,7 +93,8 @@ function buildPingRequest(args: ParsedArgs): HttpRequest {
 export const COMMANDS: readonly CommandSpec[] = [
   {
     name: "ip",
-    summary: "Look up public IP metadata (geo, ISP, proxy and connection hints).",
+    example: "8.8.8.8",
+    summary: "Location, network and connection signals",
     usage: "ip <ip-or-domain>",
     buildRequest: (args) => {
       const target = requireTarget(args);
@@ -106,7 +108,8 @@ export const COMMANDS: readonly CommandSpec[] = [
   },
   {
     name: "dns",
-    summary: "Resolve DNS records (A, AAAA, CNAME, MX, NS, TXT, SOA, SRV, CAA, PTR).",
+    example: "example.com",
+    summary: "DNS records and lookup errors",
     usage: "dns <domain-or-ip>",
     buildRequest: (args) => {
       const target = requireTarget(args);
@@ -120,7 +123,8 @@ export const COMMANDS: readonly CommandSpec[] = [
   },
   {
     name: "whois",
-    summary: "Query WHOIS/RDAP registration data for a domain or IP.",
+    example: "example.com",
+    summary: "Domain or IP registration",
     usage: "whois <domain-or-ip>",
     buildRequest: (args) => {
       const target = requireTarget(args);
@@ -134,7 +138,8 @@ export const COMMANDS: readonly CommandSpec[] = [
   },
   {
     name: "asn",
-    summary: "Look up an ASN profile (holder, prefixes, peering, routing).",
+    example: "AS8881",
+    summary: "Network holder, prefixes and peers",
     usage: "asn <asn>",
     buildRequest: (args) => {
       const raw = requireTarget(args);
@@ -156,7 +161,8 @@ export const COMMANDS: readonly CommandSpec[] = [
   },
   {
     name: "cdn",
-    summary: "Detect CDN and edge-provider signals for a public URL or domain.",
+    example: "example.com",
+    summary: "CDN provider and detection signals",
     usage: "cdn <url-or-domain>",
     buildRequest: (args) => {
       const target = requireTarget(args);
@@ -170,13 +176,15 @@ export const COMMANDS: readonly CommandSpec[] = [
   },
   {
     name: "ping",
-    summary: "Run a bounded TCP, UDP, or HTTP endpoint reachability check.",
+    example: "example.com --port 443",
+    summary: "TCP, UDP or HTTP check (requires --port)",
     usage: "ping <host> --port <port> [--mode tcp|udp|eb] [--probe-timeout <ms>]",
     buildRequest: buildPingRequest,
   },
   {
     name: "reputation",
-    summary: "Check IP reputation across blocklists and threat feeds.",
+    example: "8.8.8.8",
+    summary: "Risk score and source coverage",
     usage: "reputation <ip>",
     buildRequest: (args) => {
       const target = requireTarget(args);
