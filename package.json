@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "icons": "node scripts/generate-icons.mjs",
     "test": "vitest run",
-    "typecheck": "next typegen && tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit",
+    "cli": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON cli/main.ts"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.3.1",
