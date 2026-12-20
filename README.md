@@ -126,6 +126,102 @@ Browser checks cover lookup cancellation/races, request counts, navigation/histo
 
 See [the codebase audit](docs/codebase-audit.md) for the implementation plan, findings, measurements, and remaining deployment decisions.
 
+## CLI
+
+A thin command-line client for the HTTP API is included. It runs on Node 24 built-in type stripping — no extra dependencies, no build step.
+
+### Prerequisites
+
+- Node 24 LTS (matching the repository `engines` field)
+- A running ip-info-leunos server (local via `pnpm dev` or `pnpm start`, or any deployed instance)
+
+### Invocation
+
+```bash
+pnpm cli <command> [target] [options]
+```
+
+The CLI defaults to `http://localhost:3000`. Use `--base-url` to target a deployed instance.
+
+### Commands
+
+| Command | API route | Description |
+| --- | --- | --- |
+| `ip <ip-or-domain>` | `GET /api/ip?ip=…` | Public IP metadata (geo, ISP, proxy hints) |
+| `dns <domain-or-ip>` | `GET /api/dns?target=…` | DNS records (A, AAAA, CNAME, MX, NS, TXT, SOA, SRV, CAA, PTR) |
+| `whois <domain-or-ip>` | `GET /api/whois?target=…` | WHOIS/RDAP registration data |
+| `asn <asn>` | `GET /api/asn/<asn>` | ASN profile (accepts `AS8881` or `8881`) |
+| `cdn <url-or-domain>` | `GET /api/cdn?target=…` | CDN and edge-provider detection |
+| `ping <host> --port <port>` | `POST /api/ping` | TCP reachability check |
+| `reputation <ip>` | `GET /api/reputation?ip=…` | IP reputation across blocklists and threat feeds |
+
+### Global options
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `--base-url <url>` | `http://localhost:3000` | Server URL. Only `http://` and `https://` without embedded credentials are accepted. |
+| `--json` | off | Write only machine-readable JSON to stdout. |
+| `--timeout <ms>` | `30000` | HTTP request deadline in milliseconds (1–300000). |
+| `--help` | — | Show usage information. |
+| `--version` | — | Print the CLI version. |
+
+### Ping options
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `--port <port>` | required | Target port (1–65535). |
+| `--mode <mode>` | `tcp` | `tcp`, `udp`, or `eb` (HTTP endpoint check). |
+| `--probe-timeout <ms>` | `3000` | Server-side probe timeout (500–10000 ms). |
+
+### Examples
+
+```bash
+pnpm cli ip 8.8.8.8
+pnpm cli dns example.com
+pnpm cli whois example.com
+pnpm cli asn AS8881
+pnpm cli cdn example.com
+pnpm cli ping example.com --port 443
+pnpm cli ping example.com --port 53 --mode udp
+pnpm cli reputation 8.8.8.8
+pnpm cli ping --help
+pnpm -s cli dns example.com --base-url https://your-deployment.example --json
+```
+
+### Output behavior
+
+The default view shows a summary for each command. For example, a TCP check might print the following result.
+
+```text
+  PING  example.com
+
+  Result     Passed
+  Mode       TCP
+  Port       443
+  Remote IP  172.66.147.243
+  Latency    39 ms
+  Details    TCP connection established.
+```
+
+- Run `pnpm cli <command> --help` for syntax and examples. Use `pnpm -s cli` to hide pnpm’s script banner. The CLI disables color when output is redirected or `NO_COLOR` is set.
+- For scripts, use `pnpm -s cli ip 8.8.8.8 --json`. The `-s` flag keeps pnpm’s own logs out of stdout. The CLI writes the complete unwrapped payload, including details omitted from summaries, and sends errors to stderr.
+- A completed ping can report a failed probe or no response. Exit code 0 means the API request succeeded. Inspect the result to determine reachability.
+
+### Exit codes
+
+| Code | Meaning |
+| --- | --- |
+| `0` | Success |
+| `1` | Network, HTTP, timeout, or API failure |
+| `2` | Command usage error (missing argument, invalid flag, bad URL) |
+
+### Limitations
+
+- The selected server enforces public target restrictions (private, loopback, link-local, and reserved ranges are blocked) and per-IP rate limits. The CLI validates command syntax locally for fast feedback, but the server remains authoritative for all security and input validation.
+- Provider API keys (`IPINFO_TOKEN`, `ABUSEIPDB_API_KEY`, etc.) remain server-side. The CLI never requires or transmits them.
+- The ping command supports `tcp`, `udp`, and `eb` modes. Database-mode probes with authentication are not exposed through the CLI to avoid passing credentials on the command line.
+- The CLI is a thin HTTP client. It does not reimplement any server-side network logic (SSRF guards, rate limiting, caching, timeouts).
+
 ## Android App
 
 `android/` contains a native Android app (Kotlin, API 29+) that shows this website in a hardened WebView and adds on-device network diagnostics and an updater for APKs published on GitHub Releases. It does not change the web app or its API. See [docs/android.md](docs/android.md) for architecture, build and test commands, and [docs/android-release.md](docs/android-release.md) for signing and the release process. Android CI only runs for changes under `android/`; releases are built from `android-v*` tags.
