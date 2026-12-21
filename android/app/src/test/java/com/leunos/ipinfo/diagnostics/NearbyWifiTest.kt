@@ -42,6 +42,30 @@ class NearbyWifiTest {
         assertEquals(2, WifiBands.channelOf(60480))
     }
 
+    @Test fun recognisesAospEnterpriseOnlyTransitionAndLegacyModes() {
+        val eap = WifiSecurity.WPA_ENTERPRISE
+        val wpa3 = WifiSecurity.WPA3_ENTERPRISE
+        val suiteB = WifiSecurity.WPA3_ENTERPRISE_192
+        fun check(caps: String, vararg expected: WifiSecurity) {
+            assertEquals(caps, expected.toList(), NearbyWifi.advertisedSecurity(caps))
+        }
+        check("[RSN-EAP/SHA256-CCMP][MFPC][MFPR]", wpa3)
+        check("[RSN-EAP/SHA1+EAP/SHA256-CCMP][MFPC]", eap, wpa3)
+        check("[RSN-EAP/SHA1-CCMP][ESS]", eap)
+        check("[RSN-EAP/SHA256-CCMP][MFPC]", eap)
+        check("[RSN-EAP/SHA1+EAP/SHA256-CCMP][MFPC][MFPR]", eap)
+        check("[RSN-EAP/SHA256-TKIP][MFPC][MFPR]", eap)
+        check("[WPA-EAP/SHA1-TKIP][RSN-EAP/SHA256-CCMP][MFPC][MFPR]", eap)
+        check("[RSN-EAP-SHA256-CCMP][MFPC][MFPR]", wpa3)
+        check("[RSN-PSK-SHA256-CCMP][ESS]", WifiSecurity.WPA_PSK)
+        check("[RSN-EAP-FILS-CCMP][ESS]", eap)
+        check("[RSN-SUITE_B_192-GCMP-256][ESS]", suiteB)
+        check("[RSN-EAP_SUITE_B_192-GCMP-256][ESS]", suiteB)
+        check("[RSN-SUITE-B-192-GCMP-256][ESS]", suiteB)
+        check("[RSN-NOTEAP/SHA256-CCMP][MFPC][MFPR]")
+        check("[VENDOR-EAP/SHA1-SUITE_B_192][MFPC][MFPR]")
+    }
+
     @Test fun updatedBroadcastDoesNotMakeEveryCachedEntryFresh() {
         val ap = ap("10:00:00:aa:bb:01", "home")
         val report = NearbyScan.Report(ScanOutcome.UPDATED, 100, 150, 5000, listOf(ap))

@@ -148,7 +148,7 @@
     <string name="security_open">Offen (keine Verschlüsselung)</string>
     <string name="security_wep">WEP (unsicher)</string>
     <string name="security_wpa_psk">WPA/WPA2 Personal</string>
-    <string name="security_wpa_enterprise">WPA/WPA2 Enterprise</string>
+    <string name="security_wpa_enterprise">Enterprise (EAP)</string>
     <string name="security_wpa3">WPA3 Personal</string>
     <string name="security_wpa3_enterprise">WPA3 Enterprise</string>
     <string name="security_owe">Enhanced Open (OWE)</string>
