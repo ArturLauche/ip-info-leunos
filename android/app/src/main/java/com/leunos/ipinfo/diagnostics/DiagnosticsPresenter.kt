@@ -22,7 +22,7 @@ import com.leunos.ipinfo.diagnostics.model.WifiStandard
 import java.text.NumberFormat
 import java.util.Date
 
-enum class NoticeAction { REQUEST_LOCATION_PERMISSION, OPEN_APP_SETTINGS, OPEN_LOCATION_SETTINGS, OPEN_PUBLIC_IP_CHECK }
+enum class NoticeAction { REQUEST_LOCATION_PERMISSION, OPEN_APP_SETTINGS, OPEN_LOCATION_SETTINGS, OPEN_PUBLIC_IP_CHECK, SCAN_NEARBY, TOGGLE_DETAILS }
 
 sealed interface DiagnosticsRow {
     val id: String
@@ -113,6 +113,7 @@ class DiagnosticsPresenter(private val context: Context) {
                 Triple(R.string.diag_notice_wifi_location_off, R.string.diag_action_open_location_settings, NoticeAction.OPEN_LOCATION_SETTINGS)
             NoticeKind.VPN_UNDERLYING_UNKNOWN -> Triple(R.string.diag_notice_vpn_unknown, null, null)
             NoticeKind.VPN_WIFI_NOTE -> Triple(R.string.diag_notice_vpn_wifi, null, null)
+            NoticeKind.NO_DEFAULT_ROUTE -> Triple(R.string.nearby_no_route, null, null)
             NoticeKind.NO_NETWORK -> Triple(R.string.diag_notice_no_network, null, null)
             NoticeKind.WIFI_PRIVACY -> Triple(R.string.diag_notice_privacy, null, null)
         }

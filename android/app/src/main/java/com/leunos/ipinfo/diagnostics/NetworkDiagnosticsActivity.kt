@@ -1,5 +1,13 @@
 package com.leunos.ipinfo.diagnostics
 
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.IntentFilter
+import android.location.LocationManager
+import android.net.wifi.WifiManager
+import androidx.core.content.ContextCompat
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.MutableStateFlow
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
@@ -35,6 +43,10 @@ class NetworkDiagnosticsActivity : BaseNativeActivity() {
     private val presenter by lazy { DiagnosticsPresenter(this) }
     private val preferences get() = (application as IpInfoApplication).graph.preferences
 
+    private val expanded = MutableStateFlow(false)
+    private val accessChanges = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) = refreshAccess()
+    }
     private val adapter = DiagnosticsAdapter(::copy, ::onNoticeAction)
     private var sections = emptyList<DiagnosticsRow.Header>()
 
@@ -43,6 +55,7 @@ class NetworkDiagnosticsActivity : BaseNativeActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        expanded.value = savedInstanceState?.getBoolean("expanded") ?: false
         binding = ActivityDiagnosticsBinding.inflate(layoutInflater)
         setContentView(binding.root)
         setUpNavigation(binding.nativeBar)
@@ -77,8 +90,10 @@ class NetworkDiagnosticsActivity : BaseNativeActivity() {
                         Snackbar.make(binding.root, R.string.diag_refreshed, Snackbar.LENGTH_SHORT).show()
                     }
                 }
-                viewModel.model.collect { model ->
-                    if (model != null) adapter.submitList(listOf(DiagnosticsRow.Intro) + presenter.rows(model)) {
+                combine(viewModel.presentation, viewModel.nearby, expanded) { state, scan, details ->
+                    state?.let { screenRows(this@NetworkDiagnosticsActivity, presenter, it.model, scan, details, it.access) }
+                }.collect { rows ->
+                    if (rows != null) adapter.submitList(rows) {
                         binding.loading.isVisible = false
                         sections = adapter.currentList.filterIsInstance<DiagnosticsRow.Header>()
                         binding.nativeBar.actionSections.isVisible = sections.size > 1
@@ -86,6 +101,26 @@ class NetworkDiagnosticsActivity : BaseNativeActivity() {
                 }
             }
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean("expanded", expanded.value) // no scan observations or identifiers
+    }
+
+    override fun onStart() {
+        super.onStart()
+        ContextCompat.registerReceiver(this, accessChanges, IntentFilter().apply {
+            addAction(LocationManager.MODE_CHANGED_ACTION)
+            addAction(WifiManager.WIFI_STATE_CHANGED_ACTION)
+        }, ContextCompat.RECEIVER_NOT_EXPORTED)
+    }
+
+    override fun onStop() {
+        unregisterReceiver(accessChanges)
+        viewModel.clearNearby()
+        adapter.submitList(emptyList())
+        super.onStop()
     }
 
     override fun onResume() {
@@ -119,6 +154,11 @@ class NetworkDiagnosticsActivity : BaseNativeActivity() {
 
     private fun onNoticeAction(action: NoticeAction) {
         when (action) {
+            NoticeAction.SCAN_NEARBY -> {
+                refreshAccess()
+                viewModel.requestNearby()
+            }
+            NoticeAction.TOGGLE_DETAILS -> expanded.value = !expanded.value
             NoticeAction.REQUEST_LOCATION_PERMISSION -> explainThenRequestLocation()
             NoticeAction.OPEN_APP_SETTINGS ->
                 openSystemScreen(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))

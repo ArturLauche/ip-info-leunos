@@ -48,6 +48,7 @@ enum class NoticeKind {
     VPN_UNDERLYING_UNKNOWN,
     VPN_WIFI_NOTE,
     NO_NETWORK,
+    NO_DEFAULT_ROUTE,
     WIFI_PRIVACY,
 }
 
@@ -128,13 +129,13 @@ object DiagnosticsModelBuilder {
         val items = ArrayList<DiagnosticsItem>()
         if (default == null) {
             items += DiagnosticsItem.Field(FieldKey.CONNECTION_TYPE, listOf(Value.Unavailable(UnavailableReason.NOT_CONNECTED)))
-            items += DiagnosticsItem.Notice(NoticeKind.NO_NETWORK)
+            items += DiagnosticsItem.Notice(NoticeKind.NO_DEFAULT_ROUTE)
             return DiagnosticsSection(SectionId.OVERVIEW, items)
         }
         val caps = default.capabilities
         val vpn = Transport.VPN in default.transports
 
-        items += DiagnosticsItem.Field(FieldKey.CONNECTION_TYPE, listOf(Value.OfTransports(default.transports.sortedBy { it.ordinal })))
+        items += DiagnosticsItem.Field(FieldKey.CONNECTION_TYPE, listOf(Value.OfTransports(if (vpn) listOf(Transport.VPN) else default.transports.sortedBy { it.ordinal })))
         items += DiagnosticsItem.Field(FieldKey.INTERNET_ACCESS, listOf(Value.Flag(caps.hasInternet)))
         items += DiagnosticsItem.Field(FieldKey.VALIDATED, listOf(Value.Flag(caps.validated)))
         items += DiagnosticsItem.Field(FieldKey.METERED, listOf(Value.Flag(caps.metered)))

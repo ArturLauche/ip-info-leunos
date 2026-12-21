@@ -1,0 +1,60 @@
+package com.leunos.ipinfo.diagnostics
+
+import com.leunos.ipinfo.diagnostics.model.*
+import org.junit.Assert.*
+import org.junit.Test
+
+class NearbyWifiTest {
+    private fun ap(mac: String, name: String?, seen: Long = 120, rssi: Int = -55) =
+        ApObservation(name, mac, 5180, rssi, seen, WifiStandard.WIFI_5, 80)
+
+    @Test fun groupsByNameWithoutMergingDistinctRadiosOrHiddenNames() {
+        val a = ap("10:00:00:AA:BB:01", "mesh")
+        val b = ap("10:00:00:aa:bb:02", "mesh", rssi = -42)
+        val hidden = ap("10:00:00:aa:bb:03", null)
+        val groups = NearbyWifi.groups(listOf(a, b, hidden, hidden.copy(bssid = "10:00:00:aa:bb:04"),
+            a.copy(seenUs = 99, rssi = -33, ssid = "previous name"), ap("02:00:00:00:00:00", "redacted")))
+        assertEquals(3, groups.size)
+        assertEquals(listOf(b.bssid, a.bssid.lowercase()), groups.first().map { it.bssid })
+        assertEquals(2, groups.count { it.singleOrNull()?.ssid == null && it.size == 1 })
+        assertNull(NearbyWifi.reportedName("\u0000\u0000"))
+        assertNull(NearbyWifi.reportedName("<unknown ssid>"))
+        assertEquals("Home", NearbyWifi.reportedName("Home"))
+        assertNull(NearbyWifi.bssid(null))
+        assertNull(NearbyWifi.bssid("ff:ff:ff:ff:ff:ff"))
+        assertNull(NearbyWifi.bssid("not a radio"))
+    }
+
+    @Test fun securityPreservesTransitionModesAndDoesNotCallUnknownOpen() {
+        assertEquals(listOf(WifiSecurity.WPA_PSK, WifiSecurity.WPA3_PERSONAL),
+            NearbyWifi.advertisedSecurity("[WPA2-PSK+SAE-CCMP][ESS]"))
+        assertEquals(listOf(WifiSecurity.OPEN), NearbyWifi.advertisedSecurity("[ESS]"))
+        assertTrue(NearbyWifi.advertisedSecurity("[WAPI-CERT][ESS]").isEmpty())
+        assertTrue(NearbyWifi.advertisedSecurity(null).isEmpty())
+        assertNull(WifiBands.channelOf(2400))
+        assertEquals(184, WifiBands.channelOf(4920))
+        assertEquals(2, WifiBands.channelOf(60480))
+    }
+
+    @Test fun updatedBroadcastDoesNotMakeEveryCachedEntryFresh() {
+        val ap = ap("10:00:00:aa:bb:01", "home")
+        val report = NearbyScan.Report(ScanOutcome.UPDATED, 100, 150, 5000, listOf(ap))
+        assertTrue(NearbyWifi.currentObservation(report, ap))
+        for (invalid in listOf(0L, 99L, 151L)) assertFalse(NearbyWifi.currentObservation(report, ap.copy(seenUs = invalid)))
+        for (other in listOf(ScanOutcome.NOT_ACCEPTED, ScanOutcome.TIMED_OUT, ScanOutcome.NOT_UPDATED))
+            assertFalse(NearbyWifi.currentObservation(report.copy(outcome = other), ap))
+    }
+
+    @Test fun useDefaultWifiRatherThanFirstInterfaceAndDoNotGuessUnderVpn() {
+        val caps = CapabilitySnapshot(true, true, false, false, true, true, false, null, null)
+        val a = NetworkEntry(1, false, setOf(Transport.WIFI), caps, null, null)
+        val b = a.copy(id = 2, isDefault = true)
+        val vpn = a.copy(id = 3, isDefault = true, transports = setOf(Transport.VPN))
+        assertEquals(2L, NetworkSnapshot(0, listOf(a, b), false).wifiNetwork?.id)
+        assertNull(NetworkSnapshot(0, listOf(a, b.copy(isDefault = false), vpn), false).wifiNetwork)
+        val access = LocationAccess(LocationPermissionState.PRECISE_GRANTED, true)
+        val model = DiagnosticsModelBuilder.build(NetworkSnapshot(0, listOf(a, vpn), false), access, 36)
+        assertEquals(Value.OfTransports(listOf(Transport.VPN)), model.field(FieldKey.CONNECTION_TYPE)?.values?.single())
+        assertTrue(model.hasNotice(NoticeKind.VPN_UNDERLYING_UNKNOWN))
+    }
+}

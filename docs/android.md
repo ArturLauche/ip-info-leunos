@@ -91,8 +91,12 @@ network changes during the session.
   Local addresses are labelled as local so they are not confused with the public address the website reports.
 - **Wi-Fi name (SSID/BSSID).** Android reveals them only to apps holding precise location while the system location
   setting is on. The app asks for the permission only when the user taps the action on the diagnostics screen, explains
-  why first, handles approximate-only, "don't ask again" and location-off states, and never scans for nearby networks.
-  Every other field works without any permission.
+  why first, and handles approximate-only, permanent denial and location-off states. Basic connectivity needs no runtime permission.
+- **Nearby access points.** A separate foreground button asks Android for one scan. This works even without joining a
+  network or using a UniFi gateway. It never schedules a scan, probes LAN hosts, or sends/stores SSIDs or BSSIDs.
+  Results are grouped by name but identify individual radios by BSSID. Only a matching connected BSSID gets a connected
+  label. Every observation carries its own time; throttling, failure and timeout may return only the system cache.
+  Leaving the screen clears the results. See [Android scanning requirements](https://developer.android.com/develop/connectivity/wifi/wifi-scan).
 - **VPN.** Android does not always report the underlying network of a VPN; the screen says so instead of guessing.
 
 ## Updates
@@ -126,7 +130,8 @@ Updates apply to the native app. Website changes ship by deploying the site and 
 | `INTERNET` | Website, GitHub update checks | Install time |
 | `ACCESS_NETWORK_STATE` | Connection facts and the metered-network check | Install time |
 | `ACCESS_WIFI_STATE` | Wi-Fi link details | Install time |
-| `ACCESS_FINE_LOCATION` (+ `COARSE`) | Wi-Fi name and access point only | From the diagnostics screen, on user action |
+| `CHANGE_WIFI_STATE` | Request one foreground Wi-Fi scan | Install time; only used when Scan nearby is tapped |
+| `ACCESS_FINE_LOCATION` (+ `COARSE`) | Local Wi-Fi names and nearby access points | From the diagnostics screen, on user action |
 | `POST_NOTIFICATIONS` | "Update available" notice | When the user enables notifications (Android 13+) |
 | `REQUEST_INSTALL_PACKAGES` | Hand the verified APK to `PackageInstaller` | User enables "Install unknown apps" |
 | `UPDATE_PACKAGES_WITHOUT_USER_ACTION` | Let Android 12+ skip the install prompt when it permits | Install time |
