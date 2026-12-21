@@ -59,7 +59,9 @@ enum class WifiStandard { LEGACY, WIFI_4, WIFI_5, WIFI_6, WIFI_7, WIGIG }
 
 enum class WifiBand { GHZ_2_4, GHZ_5, GHZ_6, GHZ_60 }
 
-enum class WifiSecurity { OPEN, WEP, WPA_PSK, WPA_ENTERPRISE, WPA3_PERSONAL, WPA3_ENTERPRISE, OWE, OTHER }
+enum class WifiSecurity {
+    OPEN, WEP, WPA_PSK, WPA_ENTERPRISE, WPA3_PERSONAL, WPA3_ENTERPRISE, WPA3_ENTERPRISE_192, OWE, WAPI_PSK, WAPI_CERT, OTHER,
+}
 
 /**
  * Details of the connected Wi-Fi network as Android reports them. Null fields are not reported by this
@@ -92,10 +94,14 @@ object WifiBands {
     }
 
     /** Channel number derived from the centre frequency (IEEE 802.11 numbering). */
-    fun channelOf(mhz: Int): Int? = when (bandOf(mhz)) {
-        WifiBand.GHZ_2_4 -> if (mhz == 2484) 14 else (mhz - 2407) / 5
-        WifiBand.GHZ_5 -> (mhz - 5000) / 5
-        WifiBand.GHZ_6 -> if (mhz == 5935) 2 else (mhz - 5950) / 5
+    fun channelOf(mhz: Int): Int? = when {
+        mhz == 2484 -> 14
+        mhz in 2412..2472 && (mhz - 2407) % 5 == 0 -> (mhz - 2407) / 5
+        mhz in 4910..4980 && mhz % 5 == 0 -> (mhz - 4000) / 5
+        mhz in 5005..5895 && mhz % 5 == 0 -> (mhz - 5000) / 5
+        mhz == 5935 -> 2
+        mhz in 5955..7115 && mhz % 5 == 0 -> (mhz - 5950) / 5
+        mhz in 58_320..69_120 && (mhz - 56_160) % 2160 == 0 -> (mhz - 56_160) / 2160
         else -> null
     }
 }
@@ -118,8 +124,10 @@ data class NetworkSnapshot(
     val defaultNetwork: NetworkEntry? get() = networks.firstOrNull { it.isDefault }
     /** The real Wi-Fi network: a VPN running over Wi-Fi inherits the transport but is not the Wi-Fi link itself. */
     val wifiNetwork: NetworkEntry?
-        get() = networks.firstOrNull { Transport.WIFI in it.transports && Transport.VPN !in it.transports && it.wifi != null }
-            ?: networks.firstOrNull { Transport.WIFI in it.transports && Transport.VPN !in it.transports }
+        get() {
+            val candidates = networks.filter { Transport.WIFI in it.transports && Transport.VPN !in it.transports }
+            return candidates.firstOrNull { it.isDefault } ?: candidates.singleOrNull()
+        }
 }
 
 /** State of the permissions and system settings Wi-Fi name access depends on. */

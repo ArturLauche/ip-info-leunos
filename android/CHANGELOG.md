@@ -4,6 +4,11 @@ Release notes for the IP Info Android app. The release workflow publishes the se
 `versionName` in `android/version.properties` as the GitHub Release notes
 (see [docs/android-release.md](../docs/android-release.md)).
 
+## [1.1.0]
+
+- See your connection and Android’s internet validation first. Expand technical details for addresses, DNS and link rates.
+- Check nearby Wi-Fi access points on demand. See the connected radio, channels, signal and observation times without an account. Wi-Fi identifiers stay on your device.
+
 ## [1.0.1]
 
 First public Android release. The signed 1.0.0 build was never published.

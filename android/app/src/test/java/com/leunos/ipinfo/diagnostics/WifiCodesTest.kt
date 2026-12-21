@@ -59,7 +59,10 @@ class WifiCodesTest {
         assertEquals(WifiSecurity.WPA_PSK, WifiCodes.security(2))
         assertEquals(WifiSecurity.WPA_ENTERPRISE, WifiCodes.security(3))
         assertEquals(WifiSecurity.WPA3_PERSONAL, WifiCodes.security(4))
-        assertEquals(WifiSecurity.OWE, WifiCodes.security(5))
+        assertEquals(WifiSecurity.WPA3_ENTERPRISE_192, WifiCodes.security(5))
+        assertEquals(WifiSecurity.OWE, WifiCodes.security(6))
+        assertEquals(WifiSecurity.WAPI_PSK, WifiCodes.security(7))
+        assertEquals(WifiSecurity.WAPI_CERT, WifiCodes.security(8))
         assertEquals(WifiSecurity.WPA3_ENTERPRISE, WifiCodes.security(9))
         assertEquals(WifiSecurity.OTHER, WifiCodes.security(12))
     }

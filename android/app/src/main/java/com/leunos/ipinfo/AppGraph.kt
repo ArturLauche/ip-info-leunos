@@ -4,6 +4,9 @@ import android.app.Application
 import android.content.Context
 import android.net.ConnectivityManager
 import android.os.storage.StorageManager
+import com.leunos.ipinfo.diagnostics.DiagnosticsPermissions
+import com.leunos.ipinfo.diagnostics.DiagnosticsServices
+import com.leunos.ipinfo.diagnostics.NearbyWifiSource
 import com.leunos.ipinfo.settings.AppPreferences
 import com.leunos.ipinfo.updates.FileReleasesCache
 import com.leunos.ipinfo.updates.PackageInstallerController
@@ -29,6 +32,10 @@ class AppGraph(private val application: Application) {
     }
 
     val foreground = ForegroundTracker()
+
+    internal var diagnosticsServices = DiagnosticsServices(NearbyWifiSource(application)) { activity, requested ->
+        DiagnosticsPermissions.access(activity, activity, requested)
+    }
 
     val networkStatus: NetworkStatusProvider by lazy {
         NetworkStatusProvider(application.getSystemService(ConnectivityManager::class.java))

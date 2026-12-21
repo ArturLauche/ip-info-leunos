@@ -7,8 +7,10 @@
     <!-- Connectivity state, link properties and Wi-Fi details of the connected network. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <!-- Allows only the optional user-initiated WifiManager.startScan() call, never a background job. -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
     <!--
-        Runtime permission, requested only when the user asks for the Wi-Fi name. Android reveals the
+        Runtime permission, requested only when the user asks for local Wi-Fi details. Android reveals the
         SSID/BSSID of the connected network only with precise location (and the location setting on).
         COARSE must be declared next to FINE so the Android 12+ dialog can offer the precise/approximate
         choice. NEARBY_WIFI_DEVICES is intentionally not declared: no API used here is gated by it and it

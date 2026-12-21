@@ -86,13 +86,13 @@ class NetworkSnapshotSource(context: Context, private val clock: Clock = Clock.S
 
         val defaultCallback = newCallback(newEvents(isDefault = true))
         val allCallback = newCallback(newEvents(isDefault = false))
-        val everyInternetNetwork = NetworkRequest.Builder()
-            .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+        // Also receive an attached, accessible local-only WLAN beside a cellular default.
+        val accessibleNetworks = NetworkRequest.Builder()
             .removeCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)
             .build()
 
         connectivityManager.registerDefaultNetworkCallback(defaultCallback)
-        connectivityManager.registerNetworkCallback(everyInternetNetwork, allCallback)
+        connectivityManager.registerNetworkCallback(accessibleNetworks, allCallback)
 
         // With no network at all Android never calls back, so say so after a short grace period.
         launch {

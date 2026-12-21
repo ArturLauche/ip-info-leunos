@@ -10,6 +10,11 @@ import com.leunos.ipinfo.diagnostics.model.DiagnosticsModelBuilder
 import com.leunos.ipinfo.diagnostics.model.LocationAccess
 import com.leunos.ipinfo.diagnostics.model.LocationPermissionState
 import com.leunos.ipinfo.diagnostics.model.NetworkSnapshot
+import com.leunos.ipinfo.diagnostics.model.NearbyScan
+import com.leunos.ipinfo.diagnostics.model.ScanGate
+import com.leunos.ipinfo.diagnostics.model.ScanOutcome
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,7 +28,43 @@ import kotlinx.coroutines.flow.stateIn
 
 /** Holds the live diagnostics model. Callbacks are registered only while the screen is collecting. */
 @OptIn(ExperimentalCoroutinesApi::class)
-class DiagnosticsViewModel(application: Application) : AndroidViewModel(application) {
+class DiagnosticsViewModel internal constructor(
+    application: Application,
+    private val nearbySource: NearbyWifiScanner,
+) : AndroidViewModel(application) {
+    private var scanJob: Job? = null
+    private val nearbyState = MutableStateFlow<NearbyScan>(NearbyScan.Idle)
+    internal val nearby: StateFlow<NearbyScan> get() = nearbyState
+
+    internal fun requestNearby() {
+        if (scanJob?.isActive == true) return
+        val gate = nearbySource.gate()
+        if (gate != ScanGate.AVAILABLE) {
+            nearbyState.value = NearbyScan.Blocked(gate)
+            return
+        }
+        val previous = nearbyState.value as? NearbyScan.Report
+        nearbyState.value = NearbyScan.Waiting
+        scanJob = viewModelScope.launch {
+            val result = nearbySource.request()
+            nearbyState.value = if (result is NearbyScan.Report && result.outcome != ScanOutcome.UPDATED && previous != null) {
+                if (result.aps.isNotEmpty()) result.copy(confirmedAtMillis = previous.confirmedAtMillis)
+                else result.copy(
+                    aps = previous.aps,
+                    readUs = previous.readUs,
+                    readAtMillis = previous.readAtMillis,
+                    confirmedAtMillis = previous.confirmedAtMillis,
+                )
+            } else result
+        }
+    }
+
+    internal fun clearNearby() {
+        scanJob?.cancel()
+        scanJob = null
+        nearbyState.value = NearbyScan.Idle
+    }
+
     private val source = NetworkSnapshotSource(application)
     private val refreshTick = MutableStateFlow(0)
     private var confirmedTick = 0
@@ -47,16 +88,26 @@ class DiagnosticsViewModel(application: Application) : AndroidViewModel(applicat
             }
         }
         .onEach(::record)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(0, replayExpirationMillis = 0), null)
 
-    val model: StateFlow<DiagnosticsModel?> = combine(snapshot, access, eventsFlow) { snap, acc, history ->
-        if (snap == null) null else DiagnosticsModelBuilder.build(snap, acc, Build.VERSION.SDK_INT, history)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
+    internal data class Presentation(val model: DiagnosticsModel, val access: LocationAccess)
 
-    val locationAccess: StateFlow<LocationAccess> get() = access
+    // Permissions and rows travel together: never present an older identifier model as newly authorized.
+    internal val presentation: StateFlow<Presentation?> = combine(snapshot, access, eventsFlow) { snap, acc, history ->
+        if (snap == null) null else Presentation(DiagnosticsModelBuilder.build(snap, acc, Build.VERSION.SDK_INT, history), acc)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(0, replayExpirationMillis = 0), null)
 
     fun updateAccess(value: LocationAccess) {
+        if (value != access.value && value.canReadWifiIdentity) refresh()
         access.value = value
+        val gate = nearbySource.gate()
+        if (gate != ScanGate.AVAILABLE) {
+            scanJob?.cancel()
+            scanJob = null
+            nearbyState.value = NearbyScan.Blocked(gate)
+        } else if (nearbyState.value is NearbyScan.Blocked) {
+            nearbyState.value = NearbyScan.Idle
+        }
     }
 
     /** Re-registers the callbacks, which immediately delivers the current state again. */
@@ -82,7 +133,6 @@ class DiagnosticsViewModel(application: Application) : AndroidViewModel(applicat
     }
 
     private companion object {
-        const val STOP_TIMEOUT_MS = 5_000L
         const val MAX_EVENTS = 10
     }
 }

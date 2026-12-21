@@ -32,16 +32,22 @@ object WifiCodes {
         else -> null
     }
 
-    /** `WifiInfo.SECURITY_TYPE_*` values (Android 12+). */
+    /**
+     * Public WifiInfo.SECURITY_TYPE_* values, also returned by ScanResult.getSecurityTypes().
+     * Keep this mapping platform-neutral so diagnostics can test it without an Android runtime.
+     */
     fun security(code: Int): WifiSecurity? = when (code) {
-        -1 -> null
+        -1 -> null // SECURITY_TYPE_UNKNOWN
         0 -> WifiSecurity.OPEN
         1 -> WifiSecurity.WEP
         2 -> WifiSecurity.WPA_PSK
-        3 -> WifiSecurity.WPA_ENTERPRISE
-        4 -> WifiSecurity.WPA3_PERSONAL
-        5 -> WifiSecurity.OWE
-        8, 9 -> WifiSecurity.WPA3_ENTERPRISE
+        3 -> WifiSecurity.WPA_ENTERPRISE // SECURITY_TYPE_EAP
+        4 -> WifiSecurity.WPA3_PERSONAL // SECURITY_TYPE_SAE
+        5 -> WifiSecurity.WPA3_ENTERPRISE_192 // SECURITY_TYPE_EAP_WPA3_ENTERPRISE_192_BIT
+        6 -> WifiSecurity.OWE
+        7 -> WifiSecurity.WAPI_PSK
+        8 -> WifiSecurity.WAPI_CERT
+        9 -> WifiSecurity.WPA3_ENTERPRISE // SECURITY_TYPE_EAP_WPA3_ENTERPRISE
         else -> WifiSecurity.OTHER
     }
 }

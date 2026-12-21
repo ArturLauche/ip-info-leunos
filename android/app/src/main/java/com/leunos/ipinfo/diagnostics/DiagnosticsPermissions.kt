@@ -11,6 +11,12 @@ import androidx.core.location.LocationManagerCompat
 import com.leunos.ipinfo.diagnostics.model.LocationAccess
 import com.leunos.ipinfo.diagnostics.model.LocationPermissionState
 
+/** Per-app platform dependencies for the diagnostics screen. */
+internal data class DiagnosticsServices(
+    val nearby: NearbyWifiScanner,
+    val access: (Activity, Boolean) -> LocationAccess,
+)
+
 /**
  * The Wi-Fi name (SSID/BSSID) is location-sensitive: Android requires the precise location permission
  * AND the device's location setting for it. NEARBY_WIFI_DEVICES is deliberately not used because none
