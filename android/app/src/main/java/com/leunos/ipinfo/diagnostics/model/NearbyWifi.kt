@@ -21,6 +21,8 @@ internal sealed interface NearbyScan {
 }
 
 internal object NearbyWifi {
+    private val capabilities = Regex("""\[([^\[\]]+)\]""")
+    private val wpaProtocols = setOf("WPA", "WPA2", "WPA3", "RSN")
     private val mac = Regex("(?i)[0-9a-f]{2}(:[0-9a-f]{2}){5}")
     fun bssid(raw: String?): String? = raw?.takeIf {
         mac.matches(it) && WifiCodes.bssid(it) != null && it != "00:00:00:00:00:00" && !it.equals("ff:ff:ff:ff:ff:ff", true)
@@ -29,15 +31,36 @@ internal object NearbyWifi {
     /** Older Android reports capability tokens, not the negotiated security of the active link. */
     fun advertisedSecurity(raw: String?): List<WifiSecurity> {
         val caps = raw.orEmpty().uppercase(Locale.ROOT)
+        val blocks = capabilities.findAll(caps).map { it.groupValues[1] }.toList()
         return buildList {
-            if ("WEP" in caps) add(WifiSecurity.WEP)
-            if ("PSK" in caps) add(WifiSecurity.WPA_PSK)
-            if ("SAE" in caps) add(WifiSecurity.WPA3_PERSONAL)
-            if ("EAP" in caps) add(WifiSecurity.WPA_ENTERPRISE)
-            if ("OWE" in caps) add(WifiSecurity.OWE)
+            for (block in blocks) {
+                val protocol = block.substringBefore('-')
+                if (block == "WEP") add(WifiSecurity.WEP)
+                val tokens = block.substringAfter('-', "").split('-', '+')
+                if (protocol == "WAPI") {
+                    when (tokens.firstOrNull()) {
+                        "PSK" -> add(WifiSecurity.WAPI_PSK)
+                        "CERT" -> add(WifiSecurity.WAPI_CERT)
+                    }
+                } else if (protocol in wpaProtocols) {
+                    for (token in tokens) {
+                        when (token) {
+                            "PSK", "FT/PSK" -> add(WifiSecurity.WPA_PSK)
+                            "SAE", "FT/SAE" -> add(WifiSecurity.WPA3_PERSONAL)
+                            "EAP", "FT/EAP" -> add(if (protocol == "WPA3") WifiSecurity.WPA3_ENTERPRISE else WifiSecurity.WPA_ENTERPRISE)
+                            "EAP_SUITE_B_192" -> add(WifiSecurity.WPA3_ENTERPRISE_192)
+                            "OWE" -> add(WifiSecurity.OWE)
+                            "OWE_TRANSITION" -> {
+                                add(WifiSecurity.OWE)
+                                add(WifiSecurity.OPEN)
+                            }
+                        }
+                    }
+                }
+            }
             // Never infer open security from an unrecognised or empty capability string.
             if (caps == "[ESS]") add(WifiSecurity.OPEN)
-        }
+        }.distinct()
     }
 
     fun reportedName(raw: String?): String? = raw?.takeUnless { name ->

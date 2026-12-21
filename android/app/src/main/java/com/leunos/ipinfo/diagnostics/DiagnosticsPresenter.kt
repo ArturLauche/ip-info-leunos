@@ -281,6 +281,9 @@ class DiagnosticsPresenter(private val context: Context) {
         WifiSecurity.WPA3_PERSONAL -> R.string.security_wpa3
         WifiSecurity.WPA3_ENTERPRISE -> R.string.security_wpa3_enterprise
         WifiSecurity.OWE -> R.string.security_owe
+        WifiSecurity.WPA3_ENTERPRISE_192 -> R.string.security_wpa3_enterprise_192
+        WifiSecurity.WAPI_PSK -> R.string.security_wapi_psk
+        WifiSecurity.WAPI_CERT -> R.string.security_wapi_cert
         WifiSecurity.OTHER -> R.string.security_other
     }
 

@@ -1,13 +1,21 @@
 package com.leunos.ipinfo.diagnostics
 
+import android.text.format.DateFormat
 import android.view.View
+import androidx.lifecycle.Lifecycle
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.leunos.ipinfo.IpInfoApplication
 import com.leunos.ipinfo.R
 import com.leunos.ipinfo.TestUtils
 import com.leunos.ipinfo.TestUtils.read
 import com.leunos.ipinfo.diagnostics.model.*
+import java.util.Date
+import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.channels.Channel
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -37,6 +45,108 @@ class NearbyScreenInstrumentedTest {
                 assertTrue(TestUtils.waitFor(5_000) {
                     scenario.read { v -> adapter(v).currentList.any { it is DiagnosticsRow.Notice && it.actionLabel == v.getString(R.string.nearby_hide) } }
                 })
+            }
+        }
+    }
+
+    /** Uses the real bound button and Activity/ViewModel, but never calls WifiManager.startScan. */
+    @Test fun actualScanActionWaitsRendersSyntheticRadiosAndCancelsOnStop() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val graph = (TestUtils.context.applicationContext as IpInfoApplication).graph
+        val fake = ControlledScanner()
+        val original = graph.diagnosticsServices
+        instrumentation.runOnMainSync {
+            graph.diagnosticsServices = DiagnosticsServices(fake) { _, _ ->
+                LocationAccess(LocationPermissionState.PRECISE_GRANTED, true)
+            }
+        }
+        try {
+            ActivityScenario.launch(NetworkDiagnosticsActivity::class.java).use { scenario ->
+                fun waitForRow(predicate: (DiagnosticsRow) -> Boolean) =
+                    TestUtils.waitFor(15_000) { scenario.read { adapter(it).currentList.any(predicate) } }
+                fun notice(id: Int) = waitForRow { it.id == "nearby-status" && it is DiagnosticsRow.Notice &&
+                    it.text.startsWith(TestUtils.context.getString(id)) }
+
+                assertTrue(notice(R.string.nearby_idle))
+                assertEquals(0, fake.started.get())
+                clickNearby(scenario, doubleTap = true)
+                assertTrue(notice(R.string.nearby_waiting))
+                assertEquals("a second tap cannot issue another request", 1, fake.started.get())
+                val first = checkNotNull(fake.pending.tryReceive().getOrNull())
+                val ap = ApObservation("test-mesh", "10:00:00:aa:bb:01", 5180, -55, 120, WifiStandard.WIFI_5, 80)
+                first.complete(NearbyScan.Report(ScanOutcome.UPDATED, 100, 150, 60_000L,
+                    listOf(ap, ap.copy(bssid = "10:00:00:aa:bb:02"), ap.copy(ssid = null, bssid = "10:00:00:aa:bb:03"))))
+                assertTrue(notice(R.string.nearby_updated))
+                assertTrue(waitForRow { it.id == "ap-10:00:00:aa:bb:01" })
+                assertTrue(waitForRow { it.id == "ap-10:00:00:aa:bb:02" && it is DiagnosticsRow.Field &&
+                    it.label == TestUtils.context.getString(R.string.nearby_same_network, "test-mesh") })
+                assertTrue(waitForRow { it.id == "ap-10:00:00:aa:bb:03" && it is DiagnosticsRow.Field &&
+                    it.label == TestUtils.context.getString(R.string.nearby_name_unavailable) })
+
+                clickNearby(scenario)
+                assertTrue(notice(R.string.nearby_waiting))
+                val second = checkNotNull(fake.pending.tryReceive().getOrNull())
+                second.complete(NearbyScan.Report(ScanOutcome.TIMED_OUT, 160, 200, 180_000L, emptyList()))
+                assertTrue(notice(R.string.nearby_timeout))
+                val c = TestUtils.context
+                // The fallback row describes the previous observation, not the time of this timeout.
+                val observation = Date(60_000L)
+                val age = c.getString(R.string.nearby_seen_cached,
+                    DateFormat.getDateFormat(c).format(observation), DateFormat.getTimeFormat(c).format(observation))
+                assertTrue(waitForRow { it.id == "ap-10:00:00:aa:bb:01" && it is DiagnosticsRow.Field &&
+                    it.value.endsWith(age) })
+
+                clickNearby(scenario)
+                assertTrue(notice(R.string.nearby_waiting))
+                checkNotNull(fake.pending.tryReceive().getOrNull())
+                scenario.moveToState(Lifecycle.State.CREATED)
+                assertTrue(TestUtils.waitFor(5_000) { fake.cancelled.get() == 1 })
+                scenario.moveToState(Lifecycle.State.RESUMED)
+                assertTrue(notice(R.string.nearby_idle))
+                assertTrue(scenario.read { activity -> adapter(activity).currentList.none { it.id.startsWith("ap-") } })
+                assertEquals(3, fake.started.get())
+            }
+        } finally {
+            instrumentation.runOnMainSync { graph.diagnosticsServices = original }
+        }
+    }
+
+    private fun clickNearby(scenario: ActivityScenario<NetworkDiagnosticsActivity>, doubleTap: Boolean = false) {
+        scenario.onActivity { view ->
+            val list = view.findViewById<RecyclerView>(R.id.list)
+            val position = adapter(view).currentList.indexOfFirst { it.id == "nearby-status" }
+            require(position >= 0)
+            list.scrollToPosition(position)
+        }
+        assertTrue(TestUtils.waitFor(5_000) { scenario.read { view ->
+            val list = view.findViewById<RecyclerView>(R.id.list)
+            val position = adapter(view).currentList.indexOfFirst { it.id == "nearby-status" }
+            list.findViewHolderForAdapterPosition(position)?.itemView?.findViewById<View>(R.id.action)?.visibility == View.VISIBLE
+        } })
+        scenario.onActivity { view ->
+            val list = view.findViewById<RecyclerView>(R.id.list)
+            val position = adapter(view).currentList.indexOfFirst { it.id == "nearby-status" }
+            val action = checkNotNull(list.findViewHolderForAdapterPosition(position)?.itemView?.findViewById<View>(R.id.action))
+            assertTrue(action.performClick())
+            if (doubleTap) action.performClick() // before the asynchronous adapter can hide the action
+        }
+    }
+
+    private class ControlledScanner : NearbyWifiScanner {
+        val pending = Channel<CompletableDeferred<NearbyScan>>(Channel.UNLIMITED)
+        val started = AtomicInteger()
+        val cancelled = AtomicInteger()
+
+        override fun gate() = ScanGate.AVAILABLE
+
+        override suspend fun request(): NearbyScan {
+            val result = CompletableDeferred<NearbyScan>()
+            started.incrementAndGet()
+            check(pending.trySend(result).isSuccess)
+            return try {
+                result.await()
+            } finally {
+                if (!result.isCompleted) cancelled.incrementAndGet()
             }
         }
     }

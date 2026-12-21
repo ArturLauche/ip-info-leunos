@@ -21,6 +21,8 @@ import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
@@ -39,9 +41,12 @@ import kotlinx.coroutines.launch
  */
 class NetworkDiagnosticsActivity : BaseNativeActivity() {
     private lateinit var binding: ActivityDiagnosticsBinding
-    private val viewModel: DiagnosticsViewModel by viewModels()
+    private val graph get() = (application as IpInfoApplication).graph
+    private val viewModel: DiagnosticsViewModel by viewModels {
+        viewModelFactory { initializer { DiagnosticsViewModel(application, graph.diagnosticsServices.nearby) } }
+    }
     private val presenter by lazy { DiagnosticsPresenter(this) }
-    private val preferences get() = (application as IpInfoApplication).graph.preferences
+    private val preferences get() = graph.preferences
 
     private val expanded = MutableStateFlow(false)
     private val accessChanges = object : BroadcastReceiver() {
@@ -143,7 +148,7 @@ class NetworkDiagnosticsActivity : BaseNativeActivity() {
     }
 
     private fun refreshAccess() {
-        viewModel.updateAccess(DiagnosticsPermissions.access(this, this, preferences.locationPermissionRequested))
+        viewModel.updateAccess(graph.diagnosticsServices.access(this, preferences.locationPermissionRequested))
     }
 
     private fun copy(row: DiagnosticsRow.Field) {

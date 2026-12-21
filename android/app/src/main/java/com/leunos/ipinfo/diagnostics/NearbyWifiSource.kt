@@ -18,11 +18,16 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
+internal interface NearbyWifiScanner {
+    fun gate(): ScanGate
+    suspend fun request(): NearbyScan
+}
+
 /** A single foreground request, never a polling loop. The system also broadcasts other apps' scan completions. */
-internal class NearbyWifiSource(context: Context) {
+internal class NearbyWifiSource(context: Context) : NearbyWifiScanner {
     private val app = context.applicationContext
     private val wifi = app.getSystemService(WifiManager::class.java)
-    fun gate(): ScanGate = when {
+    override fun gate(): ScanGate = when {
         wifi == null || !app.packageManager.hasSystemFeature(PackageManager.FEATURE_WIFI) -> ScanGate.NO_HARDWARE
         !wifi.isWifiEnabled -> ScanGate.WIFI_OFF
         ContextCompat.checkSelfPermission(app, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED -> ScanGate.NEED_PERMISSION
@@ -32,7 +37,7 @@ internal class NearbyWifiSource(context: Context) {
 
     @Suppress("DEPRECATION")
     @SuppressLint("MissingPermission") // check the platform state both before the request and immediately before reading its results
-    suspend fun request(): NearbyScan = withContext(Dispatchers.IO) {
+    override suspend fun request(): NearbyScan = withContext(Dispatchers.IO) {
         val manager = wifi ?: return@withContext NearbyScan.Blocked(ScanGate.NO_HARDWARE)
         var registered = false
         val finished = CompletableDeferred<Boolean>()
@@ -66,7 +71,7 @@ internal class NearbyWifiSource(context: Context) {
                         ScanResult.CHANNEL_WIDTH_80MHZ -> 80
                         ScanResult.CHANNEL_WIDTH_160MHZ -> 160
                         // 80+80 MHz is not a contiguous 160 MHz channel.
-                        5 -> 320 // CHANNEL_WIDTH_320MHZ, API 33
+                        ScanResult.CHANNEL_WIDTH_320MHZ -> 320
                         else -> null
                     }, if (Build.VERSION.SDK_INT >= 33) result.securityTypes.asSequence().mapNotNull { WifiCodes.security(it) }.distinct().toList()
                     else NearbyWifi.advertisedSecurity(result.capabilities))

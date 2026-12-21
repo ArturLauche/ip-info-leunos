@@ -59,7 +59,9 @@ enum class WifiStandard { LEGACY, WIFI_4, WIFI_5, WIFI_6, WIFI_7, WIGIG }
 
 enum class WifiBand { GHZ_2_4, GHZ_5, GHZ_6, GHZ_60 }
 
-enum class WifiSecurity { OPEN, WEP, WPA_PSK, WPA_ENTERPRISE, WPA3_PERSONAL, WPA3_ENTERPRISE, OWE, OTHER }
+enum class WifiSecurity {
+    OPEN, WEP, WPA_PSK, WPA_ENTERPRISE, WPA3_PERSONAL, WPA3_ENTERPRISE, WPA3_ENTERPRISE_192, OWE, WAPI_PSK, WAPI_CERT, OTHER,
+}
 
 /**
  * Details of the connected Wi-Fi network as Android reports them. Null fields are not reported by this

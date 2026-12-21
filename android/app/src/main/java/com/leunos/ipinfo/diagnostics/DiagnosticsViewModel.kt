@@ -28,8 +28,10 @@ import kotlinx.coroutines.flow.stateIn
 
 /** Holds the live diagnostics model. Callbacks are registered only while the screen is collecting. */
 @OptIn(ExperimentalCoroutinesApi::class)
-class DiagnosticsViewModel(application: Application) : AndroidViewModel(application) {
-    private val nearbySource = NearbyWifiSource(application)
+class DiagnosticsViewModel internal constructor(
+    application: Application,
+    private val nearbySource: NearbyWifiScanner,
+) : AndroidViewModel(application) {
     private var scanJob: Job? = null
     private val nearbyState = MutableStateFlow<NearbyScan>(NearbyScan.Idle)
     internal val nearby: StateFlow<NearbyScan> get() = nearbyState
@@ -46,7 +48,13 @@ class DiagnosticsViewModel(application: Application) : AndroidViewModel(applicat
         scanJob = viewModelScope.launch {
             val result = nearbySource.request()
             nearbyState.value = if (result is NearbyScan.Report && result.outcome != ScanOutcome.UPDATED && previous != null) {
-                result.copy(aps = result.aps.ifEmpty { previous.aps }, confirmedAtMillis = previous.confirmedAtMillis)
+                if (result.aps.isNotEmpty()) result.copy(confirmedAtMillis = previous.confirmedAtMillis)
+                else result.copy(
+                    aps = previous.aps,
+                    readUs = previous.readUs,
+                    readAtMillis = previous.readAtMillis,
+                    confirmedAtMillis = previous.confirmedAtMillis,
+                )
             } else result
         }
     }

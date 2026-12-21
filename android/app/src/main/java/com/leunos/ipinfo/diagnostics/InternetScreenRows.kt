@@ -99,7 +99,7 @@ private fun nearbyRows(c: Context, p: DiagnosticsPresenter, scan: NearbyScan, ac
             val groups = NearbyWifi.groups(scan.aps)
             if (groups.isEmpty()) add(DiagnosticsRow.Notice("empty", c.getString(R.string.nearby_empty), null, null))
             for (group in groups) {
-                val name = group.first().ssid ?: c.getString(R.string.nearby_hidden)
+                val name = group.first().ssid ?: c.getString(R.string.nearby_name_unavailable)
                 for ((index, ap) in group.withIndex()) {
                     val identity = if (ap.bssid == connected) c.getString(R.string.nearby_connected, ap.bssid) else ap.bssid
                     val radio = listOfNotNull(

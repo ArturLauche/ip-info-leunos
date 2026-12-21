@@ -152,6 +152,9 @@
     <string name="security_wpa3">WPA3 Personal</string>
     <string name="security_wpa3_enterprise">WPA3 Enterprise</string>
     <string name="security_owe">Enhanced Open (OWE)</string>
+    <string name="security_wpa3_enterprise_192">WPA3 Enterprise (192 Bit)</string>
+    <string name="security_wapi_psk">WAPI Personal (PSK)</string>
+    <string name="security_wapi_cert">WAPI (Zertifikat)</string>
     <string name="security_other">Andere</string>
     <string name="unavailable_not_reported">Von diesem Gerät nicht gemeldet</string>
     <string name="unavailable_needs_permission">Benötigt Standortberechtigung</string>
@@ -306,7 +309,7 @@
     <string name="nearby_cached">Android hat die Ergebnisse nicht aktualisiert. Angezeigte Werte stammen aus dem Zwischenspeicher.</string>
     <string name="nearby_timeout">Es kam keine rechtzeitige Aktualisierung. Angezeigte Werte stammen aus dem Zwischenspeicher.</string>
     <string name="nearby_empty">Android meldet keine Zugangspunkte. In der Nähe können trotzdem welche vorhanden sein.</string>
-    <string name="nearby_hidden">Verstecktes WLAN</string>
+    <string name="nearby_name_unavailable">WLAN-Name nicht verfügbar</string>
     <string name="nearby_connected">%1$s · Verbunden</string>
     <string name="nearby_same_network">Weiterer Zugangspunkt für %1$s</string>
     <string name="nearby_channel">Kanal %1$d</string>
