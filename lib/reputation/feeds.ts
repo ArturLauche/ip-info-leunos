@@ -161,6 +161,7 @@ const dropV6Cache: FeedCache<DropEntry[]> = { state: null, refresh: null };
 async function fetchFeedText(url: string): Promise<string> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), FEED_TIMEOUT_MS);
+  timer.unref?.();
 
   try {
     const response = await fetchWithRetry(

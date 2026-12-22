@@ -21,7 +21,10 @@ let resetAtMs = 0;
 
 /** True while the provider advertises quota, or while no quota is known. */
 export function greyNoiseQuotaAvailable(nowMs: number): boolean {
-  if (nowMs >= resetAtMs) {
+  // Only an advertised reset expires the state. Without a reset timestamp a
+  // lower remaining count must stay in effect; treating resetAtMs = 0 as an
+  // expired window would immediately restore the unlimited count.
+  if (resetAtMs > 0 && nowMs >= resetAtMs) {
     // The advertised reset passed: forget the exhausted count and try again.
     remaining = UNLIMITED;
     resetAtMs = 0;

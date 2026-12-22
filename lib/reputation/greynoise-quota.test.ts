@@ -68,4 +68,10 @@ describe("GreyNoise quota gate", () => {
     observeGreyNoiseQuota(response({ "x-rl-remaining": "nonsense" }), NOW);
     expect(greyNoiseQuotaAvailable(NOW)).toBe(true);
   });
+
+  it("stays blocked on remaining 0 without a reset header", () => {
+    observeGreyNoiseQuota(response({ "x-rl-remaining": "0" }), NOW);
+    expect(greyNoiseQuotaAvailable(NOW)).toBe(false);
+    expect(greyNoiseQuotaAvailable(NOW + 60_000)).toBe(false);
+  });
 });

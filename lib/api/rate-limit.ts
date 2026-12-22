@@ -69,12 +69,18 @@ export function enforceRateLimit(
   const current = buckets.get(key);
 
   if (!current || current.resetAt <= now) {
+    // Delete before set so the refreshed bucket moves to the newest position;
+    // otherwise it keeps its original insertion order and can be evicted as
+    // "oldest" while still active, resetting its counter.
+    buckets.delete(key);
     buckets.set(key, { count: 1, resetAt: now + windowMs });
     trimOldestBuckets();
     return null;
   }
 
   current.count += 1;
+  buckets.delete(key);
+  buckets.set(key, current);
 
   if (current.count <= limit) {
     return null;
@@ -129,7 +135,10 @@ function normalizeIpHeader(value: string | null | undefined) {
 }
 
 function sweepExpiredBuckets(now: number, windowMs: number) {
-  if (buckets.size < MAX_BUCKETS && now - lastSweepAt < windowMs) {
+  // Under the cap, expire buckets once per window. At the cap, trimOldestBuckets
+  // enforces the bound on every insert, so a full-table sweep is only needed
+  // periodically; scanning the whole map on every request would be O(n) per hit.
+  if (now - lastSweepAt < windowMs && (buckets.size < MAX_BUCKETS || now - lastSweepAt < 1_000)) {
     return;
   }
 

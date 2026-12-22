@@ -91,12 +91,25 @@ export function useSegmentHighlight(selected: string) {
     };
     container.addEventListener("scroll", handleScroll, { passive: true, capture: true });
 
+    // ResizeObserver keeps strong references to observed elements. Unobserve
+    // triggers that were removed so changing filters or tabs cannot retain
+    // detached DOM nodes.
+    const observed = new Set<Element>();
     const observeItems = () => {
-      const items = container.querySelectorAll(
-        '[data-slot="tabs-trigger"], [data-slot="toggle-group-item"]',
+      const items = new Set<Element>(
+        container.querySelectorAll(
+          '[data-slot="tabs-trigger"], [data-slot="toggle-group-item"]',
+        ),
       );
+      for (const item of observed) {
+        if (items.has(item)) continue;
+        observer.unobserve(item);
+        observed.delete(item);
+      }
       for (const item of items) {
+        if (observed.has(item)) continue;
         observer.observe(item);
+        observed.add(item);
       }
     };
     observeItems();
