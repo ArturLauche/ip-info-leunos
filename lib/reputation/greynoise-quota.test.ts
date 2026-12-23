@@ -37,6 +37,7 @@ describe("GreyNoise quota gate", () => {
   it("treats a 429 as authoritative even without usable headers", () => {
     observeGreyNoiseQuota(response({}, 429), NOW);
     expect(greyNoiseQuotaAvailable(NOW)).toBe(false);
+    expect(greyNoiseQuotaRetryAfterMs(NOW)).toBeGreaterThan(0);
 
     // A later response that advertises quota again is not trusted: a
     // rejection cannot be undone by a stale low reading.
@@ -69,9 +70,26 @@ describe("GreyNoise quota gate", () => {
     expect(greyNoiseQuotaAvailable(NOW)).toBe(true);
   });
 
-  it("stays blocked on remaining 0 without a reset header", () => {
+  it("backs off on remaining 0 without a reset header and then recovers", () => {
     observeGreyNoiseQuota(response({ "x-rl-remaining": "0" }), NOW);
+
     expect(greyNoiseQuotaAvailable(NOW)).toBe(false);
-    expect(greyNoiseQuotaAvailable(NOW + 60_000)).toBe(false);
+    expect(greyNoiseQuotaRetryAfterMs(NOW)).toBeGreaterThan(0);
+    expect(greyNoiseQuotaAvailable(NOW + 59_000)).toBe(false);
+    expect(greyNoiseQuotaRetryAfterMs(NOW + 59_000)).toBeGreaterThan(0);
+
+    expect(greyNoiseQuotaAvailable(NOW + 60_000)).toBe(true);
+    expect(greyNoiseQuotaRetryAfterMs(NOW + 60_000)).toBe(0);
+  });
+
+  it("backs off on remaining 0 when the reset header is unusable", () => {
+    observeGreyNoiseQuota(
+      response({ "x-rl-remaining": "0", "x-rl-reset": "0" }),
+      NOW,
+    );
+
+    expect(greyNoiseQuotaAvailable(NOW)).toBe(false);
+    expect(greyNoiseQuotaRetryAfterMs(NOW)).toBe(60_000);
+    expect(greyNoiseQuotaAvailable(NOW + 60_000)).toBe(true);
   });
 });

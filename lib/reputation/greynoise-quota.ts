@@ -41,8 +41,10 @@ export function greyNoiseQuotaRetryAfterMs(nowMs: number): number {
 
 /**
  * Syncs local state with the provider. `X-Rl-Reset` is either an epoch
- * timestamp or a seconds-from-now delta, so both readings are accepted; a
- * missing header never triggers a backoff.
+ * timestamp or a seconds-from-now delta, so both readings are accepted.
+ * A spent quota or a 429 without a usable reset still backs off for
+ * `DEFAULT_QUOTA_BACKOFF_MS`, otherwise the gate would stay closed until
+ * process restart and retry-after would report 0.
  */
 export function observeGreyNoiseQuota(response: Response, nowMs: number): void {
   const remainingRaw = response.headers.get("x-rl-remaining");
@@ -69,7 +71,13 @@ export function observeGreyNoiseQuota(response: Response, nowMs: number): void {
     // reset header it still has to block, otherwise the next lookup would
     // immediately spend another request the provider will reject.
     remaining = 0;
-    if (resetAtMs <= nowMs) resetAtMs = nowMs + DEFAULT_QUOTA_BACKOFF_MS;
+  }
+
+  // remaining = 0 without a future reset would otherwise lock the gate until
+  // process restart: no further requests go out, so a later reset header
+  // never arrives, and retry-after would report 0 while still blocked.
+  if (remaining === 0 && resetAtMs <= nowMs) {
+    resetAtMs = nowMs + DEFAULT_QUOTA_BACKOFF_MS;
   }
 }
 

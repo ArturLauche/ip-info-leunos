@@ -7,7 +7,7 @@ type Bucket = {
 };
 
 const buckets = new Map<string, Bucket>();
-const MAX_BUCKETS = 10_000;
+export const MAX_BUCKETS = 10_000;
 let lastSweepAt = 0;
 
 /**
@@ -159,4 +159,9 @@ function trimOldestBuckets() {
     if (!oldestKey) return;
     buckets.delete(oldestKey);
   }
+}
+
+export function clearRateLimitBucketsForTests() {
+  buckets.clear();
+  lastSweepAt = 0;
 }

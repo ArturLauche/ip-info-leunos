@@ -1,9 +1,27 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { enforceRateLimit, getClientIp } from "./rate-limit";
+import {
+  clearRateLimitBucketsForTests,
+  enforceRateLimit,
+  getClientIp,
+  MAX_BUCKETS,
+} from "./rate-limit";
 
 afterEach(() => {
   vi.unstubAllEnvs();
+  vi.useRealTimers();
+  clearRateLimitBucketsForTests();
 });
+
+function requestForIp(ip: string) {
+  return new Request("https://example.test", {
+    headers: { "cf-connecting-ip": ip },
+  });
+}
+
+/** Unique IPv4s in 10.0.0.0/8 so a full map can be filled in tests. */
+function ipAt(index: number) {
+  return `10.${(index >> 16) & 255}.${(index >> 8) & 255}.${index & 255}`;
+}
 
 describe("rate limiting", () => {
   it("normalizes trusted proxy IP headers before building bucket keys", () => {
@@ -88,5 +106,54 @@ describe("rate limiting", () => {
         new Request("https://example.test", { headers: { "cf-connecting-ip": "198.51.100.8" } }),
       ),
     ).toBe("198.51.100.8");
+  });
+
+  it("keeps an incremented bucket from being evicted as the oldest entry", () => {
+    const routeKey = `evict-increment-${Date.now()}-${Math.random()}`;
+    const options = { limit: 2, windowMs: 60_000 };
+    const active = requestForIp(ipAt(1));
+
+    expect(enforceRateLimit(active, routeKey, options)).toBeNull();
+
+    for (let index = 2; index <= MAX_BUCKETS; index += 1) {
+      expect(enforceRateLimit(requestForIp(ipAt(index)), routeKey, options)).toBeNull();
+    }
+
+    // Incrementing must move the active bucket to the newest map position.
+    expect(enforceRateLimit(active, routeKey, options)).toBeNull();
+    expect(enforceRateLimit(requestForIp(ipAt(MAX_BUCKETS + 1)), routeKey, options)).toBeNull();
+
+    // If the active bucket had been evicted, this request would start a fresh
+    // counter and succeed instead of hitting the limit.
+    expect(enforceRateLimit(active, routeKey, options)?.status).toBe(429);
+  });
+
+  it("keeps a reset bucket from being evicted as the oldest entry", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-09-25T12:00:00.000Z"));
+
+    const routeKey = `evict-reset-${Date.now()}-${Math.random()}`;
+    const active = requestForIp(ipAt(1));
+    const filler = { limit: 2, windowMs: 60_000 };
+    // Keep the first window under 1s so the expired bucket is still in the
+    // map when it is reset: at MAX_BUCKETS a full sweep only runs after 1s.
+    const expiredWindow = { limit: 1, windowMs: 500 };
+
+    expect(enforceRateLimit(active, routeKey, expiredWindow)).toBeNull();
+
+    for (let index = 2; index <= MAX_BUCKETS; index += 1) {
+      expect(enforceRateLimit(requestForIp(ipAt(index)), routeKey, filler)).toBeNull();
+    }
+
+    vi.setSystemTime(new Date("2026-09-25T12:00:00.501Z"));
+
+    // Reset with a long window so the 1s sweep throttle still applies and the
+    // expired bucket stays in the map until the reset path reinserts it.
+    expect(enforceRateLimit(active, routeKey, { limit: 1, windowMs: 60_000 })).toBeNull();
+    expect(enforceRateLimit(requestForIp(ipAt(MAX_BUCKETS + 1)), routeKey, filler)).toBeNull();
+
+    expect(
+      enforceRateLimit(active, routeKey, { limit: 1, windowMs: 60_000 })?.status,
+    ).toBe(429);
   });
 });
