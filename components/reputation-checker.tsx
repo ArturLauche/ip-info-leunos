@@ -608,16 +608,16 @@ export function ReputationChecker({ initialIp = "" }: ReputationCheckerProps) {
                 icon={ListChecks}
                 label={t.reputationSectionSources}
                 primary={formatTemplate(t.reputationCoverageChecked, {
-                  count: result.coverage.checkedCount,
+                  count: formatNumber(result.coverage.checkedCount, locale),
                 })}
                 secondary={
                   result.coverage.matchedCount > 0
                     ? formatTemplate(t.reputationCoverageMatched, {
-                        count: result.coverage.matchedCount,
+                        count: formatNumber(result.coverage.matchedCount, locale),
                       })
                     : result.coverage.policyCount > 0
                       ? formatTemplate(t.reputationCoveragePolicy, {
-                          count: result.coverage.policyCount,
+                          count: formatNumber(result.coverage.policyCount, locale),
                         })
                       : undefined
                 }

@@ -73,8 +73,29 @@ describe("client IP discovery", () => {
   it("validates plausible IPv4 and IPv6 values", () => {
     expect(getIpVersion("203.0.113.7")).toBe(4);
     expect(getIpVersion("2001:db8::7")).toBe(6);
+    expect(getIpVersion("::ffff:203.0.113.7")).toBe(6);
+    expect(getIpVersion("::")).toBe(6);
+    expect(getIpVersion("::ffff:999.0.0.1")).toBeNull();
     expect(getIpVersion("999.0.0.1")).toBeNull();
     expect(getIpVersion("example.com")).toBeNull();
+  });
+
+  it("cancels the body of a failed provider response before trying the next one", async () => {
+    const cancel = vi.fn();
+    const failedBody = new ReadableStream({
+      cancel() {
+        cancel();
+      },
+    });
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(failedBody, { status: 503 }))
+      .mockResolvedValueOnce(textResponse("203.0.113.8"));
+
+    await expect(discoverClientIp({ fetchImpl })).resolves.toMatchObject({
+      ip: "203.0.113.8",
+    });
+    await vi.waitFor(() => expect(cancel).toHaveBeenCalled());
   });
 });
 

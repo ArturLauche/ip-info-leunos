@@ -152,6 +152,8 @@ async function tryProvider(
   fetchImpl: typeof fetch,
   signal?: AbortSignal,
 ): Promise<ClientIpDiscoveryResult | null> {
+  if (signal?.aborted) return null;
+
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   const abortFromCaller = () => controller.abort();
@@ -165,7 +167,11 @@ async function tryProvider(
       signal: controller.signal,
     });
 
-    if (!response.ok) return null;
+    if (!response.ok) {
+      // Release the failed response's connection before trying the next provider.
+      void response.body?.cancel().catch(() => {});
+      return null;
+    }
 
     const ip = await provider.parse(response);
     const version = getIpVersion(ip);
@@ -201,14 +207,21 @@ function isPlausibleIpv6(ip: string) {
   if (!ip.includes(":")) return false;
   if (!/^[0-9a-fA-F:.]+$/.test(ip)) return false;
 
-  const withoutIpv4Tail = ip.replace(/:\d{1,3}(?:\.\d{1,3}){3}$/, ":0:0");
-  if (withoutIpv4Tail.includes(":::")) return false;
+  const v4Tail = ip.match(/^(.*:)(\d{1,3}(?:\.\d{1,3}){3})$/);
+  let address = ip;
+  if (v4Tail) {
+    if (!isPlausibleIpv4(v4Tail[2])) return false;
+    address = `${v4Tail[1]}0:0`;
+  }
+  if (address.includes(":::")) return false;
 
-  const doubleColonCount = (withoutIpv4Tail.match(/::/g) || []).length;
+  const doubleColonCount = (address.match(/::/g) || []).length;
   if (doubleColonCount > 1) return false;
 
-  const groups = withoutIpv4Tail.split(":").filter(Boolean);
-  if (groups.length === 0 || groups.length > 8) return false;
+  const groups = address.split(":").filter(Boolean);
+  // "::" alone is a valid all-zero address.
+  if (groups.length === 0) return doubleColonCount === 1;
+  if (groups.length > 8) return false;
   if (doubleColonCount === 0 && groups.length !== 8) return false;
 
   return groups.every((group) => /^[0-9a-fA-F]{1,4}$/.test(group));
