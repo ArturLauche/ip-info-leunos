@@ -45,8 +45,6 @@ describe("GET /api/cdn probing", () => {
         releaseCname = () => reject(Object.assign(new Error("no cname"), { code: "ENODATA" }));
       }),
     );
-    vi.spyOn(dns, "resolve4").mockResolvedValue(["93.184.215.14"]);
-    vi.spyOn(dns, "resolve6").mockRejectedValue(Object.assign(new Error("none"), { code: "ENODATA" }));
     const fetchProbe = vi.spyOn(targets, "fetchPublicUrl").mockResolvedValue(
       new Response("ok", { status: 200, headers: { "cf-ray": "abc-FRA", server: "cloudflare" } }),
     );
@@ -69,8 +67,6 @@ describe("GET /api/cdn probing", () => {
   it("returns an unreachable result when cancelling the response body fails", async () => {
     vi.spyOn(dns, "lookup").mockResolvedValue([{ address: "93.184.215.14", family: 4 }] as never);
     vi.spyOn(dns, "resolveCname").mockRejectedValue(new Error("no cname"));
-    vi.spyOn(dns, "resolve4").mockResolvedValue(["93.184.215.14"]);
-    vi.spyOn(dns, "resolve6").mockResolvedValue([]);
     const stream = new ReadableStream({
       cancel() { return Promise.reject(new Error("connection reset")); },
     });
@@ -82,5 +78,43 @@ describe("GET /api/cdn probing", () => {
       ok: true,
       data: { reachable: false, reasonCode: "unreachable" },
     });
+  });
+
+  it("does not re-resolve A/AAAA records during a probe", async () => {
+    const lookup = vi.spyOn(dns, "lookup").mockResolvedValue([{ address: "93.184.215.14", family: 4 }] as never);
+    const resolveCname = vi.spyOn(dns, "resolveCname").mockRejectedValue(Object.assign(new Error("no cname"), { code: "ENODATA" }));
+    const resolve4 = vi.spyOn(dns, "resolve4").mockResolvedValue(["93.184.215.14"]);
+    const resolve6 = vi.spyOn(dns, "resolve6").mockRejectedValue(Object.assign(new Error("none"), { code: "ENODATA" }));
+    vi.spyOn(targets, "fetchPublicUrl").mockResolvedValue(new Response("ok", { status: 200 }));
+
+    const response = await GET(new Request("http://localhost/api/cdn?target=noresolve.example"));
+    const body = await response.json();
+
+    expect(body.ok).toBe(true);
+    // Validation still resolves the target once; the probe must not re-resolve.
+    expect(lookup).toHaveBeenCalledTimes(1);
+    expect(resolve4).not.toHaveBeenCalled();
+    expect(resolve6).not.toHaveBeenCalled();
+    expect(resolveCname).toHaveBeenCalled();
+  });
+
+  it("displays exactly the validated addresses as resolvedIps", async () => {
+    vi.spyOn(dns, "lookup").mockResolvedValue([
+      { address: "93.184.215.14", family: 4 },
+      { address: "2606:2800:220:1:248:1893:25c8:1946", family: 6 },
+      { address: "93.184.215.14", family: 4 },
+    ] as never);
+    vi.spyOn(dns, "resolveCname").mockRejectedValue(Object.assign(new Error("no cname"), { code: "ENODATA" }));
+    // 198.51.100.77 is in a blocked documentation range: a second resolution
+    // pass must not leak it into the displayed addresses.
+    vi.spyOn(dns, "resolve4").mockResolvedValue(["198.51.100.77"]);
+    vi.spyOn(dns, "resolve6").mockResolvedValue([]);
+    vi.spyOn(targets, "fetchPublicUrl").mockResolvedValue(new Response("ok", { status: 200 }));
+
+    const response = await GET(new Request("http://localhost/api/cdn?target=validated.example"));
+    const body = await response.json();
+
+    expect(body.ok).toBe(true);
+    expect(body.data.resolvedIps).toEqual(["93.184.215.14", "2606:2800:220:1:248:1893:25c8:1946"]);
   });
 });

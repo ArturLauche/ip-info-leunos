@@ -47,18 +47,6 @@ async function resolveCnameChain(hostname: string) {
   return cnames;
 }
 
-async function resolveIpAddresses(hostname: string) {
-  const [v4Result, v6Result] = await Promise.allSettled([
-    raceCdnResolve(dns.resolve4(hostname)),
-    raceCdnResolve(dns.resolve6(hostname)),
-  ]);
-
-  const ipv4 = v4Result.status === "fulfilled" ? v4Result.value : [];
-  const ipv6 = v6Result.status === "fulfilled" ? v6Result.value : [];
-
-  return [...new Set([...ipv4, ...ipv6])].slice(0, 8);
-}
-
 export async function GET(request: Request) {
   const limited = enforceRateLimit(request, "cdn", {
     limit: 20,
@@ -139,14 +127,14 @@ async function probeCdnTarget(
     })
     .catch((error: unknown) => ({ ok: false as const, error }));
 
-  const [cnameChain, dnsResolvedIps, probed] = await Promise.all([
+  const [cnameChain, probed] = await Promise.all([
     resolveCnameChain(hostname),
-    resolveIpAddresses(hostname),
     probe,
   ]);
 
-  const resolvedIps = [...new Set([...validatedIps, ...dnsResolvedIps])].slice(0, 8);
-
+  // Display exactly the addresses assertPublicUrl validated (deduped and
+  // capped at 8 by the caller); re-resolving here could show addresses that
+  // never passed validation.
   if (!probed.ok) {
     if (probed.error instanceof TargetValidationError) {
       return { ok: false, error: probed.error };
@@ -163,7 +151,7 @@ async function probeCdnTarget(
         reason: "Target could not be reached from the server.",
         reasonCode: "unreachable",
         matchedSignals: [],
-        resolvedIps,
+        resolvedIps: validatedIps,
         cnameChain,
         headers: [],
       },
@@ -214,7 +202,7 @@ async function probeCdnTarget(
       reason: detection?.reason || "No known CDN signature detected.",
       reasonCode: detection?.reasonCode || "no_known_signature",
       matchedSignals: detection?.matchedSignals || [],
-      resolvedIps,
+      resolvedIps: validatedIps,
       cnameChain,
       headers: selectedHeaders,
     },
