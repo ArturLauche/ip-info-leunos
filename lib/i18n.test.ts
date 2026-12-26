@@ -401,6 +401,14 @@ describe("legal content and safe fallback", () => {
     );
   });
 
+  it("pins the terms last-updated date in every supported catalog", () => {
+    // Bumping LAST_UPDATED in lib/terms.ts must update every locale copy;
+    // unlike the privacy date, no test pinned the terms date before.
+    for (const locale of SUPPORTED_LOCALES) {
+      expect(getTermsContent(locale).lastUpdated, locale).toBe("2026-06-15");
+    }
+  });
+
   it("provides complete legal content without English fallback aliases", () => {
     for (const locale of SUPPORTED_LOCALES) {
       const privacy = getPrivacyContent(locale);
