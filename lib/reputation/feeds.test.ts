@@ -226,3 +226,196 @@ describe("feed matching", () => {
     expect(drop.status).toBe("unavailable");
   });
 });
+
+describe("feed revalidation", () => {
+  const T0 = Date.parse("2026-09-02T12:00:00.000Z");
+  const FEODO_BODY = JSON.stringify([{ ip_address: "50.16.16.211", status: "online", malware: "QakBot" }]);
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  function mockNow(startMs: number) {
+    const clock = { now: startMs };
+    vi.spyOn(Date, "now").mockImplementation(() => clock.now);
+    return clock;
+  }
+
+  function feodoEntries(): Map<string, FeodoEntry> {
+    return new Map([
+      [
+        "50.16.16.211",
+        { ip: "50.16.16.211", status: "online", malware: "QakBot", firstSeen: null, lastOnline: null },
+      ],
+    ]);
+  }
+
+  function stubFetch(impl: (url: unknown, init?: RequestInit) => Promise<Response>) {
+    const fetchMock = vi.fn(impl);
+    vi.stubGlobal("fetch", fetchMock);
+    return fetchMock;
+  }
+
+  function requestHeaders(fetchMock: ReturnType<typeof stubFetch>, call = 0): Headers {
+    return new Headers((fetchMock.mock.calls[call][1] as RequestInit).headers);
+  }
+
+  /** A 304 whose body throws if anything tries to read it. */
+  function notModifiedResponse(headers: Record<string, string>): Response {
+    return {
+      status: 304,
+      ok: false,
+      headers: new Headers(headers),
+      body: {
+        cancel: () => Promise.resolve(),
+        getReader: () => {
+          throw new Error("a 304 response body must never be read");
+        },
+      },
+    } as unknown as Response;
+  }
+
+  it("sends conditional headers echoing the stored validators on refresh", async () => {
+    const clock = mockNow(T0);
+    setFeedStateForTests("feodo", feodoEntries(), T0, {
+      etag: "\"feodo-v1\"",
+      lastModified: "Wed, 02 Sep 2026 11:00:00 GMT",
+    });
+    const fetchMock = stubFetch(async () => new Response(null, { status: 304 }));
+
+    clock.now = T0 + 16 * 60_000; // Feodo TTL is 15 min
+    const result = await matchFeodo("50.16.16.211", clock.now);
+    expect(result.status).toBe("matched");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    const headers = requestHeaders(fetchMock);
+    expect(headers.get("if-none-match")).toBe("\"feodo-v1\"");
+    expect(headers.get("if-modified-since")).toBe("Wed, 02 Sep 2026 11:00:00 GMT");
+  });
+
+  it("serves cached data on a 304, never reads a body, and refreshes fetchedAt", async () => {
+    const clock = mockNow(T0);
+    setFeedStateForTests("feodo", feodoEntries(), T0, { etag: "\"feodo-v1\"" });
+    const fetchMock = stubFetch(async () => notModifiedResponse({ etag: "\"feodo-v2\"" }));
+
+    clock.now = T0 + 16 * 60_000;
+    expect((await matchFeodo("50.16.16.211", clock.now)).status).toBe("matched");
+
+    // fetchedAt moved to the 304 time: inside the new TTL window no request fires.
+    clock.now = T0 + 20 * 60_000;
+    expect((await matchFeodo("50.16.16.211", clock.now)).status).toBe("matched");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    // The validator carried by the 304 replaced the stored one.
+    clock.now = T0 + 32 * 60_000;
+    expect((await matchFeodo("50.16.16.211", clock.now)).status).toBe("matched");
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(requestHeaders(fetchMock, 1).get("if-none-match")).toBe("\"feodo-v2\"");
+  });
+
+  it("fires exactly one request per TTL window across sequential lookups", async () => {
+    const clock = mockNow(T0);
+    setFeedStateForTests("dropv4", [dropEntry("1.0.0.0/16")], T0, { etag: "\"drop-v1\"" });
+    const fetchMock = stubFetch(async () => new Response(null, { status: 304 }));
+
+    // First TTL window (DROP TTL is 60 min): one refresh, then cache hits.
+    clock.now = T0 + 61 * 60_000;
+    expect((await matchDrop("1.0.0.5", 4)).status).toBe("matched");
+    clock.now = T0 + 70 * 60_000;
+    expect((await matchDrop("1.0.0.5", 4)).status).toBe("matched");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    // Second TTL window starts 60 min after the 304 refreshed fetchedAt.
+    clock.now = T0 + 122 * 60_000;
+    expect((await matchDrop("1.0.0.5", 4)).status).toBe("matched");
+    clock.now = T0 + 130 * 60_000;
+    expect((await matchDrop("1.0.0.5", 4)).status).toBe("matched");
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("stores validators from a 200 and sends them on the next refresh", async () => {
+    const clock = mockNow(T0);
+    setFeedStateForTests("feodo", feodoEntries(), T0, { etag: "\"feodo-old\"" });
+    const fetchMock = stubFetch(
+      async () =>
+        new Response(FEODO_BODY, {
+          status: 200,
+          headers: { etag: "\"feodo-new\"", "last-modified": "Wed, 02 Sep 2026 12:30:00 GMT" },
+        }),
+    );
+
+    clock.now = T0 + 16 * 60_000;
+    expect((await matchFeodo("50.16.16.211", clock.now)).status).toBe("matched");
+    expect(requestHeaders(fetchMock, 0).get("if-none-match")).toBe("\"feodo-old\"");
+
+    clock.now = T0 + 32 * 60_000;
+    expect((await matchFeodo("50.16.16.211", clock.now)).status).toBe("matched");
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const second = requestHeaders(fetchMock, 1);
+    expect(second.get("if-none-match")).toBe("\"feodo-new\"");
+    expect(second.get("if-modified-since")).toBe("Wed, 02 Sep 2026 12:30:00 GMT");
+  });
+
+  it("sends an unconditional GET when no validators are stored", async () => {
+    const clock = mockNow(T0);
+    setFeedStateForTests("feodo", feodoEntries(), T0);
+    const fetchMock = stubFetch(async () => new Response(FEODO_BODY, { status: 200 }));
+
+    clock.now = T0 + 16 * 60_000;
+    expect((await matchFeodo("50.16.16.211", clock.now)).status).toBe("matched");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    const headers = requestHeaders(fetchMock);
+    expect(headers.get("if-none-match")).toBeNull();
+    expect(headers.get("if-modified-since")).toBeNull();
+  });
+
+  it("sends an unconditional GET past the 24 h cap even with stored validators", async () => {
+    const clock = mockNow(T0);
+    // fetchedAt was kept fresh by 304s while the data itself aged past 24 h.
+    setFeedStateForTests("feodo", feodoEntries(), T0 + 24 * 60 * 60_000, {
+      etag: "\"feodo-v1\"",
+      lastModified: "Wed, 02 Sep 2026 11:00:00 GMT",
+      lastFullDownloadAtMs: T0,
+    });
+    const fetchMock = stubFetch(
+      async () => new Response(FEODO_BODY, { status: 200, headers: { etag: "\"feodo-v2\"" } }),
+    );
+
+    clock.now = T0 + 25 * 60 * 60_000;
+    expect((await matchFeodo("50.16.16.211", clock.now)).status).toBe("matched");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const forced = requestHeaders(fetchMock);
+    expect(forced.get("if-none-match")).toBeNull();
+    expect(forced.get("if-modified-since")).toBeNull();
+
+    // The full download reset the cap: the next window revalidates conditionally.
+    clock.now = T0 + 25 * 60 * 60_000 + 16 * 60_000;
+    expect((await matchFeodo("50.16.16.211", clock.now)).status).toBe("matched");
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(requestHeaders(fetchMock, 1).get("if-none-match")).toBe("\"feodo-v2\"");
+  });
+
+  it("clearFeedStateForTests resets stored validators", async () => {
+    const clock = mockNow(T0);
+    setFeedStateForTests("feodo", feodoEntries(), T0, {
+      etag: "\"feodo-stale\"",
+      lastModified: "Wed, 02 Sep 2026 11:00:00 GMT",
+    });
+    clearFeedStateForTests();
+
+    const fetchMock = stubFetch(
+      async () => new Response(FEODO_BODY, { status: 200, headers: { etag: "\"feodo-fresh\"" } }),
+    );
+
+    clock.now = T0 + 16 * 60_000;
+    expect((await matchFeodo("50.16.16.211", clock.now)).status).toBe("matched");
+    const first = requestHeaders(fetchMock);
+    expect(first.get("if-none-match")).toBeNull();
+    expect(first.get("if-modified-since")).toBeNull();
+
+    clock.now = T0 + 32 * 60_000;
+    expect((await matchFeodo("50.16.16.211", clock.now)).status).toBe("matched");
+    expect(requestHeaders(fetchMock, 1).get("if-none-match")).toBe("\"feodo-fresh\"");
+  });
+});
