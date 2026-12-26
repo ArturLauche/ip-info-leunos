@@ -1,7 +1,13 @@
 import dns from "node:dns/promises";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import * as targets from "@/lib/network/target";
+import { clearCdnCacheForTests } from "@/lib/cdn-cache";
 import { GET } from "./route";
+
+afterEach(() => {
+  clearCdnCacheForTests();
+  vi.restoreAllMocks();
+});
 
 describe("GET /api/cdn", () => {
   it("rejects missing target with a validation error", async () => {
@@ -35,8 +41,6 @@ describe("GET /api/cdn", () => {
 });
 
 describe("GET /api/cdn probing", () => {
-  afterEach(() => vi.restoreAllMocks());
-
   it("starts the HTTP probe without waiting for the DNS enrichment and shares concurrent probes", async () => {
     vi.spyOn(dns, "lookup").mockResolvedValue([{ address: "93.184.215.14", family: 4 }] as never);
     let releaseCname!: () => void;
@@ -82,5 +86,89 @@ describe("GET /api/cdn probing", () => {
       ok: true,
       data: { reachable: false, reasonCode: "unreachable" },
     });
+  });
+});
+
+describe("GET /api/cdn cache", () => {
+  function mockPublicDns() {
+    vi.spyOn(dns, "lookup").mockResolvedValue([{ address: "93.184.215.14", family: 4 }] as never);
+    vi.spyOn(dns, "resolveCname").mockRejectedValue(Object.assign(new Error("no cname"), { code: "ENODATA" }));
+    vi.spyOn(dns, "resolve4").mockResolvedValue(["93.184.215.14"]);
+    vi.spyOn(dns, "resolve6").mockRejectedValue(Object.assign(new Error("none"), { code: "ENODATA" }));
+  }
+
+  it("serves a sequential repeat from the memo after one upstream probe", async () => {
+    mockPublicDns();
+    const fetchProbe = vi.spyOn(targets, "fetchPublicUrl").mockResolvedValue(
+      new Response("ok", { status: 200, headers: { "cf-ray": "abc-FRA", server: "cloudflare" } }),
+    );
+
+    const first = await GET(new Request("http://localhost/api/cdn?target=cached.example"));
+    const second = await GET(new Request("http://localhost/api/cdn?target=cached.example"));
+    const firstBody = await first.json();
+    const secondBody = await second.json();
+
+    expect(firstBody).toMatchObject({ ok: true, data: { reachable: true, detectedCdn: "Cloudflare" } });
+    expect(secondBody).toEqual(firstBody);
+    expect(fetchProbe).toHaveBeenCalledTimes(1);
+  });
+
+  it("still validates the target on every request, including cache hits", async () => {
+    mockPublicDns();
+    const assertPublic = vi.spyOn(targets, "assertPublicUrl");
+    const fetchProbe = vi.spyOn(targets, "fetchPublicUrl").mockResolvedValue(
+      new Response("ok", { status: 200, headers: { server: "cloudflare" } }),
+    );
+
+    await GET(new Request("http://localhost/api/cdn?target=guard.example"));
+    await GET(new Request("http://localhost/api/cdn?target=guard.example"));
+
+    // The SSRF guard runs before the cache lookup on both requests …
+    expect(assertPublic).toHaveBeenCalledTimes(2);
+    expect(dns.lookup).toHaveBeenCalledTimes(2);
+    // … while the expensive probe runs only once.
+    expect(fetchProbe).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not cache unreachable outcomes", async () => {
+    mockPublicDns();
+    const fetchProbe = vi.spyOn(targets, "fetchPublicUrl").mockRejectedValue(new Error("connection reset"));
+
+    const first = await GET(new Request("http://localhost/api/cdn?target=flappy.example"));
+    const second = await GET(new Request("http://localhost/api/cdn?target=flappy.example"));
+
+    expect(await first.json()).toMatchObject({ ok: true, data: { reachable: false, reasonCode: "unreachable" } });
+    expect(await second.json()).toMatchObject({ ok: true, data: { reachable: false, reasonCode: "unreachable" } });
+    expect(fetchProbe).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not cache error outcomes", async () => {
+    mockPublicDns();
+    const fetchProbe = vi.spyOn(targets, "fetchPublicUrl").mockRejectedValue(
+      new targets.TargetValidationError("target_blocked", "Blocked by policy.", 403),
+    );
+
+    const first = await GET(new Request("http://localhost/api/cdn?target=error.example"));
+    const second = await GET(new Request("http://localhost/api/cdn?target=error.example"));
+
+    expect((await first.json()).error.code).toBe("target_blocked");
+    expect((await second.json()).error.code).toBe("target_blocked");
+    expect(fetchProbe).toHaveBeenCalledTimes(2);
+  });
+
+  it("clearCdnCacheForTests resets the memo", async () => {
+    mockPublicDns();
+    const fetchProbe = vi.spyOn(targets, "fetchPublicUrl").mockImplementation(
+      async () => new Response("ok", { status: 200, headers: { server: "cloudflare" } }),
+    );
+
+    await GET(new Request("http://localhost/api/cdn?target=reset.example"));
+    await GET(new Request("http://localhost/api/cdn?target=reset.example"));
+    expect(fetchProbe).toHaveBeenCalledTimes(1);
+
+    clearCdnCacheForTests();
+
+    await GET(new Request("http://localhost/api/cdn?target=reset.example"));
+    expect(fetchProbe).toHaveBeenCalledTimes(2);
   });
 });
