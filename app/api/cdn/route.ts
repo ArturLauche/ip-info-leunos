@@ -4,6 +4,7 @@ import { createSingleFlight } from "@/lib/single-flight";
 import { z } from "zod";
 import { apiError, apiOk, apiValidationError } from "@/lib/api/response";
 import { enforceRateLimit } from "@/lib/api/rate-limit";
+import { cdnCache } from "@/lib/cdn-cache";
 import { detectCdn } from "@/lib/cdn-detection";
 import {
   assertPublicUrl,
@@ -96,14 +97,24 @@ export async function GET(request: Request) {
     );
   }
 
-  // CDN results depend only on the public target, never on the requester, so
-  // identical concurrent checks share one probe.
-  const outcome = await cdnFlights.run(normalized.toString(), () =>
+  // The target was validated above on every request; only the probe outcome is
+  // memoized. CDN results depend only on the public target, never on the
+  // requester, so identical concurrent checks share one probe.
+  const cacheKey = normalized.toString();
+  const cached = cdnCache.get(cacheKey);
+  if (cached) return apiOk(cached);
+
+  const outcome = await cdnFlights.run(cacheKey, () =>
     probeCdnTarget(normalized, hostname, resolvedIps),
   );
   if (!outcome.ok) {
     const { code, message, status, details } = outcome.error;
     return apiError(code, message, status, details);
+  }
+  // Only successful, reachable probes are memoized; unreachable results and
+  // errors re-probe on the next request so transient failures never stick.
+  if (outcome.payload.reachable === true) {
+    cdnCache.set(cacheKey, outcome.payload);
   }
   return apiOk(outcome.payload);
 }
