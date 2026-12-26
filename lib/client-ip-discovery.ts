@@ -123,6 +123,18 @@ export function resolveDisplayIps(
   };
 }
 
+/**
+ * Whether the visitor view should run the third-party IPv6 discovery for the
+ * given /api/ip data. False while the data is still loading (null) and when
+ * the API already returned an IPv6 address: resolveDisplayIps() gives that
+ * address unconditional precedence, so the discovery result would be
+ * discarded and the request is pure waste.
+ */
+export function shouldDiscoverClientIpv6(data: IpDisplayInput | null): boolean {
+  if (!data) return false;
+  return resolveDisplayIps(data).ipv6 === null;
+}
+
 export async function discoverClientIp({
   preferredVersion,
   timeoutMs = 2_800,
