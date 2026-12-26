@@ -8,6 +8,8 @@ import {
   tldReferralCache,
   whoisCache,
   whoisFlights,
+  whoisServerAddressCache,
+  type ValidatedWhoisServer,
   type WhoisOutcome,
 } from "@/lib/whois-cache";
 import { extractReferralServer, summarizeRdap, summarizeWhois } from "@/lib/whois";
@@ -39,20 +41,43 @@ function validateWhoisTarget(input: string) {
   return isIp(target) ? assertPublicIpAddress(target) : target;
 }
 
+/**
+ * Returns the validated connection target for a WHOIS server, memoized per
+ * server hostname. On a memo hit the DNS resolution and address validation
+ * are skipped; the socket still pins to the previously validated addresses.
+ */
+async function validatedWhoisServer(server: string): Promise<ValidatedWhoisServer> {
+  const memoized = whoisServerAddressCache.get(server);
+  if (memoized) return memoized;
+
+  const validated = await assertPublicTarget(server);
+  const target: ValidatedWhoisServer = {
+    hostname: validated.hostname,
+    addresses: validated.addresses,
+  };
+  whoisServerAddressCache.set(server, target);
+  return target;
+}
+
 async function queryWhois(server: string, query: string): Promise<string> {
-  const publicServer = await assertPublicTarget(server);
+  const publicServer = await validatedWhoisServer(server);
 
   return new Promise((resolve, reject) => {
     const socket = new net.Socket();
     const chunks: Buffer[] = [];
     let receivedBytes = 0;
     let settled = false;
+    let connected = false;
 
     const finish = (error?: Error) => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
       socket.destroy();
+      // A server that could not be connected at its memoized addresses may
+      // have moved: evict the memo so the next attempt re-resolves instead of
+      // reusing a stale address until the TTL expires.
+      if (error && !connected) whoisServerAddressCache.delete(server);
       if (error) reject(error);
       else resolve(Buffer.concat(chunks).toString("utf8"));
     };
@@ -71,6 +96,7 @@ async function queryWhois(server: string, query: string): Promise<string> {
       lookup: createPinnedLookup(publicServer.addresses),
       autoSelectFamily: true,
     }, () => {
+      connected = true;
       socket.write(`${query}\r\n`);
     });
 
