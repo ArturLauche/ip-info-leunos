@@ -3,24 +3,21 @@
  * The API returns these codes; the UI translates them via `lib/i18n.ts`.
  */
 
-export const CONNECTION_TYPES = [
-  "datacenter",
-  "tor",
-  "vpn",
-  "proxy",
-  "mobile",
-  "starlink",
-  "satellite",
-  "fiber",
-  "cable",
-  "fixed_wireless",
-  "dsl",
-  "business",
-  "fixed",
-  "unknown",
-] as const;
-
-export type ConnectionType = (typeof CONNECTION_TYPES)[number];
+export type ConnectionType =
+  | "datacenter"
+  | "tor"
+  | "vpn"
+  | "proxy"
+  | "mobile"
+  | "starlink"
+  | "satellite"
+  | "fiber"
+  | "cable"
+  | "fixed_wireless"
+  | "dsl"
+  | "business"
+  | "fixed"
+  | "unknown";
 
 export type ProxyType = "tor" | "vpn" | "hosting-proxy" | "unknown";
 
@@ -825,8 +822,4 @@ export function assessConnectionType(signals: ConnectionTypeSignals): Connection
   }
 
   return { connectionType: "fixed", confidence: "low", evidence: ["unspecified-fixed"] };
-}
-
-export function detectConnectionType(signals: ConnectionTypeSignals): ConnectionType {
-  return assessConnectionType(signals).connectionType;
 }

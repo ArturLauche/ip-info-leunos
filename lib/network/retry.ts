@@ -249,7 +249,6 @@ export async function withRetry<T>(
   const classify = options.classify ?? defaultClassifier;
   const sleep = options.sleep ?? sleepWithSignal;
   const signal = options.signal ?? null;
-  let lastError: unknown;
 
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     if (signal?.aborted) throw abortReason(signal);
@@ -257,7 +256,6 @@ export async function withRetry<T>(
     try {
       return await operation(attempt);
     } catch (error) {
-      lastError = error;
       if (signal?.aborted) throw abortReason(signal);
 
       const decision = normalizeDecision(classify(error));
@@ -276,7 +274,7 @@ export async function withRetry<T>(
     }
   }
 
-  throw lastError;
+  throw new Error("unreachable");
 }
 
 export type FetchLike = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
@@ -336,12 +334,12 @@ export async function fetchWithRetry(
 ): Promise<Response> {
   const method = (
     init.method ??
-    (typeof Request !== "undefined" && input instanceof Request ? input.method : "GET")
+    (input instanceof Request ? input.method : "GET")
   ).toUpperCase();
   const idempotent = options.idempotent ?? (method === "GET" || method === "HEAD");
   const fetchImpl = options.fetchImpl ?? fetch;
   const requestSignal = combineSignals([
-    typeof Request !== "undefined" && input instanceof Request ? input.signal : null,
+    input instanceof Request ? input.signal : null,
     init.signal,
     options.signal,
   ]);

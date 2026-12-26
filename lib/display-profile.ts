@@ -7,11 +7,9 @@
  * published as data attributes on <html> by components/display-profile.tsx.
  */
 
-export const DISPLAY_SHAPES = ["round", "rect", "unknown"] as const;
-export type DisplayShape = (typeof DISPLAY_SHAPES)[number];
+export type DisplayShape = "round" | "rect" | "unknown";
 
-export const DEVICE_POSTURES = ["continuous", "folded", "unknown"] as const;
-export type DevicePosture = (typeof DEVICE_POSTURES)[number];
+export type DevicePosture = "continuous" | "folded" | "unknown";
 
 export interface DisplayProfileInput {
   userAgent?: string;
@@ -161,7 +159,7 @@ function mediaMatches(query: string): boolean {
 }
 
 /** Reads the current browser state. Safe to call only on the client. */
-export function collectDisplayProfileInput(): DisplayProfileInput {
+function collectDisplayProfileInput(): DisplayProfileInput {
   if (typeof window === "undefined") return {};
 
   const posture = mediaMatches("(device-posture: folded)")

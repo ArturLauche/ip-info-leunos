@@ -29,7 +29,7 @@ export type PingMessageKey =
 
 export type PingMessageParams = Record<string, string | number>;
 
-export type DatabaseProbeResult = {
+type DatabaseProbeResult = {
   ok: boolean;
   latencyMs: number;
   message: string;
@@ -47,7 +47,7 @@ const DB_DISPLAY_NAMES: Record<DatabaseType, string> = {
   generic: "Generic",
 };
 
-export function databaseDisplayName(databaseType: DatabaseType): string {
+function databaseDisplayName(databaseType: DatabaseType): string {
   return DB_DISPLAY_NAMES[databaseType] ?? databaseType;
 }
 

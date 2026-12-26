@@ -5,9 +5,9 @@ import { withAbort, withTimeout } from "@/lib/async";
 import { TargetValidationError } from "./errors";
 import { requestPublicHttp, type PublicHttpOptions } from "./public-http";
 
-export { TargetValidationError, type TargetErrorCode } from "./errors";
+export { TargetValidationError } from "./errors";
 
-export type PublicTarget = {
+type PublicTarget = {
   input: string;
   hostname: string;
   addresses: string[];
@@ -146,7 +146,7 @@ export function normalizeWebUrl(input: string, defaultProtocol: "https:" | "http
   return normalizeParsedWebUrl(parsed);
 }
 
-export function normalizeHostname(hostname: string) {
+function normalizeHostname(hostname: string) {
   const normalizedInput = stripIpv6Brackets(hostname)
     .trim()
     .replace(/\.$/, "")
@@ -242,7 +242,7 @@ export function assertPublicIpAddress(address: string): string {
   throw new TargetValidationError("invalid_target", "Please provide a valid IP address.");
 }
 
-export async function resolveTargetAddresses(
+async function resolveTargetAddresses(
   hostname: string,
   options: { timeoutMs?: number } = {},
 ) {

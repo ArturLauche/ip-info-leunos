@@ -1,7 +1,3 @@
-export type ClientApiResponse<T> =
-  | { ok: true; data: T }
-  | { ok: false; error: { code: string; message: string; details?: unknown } };
-
 /**
  * Error thrown when an API route returns `{ ok: false }`. Carries the
  * machine-readable error code so UI code can map it to a translated

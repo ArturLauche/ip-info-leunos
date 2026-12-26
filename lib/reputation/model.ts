@@ -68,13 +68,6 @@ export const DIRECT_CATEGORIES: ReadonlySet<EvidenceCategory> = new Set([
   "proxy",
 ]);
 
-/** Mail-flow related categories shown in their own section. */
-export const MAIL_CATEGORIES: ReadonlySet<EvidenceCategory> = new Set([
-  "mail_policy",
-  "mail_reputation",
-  "spam_observed",
-]);
-
 /** Stable label keys for provider detail strings, mapped in lib/ui-copy.ts. */
 export type ReputationDetailLabel =
   | "riot"

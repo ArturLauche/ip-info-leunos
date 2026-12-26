@@ -9,7 +9,6 @@ export const siteConfig = {
   description:
     "Free network tools for public IP addresses, ASN, DNS, WHOIS, CDN detection, reachability and IP reputation.",
   url: "https://ip-info.leunos.com",
-  locale: "en_US",
   keywords: [
     "public IP",
     "my IP",

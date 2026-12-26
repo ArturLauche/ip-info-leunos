@@ -10,12 +10,12 @@ export type ApiErrorCode =
   | "timeout"
   | "network_error";
 
-export type ApiSuccess<T> = {
+type ApiSuccess<T> = {
   ok: true;
   data: T;
 };
 
-export type ApiFailure = {
+type ApiFailure = {
   ok: false;
   error: {
     code: ApiErrorCode;
@@ -23,8 +23,6 @@ export type ApiFailure = {
     details?: unknown;
   };
 };
-
-export type ApiResponse<T> = ApiSuccess<T> | ApiFailure;
 
 function withDefaultHeaders(init?: ResponseInit): ResponseInit {
   const headers = new Headers(init?.headers);
