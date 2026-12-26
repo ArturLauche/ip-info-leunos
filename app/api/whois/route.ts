@@ -8,6 +8,10 @@ import {
   tldReferralCache,
   whoisCache,
   whoisFlights,
+  whoisServerAddressCache,
+  whoisServerCacheKey,
+  whoisServerFlights,
+  type ValidatedWhoisServer,
   type WhoisOutcome,
 } from "@/lib/whois-cache";
 import { extractReferralServer, summarizeRdap, summarizeWhois } from "@/lib/whois";
@@ -39,8 +43,36 @@ function validateWhoisTarget(input: string) {
   return isIp(target) ? assertPublicIpAddress(target) : target;
 }
 
+/**
+ * Returns the validated connection target for a WHOIS server, memoized per
+ * canonical server hostname. On a memo hit the DNS resolution and address
+ * validation are skipped; the socket still pins to the previously validated
+ * addresses. Concurrent cold lookups share one validation, and the memo is
+ * re-checked inside the flight so a validation that settles late never
+ * overwrites an entry another request already stored.
+ */
+async function validatedWhoisServer(server: string): Promise<ValidatedWhoisServer> {
+  const key = whoisServerCacheKey(server);
+  const memoized = whoisServerAddressCache.get(key);
+  if (memoized) return memoized;
+
+  return whoisServerFlights.run(key, async () => {
+    const fresh = whoisServerAddressCache.get(key);
+    if (fresh) return fresh;
+
+    const validated = await assertPublicTarget(server);
+    const target: ValidatedWhoisServer = {
+      hostname: validated.hostname,
+      addresses: validated.addresses,
+    };
+    whoisServerAddressCache.set(key, target);
+    return target;
+  });
+}
+
 async function queryWhois(server: string, query: string): Promise<string> {
-  const publicServer = await assertPublicTarget(server);
+  const key = whoisServerCacheKey(server);
+  const publicServer = await validatedWhoisServer(server);
 
   return new Promise((resolve, reject) => {
     const socket = new net.Socket();
@@ -53,6 +85,12 @@ async function queryWhois(server: string, query: string): Promise<string> {
       settled = true;
       clearTimeout(timer);
       socket.destroy();
+      // An exchange that produced no response at all — a pre-connect failure,
+      // a reset or silent close after the accept, a timeout on a silent
+      // server — means the memoized addresses may have moved: evict the memo
+      // so the next attempt re-resolves instead of reusing a stale address
+      // until the TTL expires. An exchange that returned data keeps it.
+      if (receivedBytes === 0) whoisServerAddressCache.delete(key);
       if (error) reject(error);
       else resolve(Buffer.concat(chunks).toString("utf8"));
     };
