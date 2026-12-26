@@ -3,6 +3,7 @@ import {
   discoverClientIp,
   getIpVersion,
   resolveDisplayIps,
+  shouldDiscoverClientIpv6,
   type IpDisplayInput,
 } from "./client-ip-discovery";
 
@@ -143,6 +144,57 @@ describe("display IP fallback order", () => {
       source: "aws-check-ip",
       isFallback: true,
     });
+  });
+
+  it("keeps the primary IPv6 result when present", () => {
+    const display = resolveDisplayIps(
+      { ...baseData, ipv6: "2001:db8::10" },
+      null,
+      { ip: "2001:db8::14", version: 6, source: "ipify" },
+    );
+
+    expect(display.ipv6).toEqual({
+      ip: "2001:db8::10",
+      source: "api-ip-primary",
+      isFallback: false,
+    });
+  });
+
+  it("uses a valid external IPv6 only when no primary IPv6 exists", () => {
+    const display = resolveDisplayIps(baseData, null, {
+      ip: "2001:db8::14",
+      version: 6,
+      source: "ipify",
+    });
+
+    expect(display.ipv6).toEqual({
+      ip: "2001:db8::14",
+      source: "ipify",
+      isFallback: true,
+    });
+  });
+
+  it("returns no IPv6 when neither the API nor an external provider has one", () => {
+    expect(resolveDisplayIps(baseData).ipv6).toBeNull();
+  });
+});
+
+describe("shouldDiscoverClientIpv6", () => {
+  it("returns false while the /api/ip data is still loading", () => {
+    expect(shouldDiscoverClientIpv6(null)).toBe(false);
+  });
+
+  it("returns false when the API already returned an IPv6 address", () => {
+    expect(shouldDiscoverClientIpv6({ ipv4: "203.0.113.7", ipv6: "2001:db8::7" })).toBe(false);
+  });
+
+  it("returns true when the API data has no IPv6 address", () => {
+    expect(shouldDiscoverClientIpv6({ ipv4: "203.0.113.7", ipv6: null })).toBe(true);
+    expect(shouldDiscoverClientIpv6({ ipv4: null, ipv6: null })).toBe(true);
+  });
+
+  it("treats an invalid IPv6 value in the API data as absent", () => {
+    expect(shouldDiscoverClientIpv6({ ipv4: "203.0.113.7", ipv6: "not-an-ip" })).toBe(true);
   });
 });
 
