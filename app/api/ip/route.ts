@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { apiError, apiOk, apiValidationError } from "@/lib/api/response";
 import { enforceRateLimit } from "@/lib/api/rate-limit";
-import { parseLocaleCookie, resolveLocale } from "@/lib/i18n";
+import { parseLocaleCookie, resolveLocale } from "@/lib/locale-config";
 import {
   assessConnectionType,
   assessNetworkProxyHints,
