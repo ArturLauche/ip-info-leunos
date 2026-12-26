@@ -9,6 +9,8 @@ import {
   whoisCache,
   whoisFlights,
   whoisServerAddressCache,
+  whoisServerCacheKey,
+  whoisServerFlights,
   type ValidatedWhoisServer,
   type WhoisOutcome,
 } from "@/lib/whois-cache";
@@ -43,23 +45,33 @@ function validateWhoisTarget(input: string) {
 
 /**
  * Returns the validated connection target for a WHOIS server, memoized per
- * server hostname. On a memo hit the DNS resolution and address validation
- * are skipped; the socket still pins to the previously validated addresses.
+ * canonical server hostname. On a memo hit the DNS resolution and address
+ * validation are skipped; the socket still pins to the previously validated
+ * addresses. Concurrent cold lookups share one validation, and the memo is
+ * re-checked inside the flight so a validation that settles late never
+ * overwrites an entry another request already stored.
  */
 async function validatedWhoisServer(server: string): Promise<ValidatedWhoisServer> {
-  const memoized = whoisServerAddressCache.get(server);
+  const key = whoisServerCacheKey(server);
+  const memoized = whoisServerAddressCache.get(key);
   if (memoized) return memoized;
 
-  const validated = await assertPublicTarget(server);
-  const target: ValidatedWhoisServer = {
-    hostname: validated.hostname,
-    addresses: validated.addresses,
-  };
-  whoisServerAddressCache.set(server, target);
-  return target;
+  return whoisServerFlights.run(key, async () => {
+    const fresh = whoisServerAddressCache.get(key);
+    if (fresh) return fresh;
+
+    const validated = await assertPublicTarget(server);
+    const target: ValidatedWhoisServer = {
+      hostname: validated.hostname,
+      addresses: validated.addresses,
+    };
+    whoisServerAddressCache.set(key, target);
+    return target;
+  });
 }
 
 async function queryWhois(server: string, query: string): Promise<string> {
+  const key = whoisServerCacheKey(server);
   const publicServer = await validatedWhoisServer(server);
 
   return new Promise((resolve, reject) => {
@@ -67,17 +79,18 @@ async function queryWhois(server: string, query: string): Promise<string> {
     const chunks: Buffer[] = [];
     let receivedBytes = 0;
     let settled = false;
-    let connected = false;
 
     const finish = (error?: Error) => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
       socket.destroy();
-      // A server that could not be connected at its memoized addresses may
-      // have moved: evict the memo so the next attempt re-resolves instead of
-      // reusing a stale address until the TTL expires.
-      if (error && !connected) whoisServerAddressCache.delete(server);
+      // An exchange that produced no response at all — a pre-connect failure,
+      // a reset or silent close after the accept, a timeout on a silent
+      // server — means the memoized addresses may have moved: evict the memo
+      // so the next attempt re-resolves instead of reusing a stale address
+      // until the TTL expires. An exchange that returned data keeps it.
+      if (receivedBytes === 0) whoisServerAddressCache.delete(key);
       if (error) reject(error);
       else resolve(Buffer.concat(chunks).toString("utf8"));
     };
@@ -96,7 +109,6 @@ async function queryWhois(server: string, query: string): Promise<string> {
       lookup: createPinnedLookup(publicServer.addresses),
       autoSelectFamily: true,
     }, () => {
-      connected = true;
       socket.write(`${query}\r\n`);
     });
 

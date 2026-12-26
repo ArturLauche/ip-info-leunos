@@ -4,7 +4,11 @@ import { EventEmitter } from "node:events";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { clearRateLimitBucketsForTests } from "@/lib/api/rate-limit";
 import * as targets from "@/lib/network/target";
-import { clearWhoisCacheForTests } from "@/lib/whois-cache";
+import {
+  clearWhoisCacheForTests,
+  whoisServerAddressCache,
+  whoisServerCacheKey,
+} from "@/lib/whois-cache";
 import { GET } from "./route";
 
 afterEach(() => {
@@ -395,5 +399,279 @@ describe("GET /api/whois", () => {
     await GET(new Request("http://localhost/api/whois?target=two.example"));
     // Memo cold again: IANA and the registry are re-resolved from scratch.
     expect(dns.lookup).toHaveBeenCalledTimes(4);
+  });
+
+  it("shares one cold address validation between concurrent lookups", async () => {
+    vi.spyOn(dns, "lookup").mockResolvedValue([{ address: "8.8.8.8", family: 4 }] as never);
+    vi.spyOn(net, "Socket").mockImplementation(function () {
+      const socket = Object.assign(new EventEmitter(), {
+        destroy: vi.fn(), write: vi.fn(),
+        connect(options: net.TcpNetConnectOpts, callback: () => void) {
+          queueMicrotask(() => {
+            callback();
+            socket.emit("data", Buffer.from(options.host === "whois.iana.org"
+              ? "refer: whois.registry.example\r\n"
+              : "Registrar: Example Registry\r\n"));
+            socket.emit("close");
+          });
+        },
+      });
+      return socket as unknown as net.Socket;
+    });
+
+    const [first, second] = await Promise.all([
+      GET(new Request("http://localhost/api/whois?target=one.example")),
+      GET(new Request("http://localhost/api/whois?target=two.test")),
+    ]);
+
+    expect((await first.json()).data?.server).toBe("whois.registry.example");
+    expect((await second.json()).data?.server).toBe("whois.registry.example");
+    // Both lookups ran against a cold memo: one shared validation per server
+    // (IANA + registry), not one per lookup, which would resolve four times.
+    expect(dns.lookup).toHaveBeenCalledTimes(2);
+    expect(whoisServerAddressCache.size).toBe(2);
+  });
+
+  it("evicts memoized addresses when an accepted connection resets before any data", async () => {
+    vi.spyOn(dns, "lookup")
+      .mockResolvedValueOnce([{ address: "8.8.8.8", family: 4 }] as never)
+      .mockResolvedValueOnce([{ address: "8.8.8.8", family: 4 }] as never)
+      .mockResolvedValue([{ address: "9.9.9.9", family: 4 }] as never);
+    let registryMode: "up" | "reset" = "up";
+    const connections: Array<{ host?: string; addresses: unknown }> = [];
+    vi.spyOn(net, "Socket").mockImplementation(function () {
+      const socket = Object.assign(new EventEmitter(), {
+        destroy: vi.fn(), write: vi.fn(),
+        connect(options: net.TcpNetConnectOpts, callback: () => void) {
+          const lookup = vi.fn();
+          options.lookup!(options.host!, { all: true }, lookup);
+          connections.push({ host: options.host, addresses: lookup.mock.calls[0][1] });
+          queueMicrotask(() => {
+            if (options.host !== "whois.iana.org" && registryMode === "reset") {
+              callback();
+              socket.emit("error", new Error("ECONNRESET"));
+              return;
+            }
+            callback();
+            socket.emit("data", Buffer.from(options.host === "whois.iana.org"
+              ? "refer: whois.registry.example\r\n"
+              : "Registrar: Example Registry\r\n"));
+            socket.emit("close");
+          });
+        },
+      });
+      return socket as unknown as net.Socket;
+    });
+    vi.spyOn(targets, "fetchPublicUrl").mockResolvedValue(Response.json({ status: ["active"] }));
+
+    await GET(new Request("http://localhost/api/whois?target=a.example"));
+    expect(dns.lookup).toHaveBeenCalledTimes(2); // memo warm for both servers
+
+    registryMode = "reset";
+    const failed = await GET(new Request("http://localhost/api/whois?target=b.example"));
+    expect(await failed.json()).toMatchObject({ ok: true, data: { noteCode: "rdap_fallback" } });
+    // b connected with the memoized address (no re-resolve yet)…
+    expect(dns.lookup).toHaveBeenCalledTimes(2);
+    expect(connections[2]?.addresses).toEqual([{ address: "8.8.8.8", family: 4 }]);
+
+    registryMode = "up";
+    const recovered = await GET(new Request("http://localhost/api/whois?target=c.example"));
+    expect((await recovered.json()).data?.server).toBe("whois.registry.example");
+    // …the post-accept reset evicted the memo, so c re-resolves the registry.
+    expect(dns.lookup).toHaveBeenCalledTimes(3);
+    expect(connections.map((connection) => connection.host)).toEqual([
+      "whois.iana.org", "whois.registry.example", // a: cold memo
+      "whois.registry.example", // b: memoized address, accepted then reset
+      "whois.iana.org", "whois.registry.example", // c: IANA memoized, registry re-resolved
+    ]);
+    expect(connections[4]?.addresses).toEqual([{ address: "9.9.9.9", family: 4 }]);
+  });
+
+  it("evicts memoized addresses when an accepted connection closes without data", async () => {
+    vi.spyOn(dns, "lookup")
+      .mockResolvedValueOnce([{ address: "8.8.8.8", family: 4 }] as never)
+      .mockResolvedValueOnce([{ address: "8.8.8.8", family: 4 }] as never)
+      .mockResolvedValue([{ address: "9.9.9.9", family: 4 }] as never);
+    let registrySilent = false;
+    vi.spyOn(net, "Socket").mockImplementation(function () {
+      const socket = Object.assign(new EventEmitter(), {
+        destroy: vi.fn(), write: vi.fn(),
+        connect(options: net.TcpNetConnectOpts, callback: () => void) {
+          queueMicrotask(() => {
+            callback();
+            if (options.host !== "whois.iana.org" && registrySilent) {
+              socket.emit("close"); // accepted, then closed without a word
+              return;
+            }
+            socket.emit("data", Buffer.from(options.host === "whois.iana.org"
+              ? "refer: whois.registry.example\r\n"
+              : "Registrar: Example Registry\r\n"));
+            socket.emit("close");
+          });
+        },
+      });
+      return socket as unknown as net.Socket;
+    });
+
+    await GET(new Request("http://localhost/api/whois?target=a.example"));
+    expect(dns.lookup).toHaveBeenCalledTimes(2);
+
+    registrySilent = true;
+    const empty = await GET(new Request("http://localhost/api/whois?target=b.example"));
+    // A close without data still resolves (existing behavior), but the
+    // exchange produced no response, so the memo entry is evicted.
+    expect((await empty.json()).ok).toBe(true);
+    expect(dns.lookup).toHaveBeenCalledTimes(2);
+    expect(whoisServerAddressCache.get("whois.registry.example")).toBeUndefined();
+
+    registrySilent = false;
+    await GET(new Request("http://localhost/api/whois?target=c.example"));
+    // The next lookup re-resolves instead of reusing the stale address.
+    expect(dns.lookup).toHaveBeenCalledTimes(3);
+  });
+
+  it("evicts memoized addresses when an accepted connection stays silent until the timeout", async () => {
+    vi.useFakeTimers();
+    vi.spyOn(dns, "lookup")
+      .mockResolvedValueOnce([{ address: "8.8.8.8", family: 4 }] as never)
+      .mockResolvedValueOnce([{ address: "8.8.8.8", family: 4 }] as never)
+      .mockResolvedValue([{ address: "9.9.9.9", family: 4 }] as never);
+    let registrySilent = false;
+    vi.spyOn(net, "Socket").mockImplementation(function () {
+      const socket = Object.assign(new EventEmitter(), {
+        destroy: vi.fn(), write: vi.fn(),
+        connect(options: net.TcpNetConnectOpts, callback: () => void) {
+          queueMicrotask(() => {
+            callback();
+            if (options.host !== "whois.iana.org" && registrySilent) return; // accepted, then silence
+            socket.emit("data", Buffer.from(options.host === "whois.iana.org"
+              ? "refer: whois.registry.example\r\n"
+              : "Registrar: Example Registry\r\n"));
+            socket.emit("close");
+          });
+        },
+      });
+      return socket as unknown as net.Socket;
+    });
+    vi.spyOn(targets, "fetchPublicUrl").mockResolvedValue(Response.json({ status: ["active"] }));
+
+    await GET(new Request("http://localhost/api/whois?target=a.example"));
+    expect(dns.lookup).toHaveBeenCalledTimes(2);
+
+    registrySilent = true;
+    const pending = GET(new Request("http://localhost/api/whois?target=b.example"));
+    await vi.advanceTimersByTimeAsync(6000);
+    expect(await (await pending).json()).toMatchObject({ ok: true, data: { noteCode: "rdap_fallback" } });
+    // b ran on the memoized address; the silent accept timed out with no bytes.
+    expect(dns.lookup).toHaveBeenCalledTimes(2);
+    expect(whoisServerAddressCache.get("whois.registry.example")).toBeUndefined();
+
+    registrySilent = false;
+    const recovered = await GET(new Request("http://localhost/api/whois?target=c.example"));
+    expect((await recovered.json()).data?.server).toBe("whois.registry.example");
+    // The timeout evicted the memo: c re-resolves the registry.
+    expect(dns.lookup).toHaveBeenCalledTimes(3);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("keeps memoized addresses after a successful exchange", async () => {
+    vi.spyOn(dns, "lookup").mockResolvedValue([{ address: "8.8.8.8", family: 4 }] as never);
+    vi.spyOn(net, "Socket").mockImplementation(function () {
+      const socket = Object.assign(new EventEmitter(), {
+        destroy: vi.fn(), write: vi.fn(),
+        connect(options: net.TcpNetConnectOpts, callback: () => void) {
+          queueMicrotask(() => {
+            callback();
+            socket.emit("data", Buffer.from(options.host === "whois.iana.org"
+              ? "refer: whois.registry.example\r\n"
+              : "Registrar: Example Registry\r\n"));
+            socket.emit("close");
+          });
+        },
+      });
+      return socket as unknown as net.Socket;
+    });
+
+    await GET(new Request("http://localhost/api/whois?target=one.example"));
+    await GET(new Request("http://localhost/api/whois?target=two.example"));
+    await GET(new Request("http://localhost/api/whois?target=three.example"));
+
+    // Every exchange returned data: no eviction and no re-resolution.
+    expect(dns.lookup).toHaveBeenCalledTimes(2);
+    expect(whoisServerAddressCache.size).toBe(2);
+    expect(whoisServerAddressCache.get("whois.iana.org")).toBeDefined();
+    expect(whoisServerAddressCache.get("whois.registry.example")).toBeDefined();
+  });
+
+  it("shares one memo entry and one eviction across referral spellings", async () => {
+    vi.spyOn(dns, "lookup")
+      .mockResolvedValueOnce([{ address: "8.8.8.8", family: 4 }] as never)
+      .mockResolvedValueOnce([{ address: "8.8.8.8", family: 4 }] as never)
+      .mockResolvedValue([{ address: "9.9.9.9", family: 4 }] as never);
+    const referrals: Record<string, string> = {
+      "one.example": "whois.nic.io.",
+      "two.test": "whois.nic.io",
+      "three.test": "whois.nic.io",
+      "four.test": "whois.nic.io",
+    };
+    let registrySilent = false;
+    vi.spyOn(net, "Socket").mockImplementation(function () {
+      let query = "";
+      const socket = Object.assign(new EventEmitter(), {
+        destroy: vi.fn(),
+        write: vi.fn((data: string) => {
+          query = data.trim();
+        }),
+        connect(options: net.TcpNetConnectOpts, callback: () => void) {
+          queueMicrotask(() => {
+            callback();
+            if (options.host !== "whois.iana.org" && registrySilent) {
+              socket.emit("close");
+              return;
+            }
+            socket.emit("data", Buffer.from(options.host === "whois.iana.org"
+              ? `refer: ${referrals[query] ?? "whois.nic.io"}\r\n`
+              : "Registrar: Example Registry\r\n"));
+            socket.emit("close");
+          });
+        },
+      });
+      return socket as unknown as net.Socket;
+    });
+
+    // The dotted referral spelling validates and memoizes the server…
+    await GET(new Request("http://localhost/api/whois?target=one.example"));
+    expect(dns.lookup).toHaveBeenCalledTimes(2);
+    expect(whoisServerAddressCache.size).toBe(2);
+    expect(whoisServerAddressCache.get("whois.nic.io")).toBeDefined();
+
+    // …and the plain spelling hits the same entry instead of resolving again.
+    const second = await GET(new Request("http://localhost/api/whois?target=two.test"));
+    expect((await second.json()).data?.server).toBe("whois.nic.io");
+    expect(dns.lookup).toHaveBeenCalledTimes(2);
+    expect(whoisServerAddressCache.size).toBe(2);
+
+    // A failed probe under the plain spelling evicts the shared entry…
+    registrySilent = true;
+    await GET(new Request("http://localhost/api/whois?target=three.test"));
+    expect(whoisServerAddressCache.get("whois.nic.io")).toBeUndefined();
+
+    // …so the next lookup re-resolves, whichever spelling it arrives with.
+    registrySilent = false;
+    await GET(new Request("http://localhost/api/whois?target=four.test"));
+    expect(dns.lookup).toHaveBeenCalledTimes(3);
+  });
+});
+
+describe("whoisServerCacheKey", () => {
+  it("maps referral spelling variants to one canonical key", () => {
+    expect(whoisServerCacheKey("whois.nic.io")).toBe("whois.nic.io");
+    expect(whoisServerCacheKey("Whois.NIC.IO")).toBe("whois.nic.io");
+    expect(whoisServerCacheKey("whois.nic.io.")).toBe("whois.nic.io");
+    expect(whoisServerCacheKey("whois.nic.io:43")).toBe("whois.nic.io");
+    expect(whoisServerCacheKey("[2001:db8::43]")).toBe("2001:db8::43");
+    expect(whoisServerCacheKey("[2001:db8::43]:43")).toBe("2001:db8::43");
+    // A bare IPv6 literal keeps its colons.
+    expect(whoisServerCacheKey("2001:db8::43")).toBe("2001:db8::43");
   });
 });
