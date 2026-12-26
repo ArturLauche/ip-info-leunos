@@ -127,6 +127,7 @@ async function probeCdnTarget(
     maxRedirects: 3,
     timeoutMs: 6_000,
     maxContentLengthBytes: 1_000_000,
+    headersOnly: true,
     headers: {
       "user-agent": "ip-info-leunos-cdn-check/1.2",
       accept:
