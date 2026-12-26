@@ -1,4 +1,7 @@
 import dns from "node:dns/promises";
+import http from "node:http";
+import { EventEmitter } from "node:events";
+import { PassThrough } from "node:stream";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import * as targets from "@/lib/network/target";
 import { clearCdnCacheForTests } from "@/lib/cdn-cache";
@@ -120,6 +123,33 @@ describe("GET /api/cdn probing", () => {
 
     expect(body.ok).toBe(true);
     expect(body.data.resolvedIps).toEqual(["93.184.215.14", "2606:2800:220:1:248:1893:25c8:1946"]);
+  });
+
+  it("probes headers only, so an oversized declared body still returns a CDN result", async () => {
+    vi.spyOn(dns, "lookup").mockResolvedValue([{ address: "93.184.215.14", family: 4 }] as never);
+    vi.spyOn(dns, "resolveCname").mockRejectedValue(Object.assign(new Error("no cname"), { code: "ENODATA" }));
+    // The real fetchPublicUrl runs against a mocked transport: the target
+    // declares a 2,000,000-byte body, over the probe's 1,000,000-byte cap.
+    const message = Object.assign(new PassThrough(), {
+      statusCode: 200,
+      rawHeaders: ["content-length", "2000000", "server", "cloudflare", "cf-ray", "abc-FRA"],
+    });
+    const request = Object.assign(new EventEmitter(), {
+      end: vi.fn(() => queueMicrotask(() => request.emit("response", message))),
+      destroy: vi.fn(),
+    });
+    vi.spyOn(http, "request").mockImplementation((() => request) as unknown as typeof http.request);
+
+    const response = await GET(new Request("http://localhost/api/cdn?target=http%3A%2F%2Foversized.example%2F"));
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(body).toMatchObject({
+      ok: true,
+      data: { reachable: true, status: 200, usesCdn: true, detectedCdn: "Cloudflare" },
+    });
+    expect(message.destroyed).toBe(true);
+    expect(message.listenerCount("data")).toBe(0);
   });
 });
 
