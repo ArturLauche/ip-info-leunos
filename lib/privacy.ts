@@ -118,7 +118,6 @@ const de: PrivacyContent = {
       heading: "7. Cookies",
       paragraphs: [
         "Diese Seite setzt keine Einwilligungs-, Tracking- oder Werbe-Cookies und keine vergleichbaren Techniken zum geräteübergreifenden Wiedererkennen ein. Es findet lediglich die unter „Lokale Speicherung“ beschriebene, technisch notwendige Speicherung statt: Ihre Designeinstellung und Ihre Sprachauswahl im lokalen Speicher Ihres Browsers.",
-        "Da keine zustimmungspflichtigen Cookies oder Tracker verwendet werden, ist ein Cookie-Banner für diese Seite nicht erforderlich.",
       ],
     },
     {
@@ -238,7 +237,6 @@ const en: PrivacyContent = {
       heading: "7. Cookies",
       paragraphs: [
         "This site sets no consent, tracking or advertising cookies, and uses no comparable techniques to recognize you across devices. Only the technically necessary storage described under “Local storage” takes place: your theme preference and your language choice, in your browser's local storage.",
-        "Because no consent-requiring cookies or trackers are used, a cookie banner is not required for this site.",
       ],
     },
     {

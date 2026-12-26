@@ -5,13 +5,9 @@ export type UiCopy = {
   pingCustomPort: string;
   dnsTypeAll: string;
   dnsErrorTimeout: string;
-  dnsErrorNotFound: string;
   dnsErrorTemporary: string;
-  dnsRecordQueryError: string;
   dnsErrorUnknown: string;
   pingResultUnknown: string;
-  pingDetailUdpConnectionless: string;
-  pingDetailGenericDatabaseTcpOnly: string;
   cdnReasonMatchedSignals: string;
   cdnReasonGoogleFingerprint: string;
   cdnReasonMicrosoftFingerprint: string;
@@ -48,15 +44,9 @@ export const uiCopy: Record<Locale, UiCopy> = {
     pingCustomPort: "Custom port",
     dnsTypeAll: "All",
     dnsErrorTimeout: "The DNS query timed out.",
-    dnsErrorNotFound: "No DNS record was found.",
     dnsErrorTemporary: "The DNS resolver returned a temporary failure.",
-    dnsRecordQueryError: "{type}: the record query failed.",
     dnsErrorUnknown: "The DNS lookup failed.",
     pingResultUnknown: "The check returned an unknown result.",
-    pingDetailUdpConnectionless:
-      "UDP is connectionless; success means the packet was sent without an immediate error.",
-    pingDetailGenericDatabaseTcpOnly:
-      "This confirms TCP reachability, not database authentication or protocol readiness.",
     cdnReasonMatchedSignals: "Matched CDN signals.",
     cdnReasonGoogleFingerprint: "Google frontend server fingerprint detected.",
     cdnReasonMicrosoftFingerprint: "Microsoft server fingerprint detected.",
@@ -95,15 +85,9 @@ export const uiCopy: Record<Locale, UiCopy> = {
     pingCustomPort: "Manueller Port",
     dnsTypeAll: "Alle",
     dnsErrorTimeout: "Die DNS-Abfrage hat zu lange gedauert.",
-    dnsErrorNotFound: "Es wurde kein DNS-Eintrag gefunden.",
     dnsErrorTemporary: "Der DNS-Resolver hat einen temporären Fehler gemeldet.",
-    dnsRecordQueryError: "{type}: Die Record-Abfrage ist fehlgeschlagen.",
     dnsErrorUnknown: "Die DNS-Abfrage ist fehlgeschlagen.",
     pingResultUnknown: "Die Prüfung hat ein unbekanntes Ergebnis geliefert.",
-    pingDetailUdpConnectionless:
-      "UDP ist verbindungslos; Erfolg bedeutet, dass das Paket ohne sofortigen Fehler gesendet wurde.",
-    pingDetailGenericDatabaseTcpOnly:
-      "Dies bestätigt TCP-Erreichbarkeit, nicht die Datenbankauthentifizierung oder Protokollbereitschaft.",
     cdnReasonMatchedSignals: "CDN-Signale erkannt.",
     cdnReasonGoogleFingerprint: "Google-Frontend-Server-Fingerabdruck erkannt.",
     cdnReasonMicrosoftFingerprint: "Microsoft-Server-Fingerabdruck erkannt.",
@@ -143,15 +127,9 @@ export const uiCopy: Record<Locale, UiCopy> = {
     pingCustomPort: "Puerto personalizado",
     dnsTypeAll: "Todos",
     dnsErrorTimeout: "La consulta DNS ha agotado el tiempo de espera.",
-    dnsErrorNotFound: "No se encontró ningún registro DNS.",
     dnsErrorTemporary: "El resolvedor DNS devolvió un error temporal.",
-    dnsRecordQueryError: "{type}: la consulta del registro falló.",
     dnsErrorUnknown: "La búsqueda DNS falló.",
     pingResultUnknown: "La comprobación devolvió un resultado desconocido.",
-    pingDetailUdpConnectionless:
-      "UDP no establece conexiones; el éxito significa que el paquete se envió sin un error inmediato.",
-    pingDetailGenericDatabaseTcpOnly:
-      "Esto confirma la accesibilidad por TCP, no la autenticación de la base de datos ni la disponibilidad del protocolo.",
     cdnReasonMatchedSignals: "Se detectaron señales de CDN.",
     cdnReasonGoogleFingerprint:
       "Se detectó la huella del servidor frontend de Google.",
@@ -194,15 +172,9 @@ export const uiCopy: Record<Locale, UiCopy> = {
     pingCustomPort: "Port personnalisé",
     dnsTypeAll: "Tous",
     dnsErrorTimeout: "La requête DNS a expiré.",
-    dnsErrorNotFound: "Aucun enregistrement DNS n’a été trouvé.",
     dnsErrorTemporary: "Le résolveur DNS a renvoyé une erreur temporaire.",
-    dnsRecordQueryError: "{type} : la requête de l’enregistrement a échoué.",
     dnsErrorUnknown: "La résolution DNS a échoué.",
     pingResultUnknown: "Le test a renvoyé un résultat inconnu.",
-    pingDetailUdpConnectionless:
-      "L’UDP est sans connexion ; une réussite signifie que le paquet a été envoyé sans erreur immédiate.",
-    pingDetailGenericDatabaseTcpOnly:
-      "Cela confirme l’accessibilité TCP, et non l’authentification de la base de données ni la disponibilité du protocole.",
     cdnReasonMatchedSignals: "Signaux CDN détectés.",
     cdnReasonGoogleFingerprint:
       "Empreinte du serveur frontend de Google détectée.",
@@ -245,15 +217,9 @@ export const uiCopy: Record<Locale, UiCopy> = {
     pingCustomPort: "Porta personalizzata",
     dnsTypeAll: "Tutti",
     dnsErrorTimeout: "La query DNS è scaduta.",
-    dnsErrorNotFound: "Non è stato trovato alcun record DNS.",
     dnsErrorTemporary: "Il resolver DNS ha restituito un errore temporaneo.",
-    dnsRecordQueryError: "{type}: la query del record non è riuscita.",
     dnsErrorUnknown: "La ricerca DNS non è riuscita.",
     pingResultUnknown: "Il controllo ha restituito un risultato sconosciuto.",
-    pingDetailUdpConnectionless:
-      "L’UDP è senza connessione; un esito positivo significa che il pacchetto è stato inviato senza errori immediati.",
-    pingDetailGenericDatabaseTcpOnly:
-      "Questo conferma la raggiungibilità TCP, non l’autenticazione del database o la disponibilità del protocollo.",
     cdnReasonMatchedSignals: "Rilevati segnali CDN.",
     cdnReasonGoogleFingerprint:
       "Rilevata l’impronta del server frontend di Google.",
@@ -296,15 +262,9 @@ export const uiCopy: Record<Locale, UiCopy> = {
     pingCustomPort: "Aangepaste poort",
     dnsTypeAll: "Alle",
     dnsErrorTimeout: "De DNS-query is verlopen.",
-    dnsErrorNotFound: "Er is geen DNS-record gevonden.",
     dnsErrorTemporary: "De DNS-resolver gaf een tijdelijke fout terug.",
-    dnsRecordQueryError: "{type}: de DNS-recordquery is mislukt.",
     dnsErrorUnknown: "De DNS-lookup is mislukt.",
     pingResultUnknown: "De controle gaf een onbekend resultaat.",
-    pingDetailUdpConnectionless:
-      "UDP is verbindingsloos; succes betekent dat het pakket zonder onmiddellijke fout is verzonden.",
-    pingDetailGenericDatabaseTcpOnly:
-      "Dit bevestigt TCP-bereikbaarheid, niet database-authenticatie of de gereedheid van het protocol.",
     cdnReasonMatchedSignals: "CDN-signalen gedetecteerd.",
     cdnReasonGoogleFingerprint:
       "Vingerafdruk van Google-frontendserver gedetecteerd.",
@@ -346,15 +306,9 @@ export const uiCopy: Record<Locale, UiCopy> = {
     pingCustomPort: "Port niestandardowy",
     dnsTypeAll: "Wszystkie",
     dnsErrorTimeout: "Zapytanie DNS upłynęło.",
-    dnsErrorNotFound: "Nie znaleziono żadnego rekordu DNS.",
     dnsErrorTemporary: "Resolver DNS zwrócił tymczasowy błąd.",
-    dnsRecordQueryError: "{type}: zapytanie rekordu nie powiodło się.",
     dnsErrorUnknown: "Wyszukiwanie DNS nie powiodło się.",
     pingResultUnknown: "Test zwrócił nieznany wynik.",
-    pingDetailUdpConnectionless:
-      "UDP jest bezpołączeniowy; sukces oznacza, że pakiet został wysłany bez natychmiastowego błędu.",
-    pingDetailGenericDatabaseTcpOnly:
-      "Potwierdza to osiągalność przez TCP, a nie uwierzytelnianie w bazie danych ani gotowość protokołu.",
     cdnReasonMatchedSignals: "Wykryto sygnały CDN.",
     cdnReasonGoogleFingerprint: "Wykryto odcisk serwera frontendowego Google.",
     cdnReasonMicrosoftFingerprint: "Wykryto odcisk serwera Microsoft.",
@@ -394,15 +348,9 @@ export const uiCopy: Record<Locale, UiCopy> = {
     pingCustomPort: "Porta personalizada",
     dnsTypeAll: "Todos",
     dnsErrorTimeout: "A consulta DNS expirou.",
-    dnsErrorNotFound: "Nenhum registro DNS foi encontrado.",
     dnsErrorTemporary: "O resolvedor DNS retornou uma falha temporária.",
-    dnsRecordQueryError: "{type}: a consulta do registro falhou.",
     dnsErrorUnknown: "A consulta DNS falhou.",
     pingResultUnknown: "A verificação retornou um resultado desconhecido.",
-    pingDetailUdpConnectionless:
-      "O UDP não mantém conexão; o sucesso significa que o pacote foi enviado sem erro imediato.",
-    pingDetailGenericDatabaseTcpOnly:
-      "Isso confirma a acessibilidade por TCP, não a autenticação do banco de dados nem a prontidão do protocolo.",
     cdnReasonMatchedSignals: "Sinais de CDN detectados.",
     cdnReasonGoogleFingerprint:
       "Impressão digital do servidor frontend do Google detectada.",
@@ -446,15 +394,9 @@ export const uiCopy: Record<Locale, UiCopy> = {
     pingCustomPort: "Porta personalizada",
     dnsTypeAll: "Todos",
     dnsErrorTimeout: "A consulta DNS expirou.",
-    dnsErrorNotFound: "Não foi encontrado nenhum registo DNS.",
     dnsErrorTemporary: "O resolvedor DNS devolveu uma falha temporária.",
-    dnsRecordQueryError: "{type}: a consulta do registo falhou.",
     dnsErrorUnknown: "A pesquisa DNS falhou.",
     pingResultUnknown: "O teste devolveu um resultado desconhecido.",
-    pingDetailUdpConnectionless:
-      "O UDP não mantém ligação; o sucesso significa que o pacote foi enviado sem erro imediato.",
-    pingDetailGenericDatabaseTcpOnly:
-      "Isto confirma a acessibilidade por TCP, não a autenticação da base de dados nem a prontidão do protocolo.",
     cdnReasonMatchedSignals: "Foram detetados sinais de CDN.",
     cdnReasonGoogleFingerprint:
       "Impressão digital do servidor frontend do Google detetada.",
@@ -498,15 +440,9 @@ export const uiCopy: Record<Locale, UiCopy> = {
     pingCustomPort: "カスタムポート",
     dnsTypeAll: "すべて",
     dnsErrorTimeout: "DNSクエリがタイムアウトしました。",
-    dnsErrorNotFound: "DNSレコードが見つかりませんでした。",
     dnsErrorTemporary: "DNSリゾルバーが一時的なエラーを返しました。",
-    dnsRecordQueryError: "{type}: レコードの取得に失敗しました。",
     dnsErrorUnknown: "DNS検索に失敗しました。",
     pingResultUnknown: "チェック結果が不明でした。",
-    pingDetailUdpConnectionless:
-      "UDPは接続を確立しないため、成功とは、即時エラーなしでパケットが送信されたことを意味します。",
-    pingDetailGenericDatabaseTcpOnly:
-      "これはTCPの到達性を確認するもので、データベース認証やプロトコルの準備状況を確認するものではありません。",
     cdnReasonMatchedSignals: "CDNシグナルを検出しました。",
     cdnReasonGoogleFingerprint:
       "Googleフロントエンドサーバーのフィンガープリントを検出しました。",
@@ -548,15 +484,9 @@ export const uiCopy: Record<Locale, UiCopy> = {
     pingCustomPort: "사용자 지정 포트",
     dnsTypeAll: "모두",
     dnsErrorTimeout: "DNS 쿼리 시간이 초과되었습니다.",
-    dnsErrorNotFound: "DNS 레코드를 찾을 수 없습니다.",
     dnsErrorTemporary: "DNS 리졸버가 일시적인 오류를 반환했습니다.",
-    dnsRecordQueryError: "{type}: 레코드 조회에 실패했습니다.",
     dnsErrorUnknown: "DNS 조회에 실패했습니다.",
     pingResultUnknown: "검사 결과를 알 수 없습니다.",
-    pingDetailUdpConnectionless:
-      "UDP는 연결을 설정하지 않는 프로토콜입니다. 성공은 즉각적인 오류 없이 패킷이 전송되었다는 뜻입니다.",
-    pingDetailGenericDatabaseTcpOnly:
-      "이는 TCP 연결 가능 여부를 확인할 뿐이며, 데이터베이스 인증이나 프로토콜 준비 상태를 확인하는 것은 아닙니다.",
     cdnReasonMatchedSignals: "CDN 신호가 감지되었습니다.",
     cdnReasonGoogleFingerprint:
       "Google 프런트엔드 서버의 핑거프린트가 감지되었습니다.",
@@ -597,15 +527,9 @@ export const uiCopy: Record<Locale, UiCopy> = {
     pingCustomPort: "Пользовательский порт",
     dnsTypeAll: "Все",
     dnsErrorTimeout: "Истекло время ожидания DNS-запроса.",
-    dnsErrorNotFound: "DNS-запись не найдена.",
     dnsErrorTemporary: "DNS-резолвер вернул временную ошибку.",
-    dnsRecordQueryError: "{type}: не удалось выполнить запрос записи.",
     dnsErrorUnknown: "Не удалось выполнить поиск DNS.",
     pingResultUnknown: "Проверка вернула неизвестный результат.",
-    pingDetailUdpConnectionless:
-      "UDP не устанавливает соединение; успех означает, что пакет отправлен без немедленной ошибки.",
-    pingDetailGenericDatabaseTcpOnly:
-      "Это подтверждает доступность по TCP, а не аутентификацию базы данных или готовность протокола.",
     cdnReasonMatchedSignals: "Обнаружены сигналы CDN.",
     cdnReasonGoogleFingerprint: "Обнаружен отпечаток сервера frontend Google.",
     cdnReasonMicrosoftFingerprint: "Обнаружен отпечаток сервера Microsoft.",
@@ -645,15 +569,9 @@ export const uiCopy: Record<Locale, UiCopy> = {
     pingCustomPort: "Користувацький порт",
     dnsTypeAll: "Усі",
     dnsErrorTimeout: "Час очікування DNS-запиту минув.",
-    dnsErrorNotFound: "DNS-запис не знайдено.",
     dnsErrorTemporary: "DNS-резолвер повернув тимчасову помилку.",
-    dnsRecordQueryError: "{type}: не вдалося виконати запит до DNS-запису.",
     dnsErrorUnknown: "Пошук DNS не вдався.",
     pingResultUnknown: "Перевірка повернула невідомий результат.",
-    pingDetailUdpConnectionless:
-      "UDP не встановлює з’єднання; успіх означає, що пакет було надіслано без негайної помилки.",
-    pingDetailGenericDatabaseTcpOnly:
-      "Це підтверджує доступність через TCP, а не автентифікацію бази даних чи готовність протоколу.",
     cdnReasonMatchedSignals: "Виявлено сигнали CDN.",
     cdnReasonGoogleFingerprint: "Виявлено відбиток сервера frontend Google.",
     cdnReasonMicrosoftFingerprint: "Виявлено відбиток сервера Microsoft.",
@@ -693,15 +611,9 @@ export const uiCopy: Record<Locale, UiCopy> = {
     pingCustomPort: "自定义端口",
     dnsTypeAll: "全部",
     dnsErrorTimeout: "DNS 查询超时。",
-    dnsErrorNotFound: "未找到 DNS 记录。",
     dnsErrorTemporary: "DNS 解析器返回了临时错误。",
-    dnsRecordQueryError: "{type}：记录查询失败。",
     dnsErrorUnknown: "DNS 查找失败。",
     pingResultUnknown: "检查返回了未知结果。",
-    pingDetailUdpConnectionless:
-      "UDP 是无连接协议；成功表示数据包已发送，且没有立即报错。",
-    pingDetailGenericDatabaseTcpOnly:
-      "这仅确认 TCP 可达性，不代表数据库认证或协议已就绪。",
     cdnReasonMatchedSignals: "检测到 CDN 信号。",
     cdnReasonGoogleFingerprint: "检测到 Google 前端服务器指纹。",
     cdnReasonMicrosoftFingerprint: "检测到 Microsoft 服务器指纹。",
@@ -739,15 +651,9 @@ export const uiCopy: Record<Locale, UiCopy> = {
     pingCustomPort: "自訂連接埠",
     dnsTypeAll: "全部",
     dnsErrorTimeout: "DNS 查詢逾時。",
-    dnsErrorNotFound: "找不到 DNS 記錄。",
     dnsErrorTemporary: "DNS 解析器傳回了暫時性錯誤。",
-    dnsRecordQueryError: "{type}：記錄查詢失敗。",
     dnsErrorUnknown: "DNS 查詢失敗。",
     pingResultUnknown: "檢查傳回了未知結果。",
-    pingDetailUdpConnectionless:
-      "UDP 是無連線協定；成功表示封包已傳送，且沒有立即發生錯誤。",
-    pingDetailGenericDatabaseTcpOnly:
-      "這只確認 TCP 可達性，不代表資料庫驗證或協定已就緒。",
     cdnReasonMatchedSignals: "偵測到 CDN 訊號。",
     cdnReasonGoogleFingerprint: "偵測到 Google 前端伺服器指紋。",
     cdnReasonMicrosoftFingerprint: "偵測到 Microsoft 伺服器指紋。",
@@ -785,15 +691,9 @@ export const uiCopy: Record<Locale, UiCopy> = {
     pingCustomPort: "منفذ مخصص",
     dnsTypeAll: "الكل",
     dnsErrorTimeout: "انتهت مهلة استعلام DNS.",
-    dnsErrorNotFound: "لم يتم العثور على أي سجل DNS.",
     dnsErrorTemporary: "أعاد محلّل DNS خطأً مؤقتًا.",
-    dnsRecordQueryError: "{type}: فشل استعلام السجل.",
     dnsErrorUnknown: "فشل بحث DNS.",
     pingResultUnknown: "أعاد الفحص نتيجة غير معروفة.",
-    pingDetailUdpConnectionless:
-      "UDP بروتوكول بلا اتصال؛ تعني النجاحية إرسال الحزمة دون خطأ فوري.",
-    pingDetailGenericDatabaseTcpOnly:
-      "يؤكد هذا إمكانية الوصول عبر TCP، وليس مصادقة قاعدة البيانات أو جاهزية البروتوكول.",
     cdnReasonMatchedSignals: "تم اكتشاف إشارات CDN.",
     cdnReasonGoogleFingerprint:
       "تم اكتشاف بصمة خادم الواجهة الأمامية من Google.",
@@ -833,15 +733,9 @@ export const uiCopy: Record<Locale, UiCopy> = {
     pingCustomPort: "कस्टम पोर्ट",
     dnsTypeAll: "सभी",
     dnsErrorTimeout: "DNS क्वेरी टाइम आउट हो गई।",
-    dnsErrorNotFound: "कोई DNS रिकॉर्ड नहीं मिला।",
     dnsErrorTemporary: "DNS रिज़ॉल्वर ने अस्थायी त्रुटि लौटाई।",
-    dnsRecordQueryError: "{type}: रिकॉर्ड क्वेरी विफल रही।",
     dnsErrorUnknown: "DNS लुकअप विफल रहा।",
     pingResultUnknown: "जाँच का परिणाम अज्ञात था।",
-    pingDetailUdpConnectionless:
-      "UDP कनेक्शन रहित प्रोटोकॉल है; सफलता का अर्थ है कि पैकेट भेजा गया और तुरंत कोई त्रुटि नहीं हुई।",
-    pingDetailGenericDatabaseTcpOnly:
-      "यह TCP पहुँच की पुष्टि करता है, डेटाबेस प्रमाणीकरण या प्रोटोकॉल की तैयारी की नहीं।",
     cdnReasonMatchedSignals: "CDN संकेत मिले।",
     cdnReasonGoogleFingerprint: "Google फ्रंटएंड सर्वर का फिंगरप्रिंट मिला।",
     cdnReasonMicrosoftFingerprint: "Microsoft सर्वर का फिंगरप्रिंट मिला।",
@@ -880,15 +774,9 @@ export const uiCopy: Record<Locale, UiCopy> = {
     pingCustomPort: "Port khusus",
     dnsTypeAll: "Semua",
     dnsErrorTimeout: "Kueri DNS habis waktu.",
-    dnsErrorNotFound: "Tidak ditemukan record DNS.",
     dnsErrorTemporary: "Resolver DNS mengembalikan kesalahan sementara.",
-    dnsRecordQueryError: "{type}: kuerensi record gagal.",
     dnsErrorUnknown: "Pencarian DNS gagal.",
     pingResultUnknown: "Pemeriksaan mengembalikan hasil yang tidak dikenal.",
-    pingDetailUdpConnectionless:
-      "UDP bersifat tanpa koneksi; berhasil berarti paket dikirim tanpa error seketika.",
-    pingDetailGenericDatabaseTcpOnly:
-      "Ini mengonfirmasi keterjangkauan TCP, bukan autentikasi database atau kesiapan protokol.",
     cdnReasonMatchedSignals: "Sinyal CDN terdeteksi.",
     cdnReasonGoogleFingerprint:
       "Fingerprint server frontend Google terdeteksi.",
@@ -928,15 +816,9 @@ export const uiCopy: Record<Locale, UiCopy> = {
     pingCustomPort: "Vlastní port",
     dnsTypeAll: "Vše",
     dnsErrorTimeout: "Dotaz DNS vypršel.",
-    dnsErrorNotFound: "Nebyl nalezen žádný záznam DNS.",
     dnsErrorTemporary: "DNS resolver vrátil dočasnou chybu.",
-    dnsRecordQueryError: "{type}: dotaz na záznam selhal.",
     dnsErrorUnknown: "Vyhledávání DNS selhalo.",
     pingResultUnknown: "Kontrola vrátila neznámý výsledek.",
-    pingDetailUdpConnectionless:
-      "UDP je bez spojení; úspěch znamená, že byl paket odeslán bez okamžité chyby.",
-    pingDetailGenericDatabaseTcpOnly:
-      "Tím se potvrzuje dosažitelnost přes TCP, nikoli autentizace databáze nebo připravenost protokolu.",
     cdnReasonMatchedSignals: "Byly zjištěny signály CDN.",
     cdnReasonGoogleFingerprint: "Byl zjištěn otisk serveru frontend Google.",
     cdnReasonMicrosoftFingerprint: "Byl zjištěn otisk serveru Microsoft.",
@@ -976,15 +858,9 @@ export const uiCopy: Record<Locale, UiCopy> = {
     pingCustomPort: "Anpassad port",
     dnsTypeAll: "Alla",
     dnsErrorTimeout: "DNS-frågan tog för lång tid.",
-    dnsErrorNotFound: "Ingen DNS-post hittades.",
     dnsErrorTemporary: "DNS-resolvern returnerade ett tillfälligt fel.",
-    dnsRecordQueryError: "{type}: frågan om posten misslyckades.",
     dnsErrorUnknown: "DNS-sökningen misslyckades.",
     pingResultUnknown: "Kontrollen gav ett okänt resultat.",
-    pingDetailUdpConnectionless:
-      "UDP är anslutningslöst; framgång betyder att paketet skickades utan ett omedelbart fel.",
-    pingDetailGenericDatabaseTcpOnly:
-      "Detta bekräftar TCP-nåbarhet, inte databasautentisering eller att protokollet är redo.",
     cdnReasonMatchedSignals: "CDN-signaler upptäcktes.",
     cdnReasonGoogleFingerprint:
       "Fingeravtryck för Googles frontendserver upptäcktes.",
@@ -1025,15 +901,9 @@ export const uiCopy: Record<Locale, UiCopy> = {
     pingCustomPort: "Brugerdefineret port",
     dnsTypeAll: "Alle",
     dnsErrorTimeout: "DNS-forespørgslen fik timeout.",
-    dnsErrorNotFound: "Der blev ikke fundet nogen DNS-post.",
     dnsErrorTemporary: "DNS-resolveren returnerede en midlertidig fejl.",
-    dnsRecordQueryError: "{type}: forespørgslen på posten mislykkedes.",
     dnsErrorUnknown: "DNS-opslaget mislykkedes.",
     pingResultUnknown: "Kontrollen returnerede et ukendt resultat.",
-    pingDetailUdpConnectionless:
-      "UDP er forbindelsesløst; succes betyder, at pakken blev sendt uden en umiddelbar fejl.",
-    pingDetailGenericDatabaseTcpOnly:
-      "Dette bekræfter TCP-tilgængelighed, ikke databasegodkendelse eller protokolberedskab.",
     cdnReasonMatchedSignals: "CDN-signaler blev registreret.",
     cdnReasonGoogleFingerprint:
       "Fingeraftryk fra Googles frontendserver blev registreret.",
@@ -1074,15 +944,9 @@ export const uiCopy: Record<Locale, UiCopy> = {
     pingCustomPort: "Egendefinert port",
     dnsTypeAll: "Alle",
     dnsErrorTimeout: "DNS-forespørselen tok for lang tid.",
-    dnsErrorNotFound: "Fant ingen DNS-post.",
     dnsErrorTemporary: "DNS-løseren returnerte en midlertidig feil.",
-    dnsRecordQueryError: "{type}: forespørselen om posten mislyktes.",
     dnsErrorUnknown: "DNS-oppslaget mislyktes.",
     pingResultUnknown: "Kontrollen ga et ukjent resultat.",
-    pingDetailUdpConnectionless:
-      "UDP er tilkoblingsfritt; suksess betyr at pakken ble sendt uten en umiddelbar feil.",
-    pingDetailGenericDatabaseTcpOnly:
-      "Dette bekrefter TCP-tilgjengelighet, ikke databaseautentisering eller protokollberedskap.",
     cdnReasonMatchedSignals: "CDN-signaler ble oppdaget.",
     cdnReasonGoogleFingerprint:
       "Fingeravtrykk for Googles frontendserver ble oppdaget.",
@@ -1122,15 +986,9 @@ export const uiCopy: Record<Locale, UiCopy> = {
     pingCustomPort: "Mukautettu portti",
     dnsTypeAll: "Kaikki",
     dnsErrorTimeout: "DNS-kysely aikakatkaisti.",
-    dnsErrorNotFound: "DNS-tietuetta ei löytynyt.",
     dnsErrorTemporary: "DNS-ratkaisija palautti tilapäisen virheen.",
-    dnsRecordQueryError: "{type}: tietueen kysely epäonnistui.",
     dnsErrorUnknown: "DNS-haku epäonnistui.",
     pingResultUnknown: "Tarkistus palautti tuntemattoman tuloksen.",
-    pingDetailUdpConnectionless:
-      "UDP on yhteydetön; onnistuminen tarkoittaa, että paketti lähetettiin ilman välitöntä virhettä.",
-    pingDetailGenericDatabaseTcpOnly:
-      "Tämä vahvistaa TCP-tavoitettavuuden, ei tietokannan todennuksen tai protokollan valmiuden.",
     cdnReasonMatchedSignals: "CDN-signaaleja havaittiin.",
     cdnReasonGoogleFingerprint:
       "Googlen frontend-palvelimen sormenjälki havaittiin.",
@@ -1173,15 +1031,9 @@ export const uiCopy: Record<Locale, UiCopy> = {
     pingCustomPort: "Προσαρμοσμένη θύρα",
     dnsTypeAll: "Όλα",
     dnsErrorTimeout: "Το ερώτημα DNS έληξε λόγω χρονικού ορίου.",
-    dnsErrorNotFound: "Δεν βρέθηκε καμία εγγραφή DNS.",
     dnsErrorTemporary: "Ο αναλυτής DNS επέστρεψε προσωρινή αστοχία.",
-    dnsRecordQueryError: "{type}: το ερώτημα της εγγραφής απέτυχε.",
     dnsErrorUnknown: "Η αναζήτηση DNS απέτυχε.",
     pingResultUnknown: "Ο έλεγχος επέστρεψε άγνωστο αποτέλεσμα.",
-    pingDetailUdpConnectionless:
-      "Το UDP είναι πρωτόκολλο χωρίς σύνδεση· η επιτυχία σημαίνει ότι το πακέτο στάλθηκε χωρίς άμεσο σφάλμα.",
-    pingDetailGenericDatabaseTcpOnly:
-      "Αυτό επιβεβαιώνει την προσβασιμότητα μέσω TCP, όχι τον έλεγχο ταυτότητας της βάσης δεδομένων ή την ετοιμότητα του πρωτοκόλλου.",
     cdnReasonMatchedSignals: "Ανιχνεύθηκαν σήματα CDN.",
     cdnReasonGoogleFingerprint:
       "Ανιχνεύτηκε αποτύπωμα διακομιστή frontend της Google.",
@@ -1225,15 +1077,9 @@ export const uiCopy: Record<Locale, UiCopy> = {
     pingCustomPort: "Port personalizat",
     dnsTypeAll: "Toate",
     dnsErrorTimeout: "Interogarea DNS a expirat.",
-    dnsErrorNotFound: "Nu s-a găsit nicio înregistrare DNS.",
     dnsErrorTemporary: "Rezolverul DNS a returnat o eroare temporară.",
-    dnsRecordQueryError: "{type}: interogarea înregistrării a eșuat.",
     dnsErrorUnknown: "Căutarea DNS a eșuat.",
     pingResultUnknown: "Verificarea a returnat un rezultat necunoscut.",
-    pingDetailUdpConnectionless:
-      "UDP nu stabilește conexiuni; succesul înseamnă că pachetul a fost trimis fără o eroare imediată.",
-    pingDetailGenericDatabaseTcpOnly:
-      "Aceasta confirmă accesibilitatea prin TCP, nu autentificarea bazei de date sau pregătirea protocolului.",
     cdnReasonMatchedSignals: "Au fost detectate semnale CDN.",
     cdnReasonGoogleFingerprint:
       "A fost detectată amprenta serverului frontend Google.",
@@ -1277,15 +1123,9 @@ export const uiCopy: Record<Locale, UiCopy> = {
     pingCustomPort: "Özel port",
     dnsTypeAll: "Tümü",
     dnsErrorTimeout: "DNS sorgusu zaman aşımına uğradı.",
-    dnsErrorNotFound: "Hiçbir DNS kaydı bulunamadı.",
     dnsErrorTemporary: "DNS çözümleyici geçici bir hata döndürdü.",
-    dnsRecordQueryError: "{type}: kayıt sorgusu başarısız oldu.",
     dnsErrorUnknown: "DNS araması başarısız oldu.",
     pingResultUnknown: "Kontrol bilinmeyen bir sonuç döndürdü.",
-    pingDetailUdpConnectionless:
-      "UDP bağlantısızdır; başarı, paketin anında bir hata oluşmadan gönderildiği anlamına gelir.",
-    pingDetailGenericDatabaseTcpOnly:
-      "Bu, veritabanı kimlik doğrulamasını veya protokol hazırlığını değil, TCP erişilebilirliğini doğrular.",
     cdnReasonMatchedSignals: "CDN sinyalleri algılandı.",
     cdnReasonGoogleFingerprint:
       "Google frontend sunucusunun parmak izi algılandı.",

@@ -84,7 +84,6 @@ const cs: LegalContent = {
         heading: "7. Soubory cookie",
         paragraphs: [
           "Tento web nenastavuje žádné soubory cookie vyžadující souhlas ani sledovací či reklamní soubory cookie a nepoužívá obdobné techniky k rozpoznávání vás napříč zařízeními. Ukládá se pouze technicky nezbytné údaje popsané v části „Místní úložiště“: předvolba motivu a vybraný jazyk, v místním úložišti prohlížeče.",
-          "Protože se nepoužívají žádné soubory cookie ani sledovací nástroje vyžadující souhlas, není pro tento web nutný banner pro soubory cookie.",
         ],
       },
       {
@@ -303,7 +302,6 @@ const sv: LegalContent = {
         heading: "7. Kakor",
         paragraphs: [
           "Webbplatsen sätter inga samtyckes-, spårnings- eller annonskakor och använder inga jämförbara tekniker för att känna igen dig mellan enheter. Endast den tekniskt nödvändiga lagring som beskrivs under ”Lokal lagring” sker: din temainställning och ditt språkval, i webbläsarens lokala lagring.",
-          "Eftersom inga kakor eller spårare som kräver samtycke används behövs ingen cookie-banner för den här webbplatsen.",
         ],
       },
       {
@@ -522,7 +520,6 @@ const da: LegalContent = {
         heading: "7. Cookies",
         paragraphs: [
           "Dette websted sætter ingen samtykkes-, sporings- eller annoncecookies og bruger ingen tilsvarende teknikker til at genkende dig på tværs af enheder. Der gemmes kun det, der er teknisk nødvendigt og beskrevet under ”Lokal lagring”: din temaindstilling og dit sprogval, i browserens lokale lagring.",
-          "Fordi der ikke bruges cookies eller trackere, der kræver samtyk, er der ikke behov for en cookie-banner på dette websted.",
         ],
       },
       {
@@ -741,7 +738,6 @@ const nb: LegalContent = {
         heading: "7. Informasjonskaksel",
         paragraphs: [
           "Dette nettstedet setter ingen samtykke-, sporing- eller annan informasjonskaksel og bruker ingen tilsvarende teknikker for å gjenkjenne deg på tvers av enheter. Det lagres bare det som er teknisk nødvendig og beskrevet under ”Lokal lagring”: temavalget ditt og språkvalget ditt, i nettleserens lokale lagring.",
-          "Fordi det ikke brukes informasjonskaksel eller sporingsteknologier som krever samtykke, er det ikke nødvendig med en informasjonskakselbanner på dette nettstedet.",
         ],
       },
       {
@@ -959,7 +955,6 @@ const fi: LegalContent = {
         heading: "7. Evästeet",
         paragraphs: [
           "Tämä sivusto ei aseta suostumus-, seuranta- tai mainosevästeitä eikä käytä vastaavia tekniikoita tunnistaakseen sinua eri laitteiden välillä. Tallennetaan vain kohdassa ”Paikallinen tallennus” kuvatut teknisesti välttämättömät tiedot: teema-asetelmasi ja kielivalintasi selaimen paikallisessa tallennustilassa.",
-          "Koska sivusto ei käytä suostumusta edellyttäviä evästeitä tai seurantatekniikoita, sivustolla ei tarvita evästebanneriä.",
         ],
       },
       {
@@ -1178,7 +1173,6 @@ const el: LegalContent = {
         heading: "7. Cookies",
         paragraphs: [
           "Ο ιστότοπος δεν τοποθετεί cookies συναίνεσης, παρακολούθησης ή διαφημίσεων και δεν χρησιμοποιεί ανάλογες τεχνικές για να σας αναγνωρίζει σε διαφορετικές συσκευές. Πραγματοποιείται μόνο η τεχνικά απαραίτητη αποθήκευση που περιγράφεται στην ενότητα «Τοπική αποθήκευση»: η προτίμηση θέματος και η επιλεγμένη γλώσσα, στην τοπική αποθήκευση του προγράμματος περιήγησης.",
-          "Επειδή δεν χρησιμοποιούνται cookies ή εργαλεία παρακολούθησης που απαιτούν συναίνεση, ο ιστότοπος δεν χρειάζεται πλακίδιο συναίνεσης για cookies.",
         ],
       },
       {
@@ -1397,7 +1391,6 @@ const ro: LegalContent = {
         heading: "7. Cookie-uri",
         paragraphs: [
           "Acest site nu stabilește cookie-uri de consimțământ, de urmărire sau publicitare și nu folosește tehnici similare pentru a vă recunoaște între diferite dispozitive. Singura stocare este cea tehnic necesară descrisă la „Stocarea locală”: preferința pentru temă și limba selectată, în stocarea locală a browserului.",
-          "Deoarece nu se folosesc cookie-uri sau urmăritori care necesită consimțământ, acest site nu are nevoie de un banner de consimțământ pentru cookie-uri.",
         ],
       },
       {
@@ -1616,7 +1609,6 @@ const tr: LegalContent = {
         heading: "7. Çerezler",
         paragraphs: [
           "Bu site onay, izleme veya reklam çerezi yerleştirmez; sizi farklı cihazlarda tanımak için benzer teknikler kullanmaz. Yalnızca “Yerel depolama” başlığında açıklanan teknik açıdan gerekli saklama yapılır: tema tercihiniz ve seçtiğiniz dil, tarayıcınızın yerel deposunda.",
-          "Onay gerektiren çerez veya izleme teknolojileri kullanılmadığı için bu sitede çerez onay şeridi gerekmez.",
         ],
       },
       {

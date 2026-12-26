@@ -40,7 +40,6 @@ type ToolTranslation = {
   errorUpstream: string;
   errorBadRequest: string;
   errorTargetNetwork: string;
-  showAll: string;
   showLess: string;
   navOverview: string;
   navDiagnostics: string;
@@ -120,7 +119,6 @@ type ToolTranslation = {
   asnIxPresence: string;
   asnFacilities: string;
   asnSourceDiagnostics: string;
-  asnDetailedDiagnostics: string;
   asnUnnamed: string;
   asnRoutingDescription: string;
   asnIxDescription: string;
@@ -166,7 +164,6 @@ type ToolTranslation = {
   asnLabelLookingGlass: string;
   asnLabelRouteServer: string;
   asnLabelTraffic: string;
-  asnLabelPolicyGeneral: string;
   asnLabelPolicyLocations: string;
   asnLabelPolicyRatio: string;
   asnLabelPolicyContracts: string;
@@ -179,7 +176,6 @@ type ToolTranslation = {
   asnLabelFacility: string;
   asnLabelCity: string;
   asnLabelLocalAsn: string;
-  asnSortTable: string;
   asnSortBy: string;
   asnSortNotSorted: string;
   asnSortAscending: string;
@@ -303,7 +299,6 @@ type ToolTranslation = {
   pingModeLabel: string;
   pingLatencyLabel: string;
   pingTargetLabel: string;
-  pingDetailsLabel: string;
   pingEmptyTitle: string;
   pingEmptyDescription: string;
   pingStatusSuccess: string;
@@ -367,23 +362,19 @@ type ToolTranslation = {
   reputationSectionMail: string;
   reputationSectionNetwork: string;
   reputationSectionSources: string;
-  reputationSectionScore: string;
   reputationCoverageChecked: string;
   reputationCoverageMatched: string;
   reputationCoveragePolicy: string;
   reputationCoverageUnavailable: string;
-  reputationGeneratedAt: string;
   reputationNoThreatEvidence: string;
   reputationNoMailEvidence: string;
   reputationFilterAll: string;
   reputationNoEvidence: string;
-  reputationFactChecked: string;
   reputationFactMatched: string;
   reputationFactUnavailable: string;
   reputationFactCheckedAt: string;
   reputationScoreCapped: string;
   reputationConnectionLabel: string;
-  reputationReverseLabel: string;
   reputationFieldSource: string;
   reputationFieldConfidence: string;
   reputationFieldFirstSeen: string;
@@ -393,7 +384,6 @@ type ToolTranslation = {
   reputationFieldMalware: string;
   reputationFieldDetail: string;
   reputationFieldReturnCode: string;
-  reputationPointsLabel: string;
   reputationCategories: Record<EvidenceCategory, string>;
   reputationSeverities: Record<EvidenceSeverity, string>;
   reputationSourceStates: Record<SourceStatus, string>;
@@ -415,7 +405,6 @@ const en: ToolTranslation = {
   errorUpstream: "An upstream data provider is currently unavailable.",
   errorBadRequest: "The request parameters are invalid.",
   errorTargetNetwork: "The target could not be resolved or reached.",
-  showAll: "Show all",
   showLess: "Show less",
   navOverview: "Overview",
   navDiagnostics: "Diagnostics",
@@ -510,7 +499,6 @@ const en: ToolTranslation = {
   asnIxPresence: "IX presence",
   asnFacilities: "Facility presence",
   asnSourceDiagnostics: "Source diagnostics",
-  asnDetailedDiagnostics: "Detailed diagnostics",
   asnUnnamed: "Unnamed AS",
   asnRoutingDescription:
     "Autonomous system interconnections, neighbours, and path weights. Higher weights indicate more frequently observed routing paths.",
@@ -563,7 +551,6 @@ const en: ToolTranslation = {
   asnLabelLookingGlass: "Looking glass",
   asnLabelRouteServer: "Route server",
   asnLabelTraffic: "Traffic",
-  asnLabelPolicyGeneral: "Policy general",
   asnLabelPolicyLocations: "Policy locations",
   asnLabelPolicyRatio: "Policy ratio",
   asnLabelPolicyContracts: "Policy contracts",
@@ -576,7 +563,6 @@ const en: ToolTranslation = {
   asnLabelFacility: "Facility",
   asnLabelCity: "City",
   asnLabelLocalAsn: "Local ASN",
-  asnSortTable: "Sortable table",
   asnSortBy: "Sort by {column}",
   asnSortNotSorted: "not sorted",
   asnSortAscending: "ascending",
@@ -713,7 +699,6 @@ const en: ToolTranslation = {
   pingModeLabel: "Mode",
   pingLatencyLabel: "Latency",
   pingTargetLabel: "Target",
-  pingDetailsLabel: "Details",
   pingEmptyTitle: "No test run yet",
   pingEmptyDescription:
     "Pick a test mode, enter a host and port, then run the check to measure reachability and latency.",
@@ -788,12 +773,10 @@ const en: ToolTranslation = {
   reputationSectionMail: "Mail Reputation",
   reputationSectionNetwork: "Network Classification",
   reputationSectionSources: "Sources",
-  reputationSectionScore: "How this score was calculated",
   reputationCoverageChecked: "{count} sources checked",
   reputationCoverageMatched: "{count} with threat evidence",
   reputationCoveragePolicy: "{count} with policy or context info",
   reputationCoverageUnavailable: "{count} unavailable",
-  reputationGeneratedAt: "Generated {time}",
   reputationNoThreatEvidence:
     "No direct malicious observations were found in the sources that could be checked.",
   reputationNoMailEvidence:
@@ -801,13 +784,11 @@ const en: ToolTranslation = {
   reputationFilterAll: "All",
   reputationNoEvidence:
     "No evidence in this group from the sources that could be checked.",
-  reputationFactChecked: "Checked",
   reputationFactMatched: "With threat evidence",
   reputationFactUnavailable: "Unavailable",
   reputationFactCheckedAt: "Checked at",
   reputationScoreCapped: "Capped from {count} raw points",
   reputationConnectionLabel: "Connection",
-  reputationReverseLabel: "Reverse DNS",
   reputationFieldSource: "Source",
   reputationFieldConfidence: "Confidence",
   reputationFieldFirstSeen: "First seen",
@@ -817,7 +798,6 @@ const en: ToolTranslation = {
   reputationFieldMalware: "Malware",
   reputationFieldDetail: "Detail",
   reputationFieldReturnCode: "Return code",
-  reputationPointsLabel: "+{points} points",
   reputationCategories: {
     mail_policy: "Mail policy listing",
     mail_reputation: "Email reputation listing",
@@ -979,7 +959,6 @@ const de: ToolTranslation = {
   errorUpstream: "Ein vorgelagerter Datenanbieter ist derzeit nicht verfügbar.",
   errorBadRequest: "Die Anfrageparameter sind ungültig.",
   errorTargetNetwork: "Das Ziel konnte nicht aufgelöst oder erreicht werden.",
-  showAll: "Alle anzeigen",
   showLess: "Weniger anzeigen",
   navOverview: "Übersicht",
   navDiagnostics: "Diagnose",
@@ -1072,7 +1051,6 @@ const de: ToolTranslation = {
   asnIxPresence: "IX-Präsenz",
   asnFacilities: "Standort-Präsenz",
   asnSourceDiagnostics: "Quellendiagnose",
-  asnDetailedDiagnostics: "Detaillierte Diagnose",
   asnUnnamed: "Unbenanntes AS",
   asnRoutingDescription:
     "Verbindungen, Nachbarn und Pfadgewichte des autonomen Systems. Höhere Gewichte stehen für häufiger beobachtete Routing-Pfade.",
@@ -1125,7 +1103,6 @@ const de: ToolTranslation = {
   asnLabelLookingGlass: "Looking Glass",
   asnLabelRouteServer: "Route-Server",
   asnLabelTraffic: "Traffic",
-  asnLabelPolicyGeneral: "Peering-Policy",
   asnLabelPolicyLocations: "Policy-Standorte",
   asnLabelPolicyRatio: "Policy-Ratio",
   asnLabelPolicyContracts: "Policy-Verträge",
@@ -1138,7 +1115,6 @@ const de: ToolTranslation = {
   asnLabelFacility: "Standort",
   asnLabelCity: "Stadt",
   asnLabelLocalAsn: "Lokale ASN",
-  asnSortTable: "Sortierbare Tabelle",
   asnSortBy: "Nach {column} sortieren",
   asnSortNotSorted: "nicht sortiert",
   asnSortAscending: "aufsteigend",
@@ -1278,7 +1254,6 @@ const de: ToolTranslation = {
   pingModeLabel: "Modus",
   pingLatencyLabel: "Latenz",
   pingTargetLabel: "Ziel",
-  pingDetailsLabel: "Details",
   pingEmptyTitle: "Noch kein Test ausgeführt",
   pingEmptyDescription:
     "Testmodus wählen, Host und Port eingeben und die Prüfung starten, um Erreichbarkeit und Latenz zu messen.",
@@ -1353,12 +1328,10 @@ const de: ToolTranslation = {
   reputationSectionMail: "Mail-Reputation",
   reputationSectionNetwork: "Netzwerk-Klassifizierung",
   reputationSectionSources: "Quellen",
-  reputationSectionScore: "Wie dieser Score zustande kommt",
   reputationCoverageChecked: "{count} Quellen geprüft",
   reputationCoverageMatched: "{count} mit Bedrohungsevidenz",
   reputationCoveragePolicy: "{count} mit Richtlinien-/Kontextinfos",
   reputationCoverageUnavailable: "{count} nicht verfügbar",
-  reputationGeneratedAt: "Erstellt {time}",
   reputationNoThreatEvidence:
     "In den prüfbaren Quellen wurden keine direkten bösartigen Beobachtungen gefunden.",
   reputationNoMailEvidence:
@@ -1366,13 +1339,11 @@ const de: ToolTranslation = {
   reputationFilterAll: "Alle",
   reputationNoEvidence:
     "Keine Evidenz in dieser Gruppe aus den prüfbaren Quellen.",
-  reputationFactChecked: "Geprüft",
   reputationFactMatched: "Mit Bedrohungsevidenz",
   reputationFactUnavailable: "Nicht verfügbar",
   reputationFactCheckedAt: "Geprüft am",
   reputationScoreCapped: "Von {count} Rohpunkten begrenzt",
   reputationConnectionLabel: "Verbindung",
-  reputationReverseLabel: "Reverse DNS",
   reputationFieldSource: "Quelle",
   reputationFieldConfidence: "Konfidenz",
   reputationFieldFirstSeen: "Erstmals gesehen",
@@ -1382,7 +1353,6 @@ const de: ToolTranslation = {
   reputationFieldMalware: "Malware",
   reputationFieldDetail: "Detail",
   reputationFieldReturnCode: "Return-Code",
-  reputationPointsLabel: "+{points} Punkte",
   reputationCategories: {
     mail_policy: "Mail-Richtlinieneintrag",
     mail_reputation: "Mail-Reputations-Eintrag",
@@ -1545,5 +1515,4 @@ export function getToolTranslation(locale: Locale): ToolTranslation {
   return toolTranslations[locale] ?? en;
 }
 
-export { getApiErrorMessage } from "@/lib/api/error-message";
 export type { ToolTranslation };
