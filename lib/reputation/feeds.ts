@@ -13,7 +13,10 @@ import { fetchWithRetry } from "@/lib/network/retry";
  *
  * Refresh intervals follow provider terms: Feodo Tracker recommends at least
  * 15 minutes between downloads; Spamhaus DROP must not be fetched more than
- * once per hour.
+ * once per hour. Refreshes revalidate conditionally (If-None-Match /
+ * If-Modified-Since) so an unchanged feed answers 304 without a body; a full
+ * download is forced at least every FEED_STALE_MS so data age stays bounded
+ * even if a provider ever changes bytes without bumping its validators.
  */
 
 const FEODO_URL = "https://feodotracker.abuse.ch/downloads/ipblocklist.json";
@@ -144,9 +147,16 @@ export function parseDropLines(text: string, family: 4 | 6): DropEntry[] | null 
   return entries.length >= 10 ? entries : null;
 }
 
-interface FeedState<T> {
+interface FeedValidators {
+  etag: string | null;
+  lastModified: string | null;
+}
+
+interface FeedState<T> extends FeedValidators {
   data: T;
   fetchedAt: number;
+  /** Last full body download; caps how far 304 responses can stretch data age. */
+  lastFullDownloadAt: number;
 }
 
 interface FeedCache<T> {
@@ -158,10 +168,26 @@ const feodoCache: FeedCache<Map<string, FeodoEntry>> = { state: null, refresh: n
 const dropV4Cache: FeedCache<DropEntry[]> = { state: null, refresh: null };
 const dropV6Cache: FeedCache<DropEntry[]> = { state: null, refresh: null };
 
-async function fetchFeedText(url: string): Promise<string> {
+type FetchFeedResult =
+  | { kind: "ok"; text: string; validators: FeedValidators }
+  | { kind: "not-modified"; validators: FeedValidators };
+
+async function fetchFeedText(url: string, prev: FeedState<unknown> | null): Promise<FetchFeedResult> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), FEED_TIMEOUT_MS);
   timer.unref?.();
+
+  const headers: Record<string, string> = {
+    "user-agent": USER_AGENT,
+    accept: "application/json, text/plain",
+  };
+  // Conditional headers only while the cached data is younger than the stale
+  // cap; past it the request stays unconditional so data age stays bounded
+  // even if a provider ever changes bytes without bumping its validators.
+  if (prev && Date.now() - prev.lastFullDownloadAt < FEED_STALE_MS) {
+    if (prev.etag !== null) headers["if-none-match"] = prev.etag;
+    if (prev.lastModified !== null) headers["if-modified-since"] = prev.lastModified;
+  }
 
   try {
     const response = await fetchWithRetry(
@@ -169,10 +195,24 @@ async function fetchFeedText(url: string): Promise<string> {
       {
         cache: "no-store",
         signal: controller.signal,
-        headers: { "user-agent": USER_AGENT, accept: "application/json, text/plain" },
+        headers,
       },
       { maxAttempts: 3, signal: controller.signal, maxRetryAfterMs: 3_000 },
     );
+
+    // A 304 has no body and response.ok is false for it, so it must be
+    // handled before the !response.ok check below.
+    if (response.status === 304) {
+      discardResponseBody(response);
+      return {
+        kind: "not-modified",
+        validators: {
+          etag: response.headers.get("etag") ?? prev?.etag ?? null,
+          lastModified: response.headers.get("last-modified") ?? prev?.lastModified ?? null,
+        },
+      };
+    }
+
     if (!response.ok) {
       discardResponseBody(response);
       throw new Error(`HTTP ${response.status}`);
@@ -180,7 +220,14 @@ async function fetchFeedText(url: string): Promise<string> {
 
     const text = await readBoundedText(response, MAX_REPUTATION_RESPONSE_BYTES);
     if (text.kind !== "ok") throw new Error(`Feed body is ${text.kind}`);
-    return text.text;
+    return {
+      kind: "ok",
+      text: text.text,
+      validators: {
+        etag: response.headers.get("etag"),
+        lastModified: response.headers.get("last-modified"),
+      },
+    };
   } finally {
     clearTimeout(timer);
   }
@@ -194,7 +241,7 @@ async function fetchFeedText(url: string): Promise<string> {
 async function getFeed<T>(
   cache: FeedCache<T>,
   ttlMs: number,
-  load: () => Promise<T | null>,
+  load: (prev: FeedState<T> | null) => Promise<FeedState<T> | null>,
 ): Promise<FeedState<T> | null> {
   const now = Date.now();
 
@@ -203,9 +250,9 @@ async function getFeed<T>(
   if (!cache.refresh) {
     cache.refresh = (async () => {
       try {
-        const data = await load();
-        if (data !== null) {
-          cache.state = { data, fetchedAt: Date.now() };
+        const state = await load(cache.state);
+        if (state !== null) {
+          cache.state = state;
           return cache.state;
         }
         return null;
@@ -224,28 +271,76 @@ async function getFeed<T>(
   return null;
 }
 
-async function loadFeodo(): Promise<Map<string, FeodoEntry> | null> {
-  const payload = safeJsonParse(await fetchFeedText(FEODO_URL));
-  const entries = parseFeodoPayload(payload);
-  if (!entries) return null;
-  return new Map(entries.map((entry) => [entry.ip, entry]));
+/** State after a 304: keep the cached data, refresh fetchedAt, merge validators. */
+function notModifiedState<T>(prev: FeedState<T> | null, validators: FeedValidators): FeedState<T> | null {
+  if (prev === null) return null;
+  return { ...prev, fetchedAt: Date.now(), etag: validators.etag, lastModified: validators.lastModified };
 }
 
-async function loadDrop(url: string, family: 4 | 6): Promise<DropEntry[] | null> {
-  return parseDropLines(await fetchFeedText(url), family);
+/** State after a full 200 download: new data, new validators, cap reset. */
+function downloadedState<T>(data: T, validators: FeedValidators): FeedState<T> {
+  const now = Date.now();
+  return {
+    data,
+    fetchedAt: now,
+    etag: validators.etag,
+    lastModified: validators.lastModified,
+    lastFullDownloadAt: now,
+  };
+}
+
+async function loadFeodo(
+  prev: FeedState<Map<string, FeodoEntry>> | null,
+): Promise<FeedState<Map<string, FeodoEntry>> | null> {
+  const result = await fetchFeedText(FEODO_URL, prev);
+  if (result.kind === "not-modified") return notModifiedState(prev, result.validators);
+
+  const entries = parseFeodoPayload(safeJsonParse(result.text));
+  if (!entries) return null;
+  return downloadedState(new Map(entries.map((entry) => [entry.ip, entry])), result.validators);
+}
+
+async function loadDrop(
+  url: string,
+  family: 4 | 6,
+  prev: FeedState<DropEntry[]> | null,
+): Promise<FeedState<DropEntry[]> | null> {
+  const result = await fetchFeedText(url, prev);
+  if (result.kind === "not-modified") return notModifiedState(prev, result.validators);
+
+  const entries = parseDropLines(result.text, family);
+  if (!entries) return null;
+  return downloadedState(entries, result.validators);
+}
+
+/** Optional validators and full-download timestamp for injected feed state. */
+export interface FeedStateOverrides {
+  etag?: string | null;
+  lastModified?: string | null;
+  lastFullDownloadAtMs?: number;
 }
 
 /** Test hooks: inject or reset feed state without network access. */
-export function setFeedStateForTests(feed: "feodo" | "dropv4" | "dropv6", data: unknown, fetchedAtMs: number) {
+export function setFeedStateForTests(
+  feed: "feodo" | "dropv4" | "dropv6",
+  data: unknown,
+  fetchedAtMs: number,
+  overrides: FeedStateOverrides = {},
+) {
+  const revalidation = {
+    etag: overrides.etag ?? null,
+    lastModified: overrides.lastModified ?? null,
+    lastFullDownloadAt: overrides.lastFullDownloadAtMs ?? fetchedAtMs,
+  };
   if (feed === "feodo") {
     const entries = data instanceof Map ? (data as Map<string, FeodoEntry>) : new Map();
-    feodoCache.state = { data: entries, fetchedAt: fetchedAtMs };
+    feodoCache.state = { data: entries, fetchedAt: fetchedAtMs, ...revalidation };
     return;
   }
 
   const entries = Array.isArray(data) ? (data as DropEntry[]) : [];
   const cache = feed === "dropv4" ? dropV4Cache : dropV6Cache;
-  cache.state = { data: entries, fetchedAt: fetchedAtMs };
+  cache.state = { data: entries, fetchedAt: fetchedAtMs, ...revalidation };
 }
 
 export function clearFeedStateForTests() {
@@ -312,8 +407,8 @@ function freshnessFromDays(ageDays: number | null): number {
  */
 export async function matchDrop(ip: string, family: 4 | 6): Promise<FeedMatchResult> {
   const cache = family === 4 ? dropV4Cache : dropV6Cache;
-  const state = await getFeed(cache, DROP_TTL_MS, () =>
-    loadDrop(family === 4 ? DROP_V4_URL : DROP_V6_URL, family),
+  const state = await getFeed(cache, DROP_TTL_MS, (prev) =>
+    loadDrop(family === 4 ? DROP_V4_URL : DROP_V6_URL, family, prev),
   );
   if (!state) return { status: "unavailable", evidence: [] };
 
