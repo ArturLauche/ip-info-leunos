@@ -41,12 +41,13 @@ const brandTile = ({ bg, fg, border }) => `
 
 /** A solid rounded brand tile carrying the glyph. */
 function makeSvg({ bg, fg, border }, { fullBleed = false } = {}) {
+  // brandTile already draws the glyph; only the full-bleed variant needs it appended.
   const tile = fullBleed
-    ? `<rect width="64" height="64" fill="${bg}"/>`
+    ? `<rect width="64" height="64" fill="${bg}"/>${glyph(fg)}`
     : brandTile({ bg, fg, border });
 
   return `<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="IP Info">
-    ${tile}${glyph(fg)}
+    ${tile}
   </svg>`;
 }
 
