@@ -38,6 +38,18 @@ describe("readBoundedJsonBody", () => {
     expect(result).toEqual({ ok: false, reason: "invalid_json" });
   });
 
+  it("contains a failing body stream instead of throwing", async () => {
+    // A reset connection mid-upload must not escape the route's error
+    // envelope as an unhandled 500; it maps to the invalid_json result.
+    const failing = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.error(new Error("connection reset"));
+      },
+    });
+    const result = await readBoundedJsonBody(requestWith(failing), MAX_BYTES);
+    expect(result).toEqual({ ok: false, reason: "invalid_json" });
+  });
+
   it("rejects a declared content-length above the cap before reading", async () => {
     const result = await readBoundedJsonBody(
       requestWith('{"a":1}', { "content-length": String(MAX_BYTES + 1) }),

@@ -1,4 +1,4 @@
-export type BoundedJsonBody =
+type BoundedJsonBody =
   | { ok: true; value: unknown }
   | { ok: false; reason: "too_large" | "invalid_json" };
 
@@ -39,6 +39,11 @@ export async function readBoundedJsonBody(
       }
       chunks.push(value);
     }
+  } catch {
+    // A failed body stream (reset connection, aborted upload) must surface as
+    // a bounded result, not an unhandled rejection that escapes the route's
+    // error envelope as a 500 HTML page.
+    return { ok: false, reason: "invalid_json" };
   } finally {
     reader.releaseLock();
   }
