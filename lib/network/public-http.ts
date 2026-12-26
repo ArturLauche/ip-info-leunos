@@ -12,6 +12,8 @@ export interface PublicHttpOptions {
   signal?: AbortSignal | null;
   timeoutMs: number;
   maxContentLengthBytes: number;
+  /** Resolve after the response headers without reading the body; skips the declared-length cap. */
+  headersOnly?: boolean;
 }
 
 /**
@@ -85,7 +87,7 @@ export async function requestPublicHttp(target: PublicUrl, options: PublicHttpOp
         { contentLength, maxContentLengthBytes: options.maxContentLengthBytes },
       );
       const declaredLength = Number(responseHeaders.get("content-length") || 0);
-      if (declaredLength > options.maxContentLengthBytes) {
+      if (!options.headersOnly && declaredLength > options.maxContentLengthBytes) {
         fail(tooLarge(declaredLength));
         return;
       }
@@ -95,7 +97,7 @@ export async function requestPublicHttp(target: PublicUrl, options: PublicHttpOp
         fail(new TargetValidationError("network_error", "The target returned an invalid HTTP status.", 502));
         return;
       }
-      if (options.method === "HEAD" || [204, 205, 304].includes(status)) {
+      if (options.method === "HEAD" || options.headersOnly || [204, 205, 304].includes(status)) {
         finished = true;
         cleanup();
         message.destroy();

@@ -309,7 +309,7 @@ export async function assertPublicUrl(input: string | URL): Promise<PublicUrl> {
 
 export async function fetchPublicUrl(
   input: string | URL,
-  init: Pick<PublicHttpOptions, "method" | "headers" | "signal"> & {
+  init: Pick<PublicHttpOptions, "method" | "headers" | "signal" | "headersOnly"> & {
     cache?: "no-store";
     validatePort?: (port: number) => void;
     maxRedirects?: number;
