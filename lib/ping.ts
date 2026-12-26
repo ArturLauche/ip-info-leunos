@@ -11,7 +11,7 @@ export const DB_DEFAULT_PORTS: Record<DatabaseType, number> = {
   generic: 0,
 };
 
-export const MODE_DEFAULT_PORTS: Record<Exclude<PingMode, "database">, number> = {
+const MODE_DEFAULT_PORTS: Record<Exclude<PingMode, "database">, number> = {
   tcp: 80,
   udp: 53,
   eb: 443,

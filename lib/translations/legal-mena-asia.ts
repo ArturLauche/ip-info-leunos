@@ -84,7 +84,6 @@ export const legalMenaAsia: Record<LegalMenaAsiaLocale, LegalMenaAsiaContent> =
             heading: "7. Файли cookie",
             paragraphs: [
               "Цей сайт не встановлює cookie для згоди, відстеження чи реклами та не використовує подібних технологій для розпізнавання вас між пристроями. Відбувається лише технічно необхідне збереження, описане в розділі «Локальне сховище»: тему оформлення та вибрану мову зберігається в локальному сховищі браузера.",
-              "Оскільки cookie, які потребують згоди, і трекери не використовуються, банер про cookie для цього сайту не потрібен.",
             ],
           },
           {
@@ -301,7 +300,6 @@ export const legalMenaAsia: Record<LegalMenaAsiaLocale, LegalMenaAsiaContent> =
             heading: "7. Cookie",
             paragraphs: [
               "本网站不会设置同意 Cookie、跟踪 Cookie 或广告 Cookie，也不会使用类似技术在不同设备之间识别您。只会在浏览器的 localStorage 中进行“本地存储”所述的技术必需存储：主题偏好和您选择的语言。",
-              "由于我们不使用需要同意的 Cookie 或跟踪器，因此本网站无需显示 Cookie 横幅。",
             ],
           },
           {
@@ -515,7 +513,6 @@ export const legalMenaAsia: Record<LegalMenaAsiaLocale, LegalMenaAsiaContent> =
             heading: "7. Cookie",
             paragraphs: [
               "本網站不會設定同意 Cookie、追蹤 Cookie 或廣告 Cookie，也不使用類似技術在不同裝置之間辨識您。只會在瀏覽器的 localStorage 中進行「本機儲存」所述的技術性必要儲存：佈景偏好和您選擇的語言。",
-              "由於我們不使用需要同意的 Cookie 或追蹤器，因此本網站不需要顯示 Cookie 橫幅。",
             ],
           },
           {
@@ -730,7 +727,6 @@ export const legalMenaAsia: Record<LegalMenaAsiaLocale, LegalMenaAsiaContent> =
             heading: "7. ملفات تعريف الارتباط",
             paragraphs: [
               "لا يضع هذا الموقع ملفات تعريف ارتباط للموافقة أو التتبع أو الإعلانات، ولا يستخدم تقنيات مماثلة للتعرف عليك عبر الأجهزة. لا يجري سوى التخزين التقني الضروري الموصوف في قسم «التخزين المحلي»: تفضيل السمة واللغة التي اخترتها، داخل التخزين المحلي لمتصفحك.",
-              "ولأننا لا نستخدم ملفات تعريف ارتباط أو أدوات تتبع تتطلب الموافقة، فلا يحتاج هذا الموقع إلى لافتة ملفات تعريف الارتباط.",
             ],
           },
           {
@@ -949,7 +945,6 @@ export const legalMenaAsia: Record<LegalMenaAsiaLocale, LegalMenaAsiaContent> =
             heading: "7. कुकीज़",
             paragraphs: [
               "यह साइट सहमति, ट्रैकिंग या विज्ञापन कुकीज़ नहीं लगाती और डिवाइसों के बीच आपको पहचानने के लिए ऐसी तकनीकों का उपयोग नहीं करती। “स्थानीय संग्रहण” में वर्णित तकनीकी रूप से आवश्यक भंडारण ही होता है: आपकी थीम की पसंद और चुना गया भाषा, आपके ब्राउज़र के localStorage में।",
-              "चूँकि हम ऐसी कुकीज़ या ट्रैकर्स का उपयोग नहीं करते जिनके लिए सहमति चाहिए, इसलिए इस साइट के लिए कुकी बैनर आवश्यक नहीं है।",
             ],
           },
           {
@@ -1166,7 +1161,6 @@ export const legalMenaAsia: Record<LegalMenaAsiaLocale, LegalMenaAsiaContent> =
             heading: "7. Cookie",
             paragraphs: [
               "Situs ini tidak memasang cookie persetujuan, pelacakan, atau iklan, dan tidak menggunakan teknik serupa untuk mengenali Anda di berbagai perangkat. Hanya penyimpanan teknis yang dijelaskan pada “Penyimpanan Lokal” yang dilakukan: preferensi tema dan pilihan bahasa Anda, di localStorage browser Anda.",
-              "Karena kami tidak menggunakan cookie atau pelacak yang memerlukan persetujuan, banner cookie tidak diperlukan untuk situs ini.",
             ],
           },
           {

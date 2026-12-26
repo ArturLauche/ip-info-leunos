@@ -37,6 +37,7 @@ import {
   normalizeGreyNoisePayload,
   normalizeThreatFoxPayload,
   threatFoxEvidence,
+  type BlocklistDeCounts,
   type GreyNoiseResult,
 } from "./providers";
 
@@ -171,11 +172,6 @@ async function fetchProviderJson(
   } finally {
     clearTimeout(timer);
   }
-}
-
-interface BlocklistDeCounts {
-  attacks: number | null;
-  reports: number | null;
 }
 
 async function queryBlocklistDe(

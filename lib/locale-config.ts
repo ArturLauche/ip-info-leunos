@@ -407,14 +407,21 @@ export function resolveLocale(
     .map((entry, index) => {
       const [rawTag, ...parameters] = entry.trim().split(";");
       const qualityParameter = parameters.find((parameter) =>
-        parameter.trim().startsWith("q="),
+        /^q=/i.test(parameter.trim()),
       );
-      const parsedQuality = qualityParameter
-        ? Number.parseFloat(qualityParameter.trim().slice(2))
-        : 1;
+      let quality = 1;
+      if (qualityParameter) {
+        const parsed = Number.parseFloat(qualityParameter.trim().slice(2));
+        // Only a well-formed qvalue in [0, 1] is honored (RFC 7231 §5.3.1).
+        // A malformed or out-of-range parameter is ignored rather than
+        // treated as q=0, which would wrongly exclude the language.
+        if (Number.isFinite(parsed) && parsed >= 0 && parsed <= 1) {
+          quality = parsed;
+        }
+      }
       return {
         tag: rawTag.trim(),
-        quality: Number.isFinite(parsedQuality) ? parsedQuality : 0,
+        quality,
         index,
       };
     })

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatNumber, formatTemplate, valueOrDash } from "./format";
+import { formatNumber, formatTemplate } from "./format";
 
 describe("formatNumber", () => {
   it("formats per locale and reuses formatters across calls", () => {
@@ -16,13 +16,8 @@ describe("formatNumber", () => {
   });
 });
 
-describe("formatTemplate and valueOrDash", () => {
+describe("formatTemplate", () => {
   it("replaces every placeholder occurrence", () => {
     expect(formatTemplate("{a}-{b}-{a}", { a: 1, b: "x" })).toBe("1-x-1");
-  });
-
-  it("dashes empty values only", () => {
-    expect(valueOrDash("")).toBe("-");
-    expect(valueOrDash(0)).toBe("0");
   });
 });

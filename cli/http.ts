@@ -7,7 +7,7 @@
  */
 
 import { unwrapApiResponse, ApiClientError } from "../lib/api/client.ts";
-import { CliError, apiErrorCodeLabel, isApiErrorCode } from "./errors.ts";
+import { CliError } from "./errors.ts";
 import type { HttpRequest } from "./commands.ts";
 
 export interface HttpResult {
@@ -80,9 +80,6 @@ export async function executeRequest(
     if (error instanceof Error && error.name === "TimeoutError") {
       throw new CliError("timeout", `Request to ${url} timed out after ${timeoutMs}ms.`);
     }
-    if (error instanceof Error && error.name === "AbortError") {
-      throw new CliError("timeout", `Request to ${url} was aborted.`);
-    }
     throw error;
   }
 
@@ -121,10 +118,4 @@ export async function executeRequest(
     }
     throw error;
   }
-}
-
-/** Formats an API error code and message for stderr display. */
-export function formatApiError(code: string, message: string): string {
-  const label = isApiErrorCode(code) ? apiErrorCodeLabel(code) : code;
-  return `Error (${label}): ${message}`;
 }

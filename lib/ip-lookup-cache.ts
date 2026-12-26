@@ -30,7 +30,7 @@ const providerCache = createTtlCache<IpApiData>({ ttlMs: 60_000, maxEntries: 512
 const providerFlights = createAbortableSingleFlight<IpApiData | null>();
 
 /** Cache key: ip-api collapses most UI locales onto a handful of languages. */
-export function ipLookupCacheKey(ip: string, language: string) {
+function ipLookupCacheKey(ip: string, language: string) {
   return `${ip}:${toIpApiLanguage(language)}`;
 }
 

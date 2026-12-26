@@ -89,7 +89,6 @@ const legalEasternDocuments: LegalEasternDocuments = {
           heading: "7. Pliki cookie",
           paragraphs: [
             "Ta witryna nie ustawia plików cookie wymagających zgody, śledzących ani reklamowych i nie stosuje porównywalnych technik rozpoznawania użytkownika w różnych urządzeniach. Występuje wyłącznie technicznie konieczne przechowywanie opisane w sekcji „Lokalne przechowywanie”: preferencji motywu i wybranego języka, w lokalnym magazynie pamięci przeglądarki.",
-            "Ponieważ nie używamy plików cookie ani trackerów wymagających zgody, baner cookie nie jest potrzebny.",
           ],
         },
         {
@@ -209,7 +208,6 @@ const legalEasternDocuments: LegalEasternDocuments = {
           heading: "7. Cookies",
           paragraphs: [
             "Este site não define cookies de consentimento, rastreamento ou publicidade e não usa técnicas semelhantes para reconhecer você em diferentes dispositivos. Ocorre apenas o armazenamento tecnicamente necessário descrito em “Armazenamento local”: sua preferência de tema e sua escolha de idioma, no armazenamento local do navegador.",
-            "Como não são usados cookies ou rastreadores que exigem consentimento, não é necessário exibir um banner de cookies.",
           ],
         },
         {
@@ -329,7 +327,6 @@ const legalEasternDocuments: LegalEasternDocuments = {
           heading: "7. Cookies",
           paragraphs: [
             "Este sítio não define cookies de consentimento, de rastreio ou publicitários e não utiliza técnicas semelhantes para o reconhecer em diferentes dispositivos. Ocorre apenas o armazenamento tecnicamente necessário descrito em «Armazenamento local»: a sua preferência de tema e a sua escolha de idioma, no armazenamento local do navegador.",
-            "Como não são utilizados cookies ou rastreadores que exigem consentimento, não é necessário apresentar uma faixa de cookies.",
           ],
         },
         {
@@ -448,7 +445,6 @@ const legalEasternDocuments: LegalEasternDocuments = {
           heading: "7. Cookie",
           paragraphs: [
             "本サイトは、同意用、追跡用、広告用のCookieを設定せず、異なる端末間で利用者を認識する類似の手法も使用しません。実施されるのは「ローカルストレージ」で説明した技術的に必要な保存のみで、テーマの好みと選択した言語をブラウザーのローカルストレージに保存するものです。",
-            "同意が必要なCookieやトラッカーを使用していないため、本サイトにCookieバナーを表示する必要はありません。",
           ],
         },
         {
@@ -567,7 +563,6 @@ const legalEasternDocuments: LegalEasternDocuments = {
           heading: "7. 쿠키",
           paragraphs: [
             "이 사이트는 동의, 추적 또는 광고 쿠키를 설정하지 않으며 여러 기기에서 사용자를 인식하는 유사한 기법도 사용하지 않습니다. “로컬 저장소”에 설명된 기술적으로 필요한 저장만 이루어지며, 테마 환경설정과 선택한 언어를 브라우저의 로컬 저장소에 저장합니다.",
-            "동의가 필요한 쿠키나 추적기를 사용하지 않으므로 쿠키 배너는 필요하지 않습니다.",
           ],
         },
         {
@@ -687,7 +682,6 @@ const legalEasternDocuments: LegalEasternDocuments = {
           heading: "7. Файлы cookie",
           paragraphs: [
             "Этот сайт не устанавливает файлы cookie для согласия, отслеживания или рекламы и не использует сопоставимые технологии для распознавания вас на разных устройствах. Происходит только технически необходимое сохранение, описанное в разделе «Локальное хранилище»: выбор темы и выбранный язык сохраняются в локальном хранилище браузера.",
-            "Поскольку файлы cookie и трекеры, требующие согласия, не используются, баннер cookie на сайте не нужен.",
           ],
         },
         {

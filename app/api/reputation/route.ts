@@ -8,7 +8,7 @@ import {
 } from "@/lib/network/target";
 import { collectReputation } from "@/lib/reputation/query";
 import { aggregateReputation } from "@/lib/reputation/scoring";
-import { parseLocaleCookie, resolveLocale } from "@/lib/i18n";
+import { parseLocaleCookie, resolveLocale } from "@/lib/locale-config";
 import { toIpApiLanguage } from "@/lib/providers/ip-api";
 import { createSingleFlight } from "@/lib/single-flight";
 import { createTtlCache } from "@/lib/ttl-cache";

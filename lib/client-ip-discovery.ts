@@ -152,8 +152,6 @@ async function tryProvider(
   fetchImpl: typeof fetch,
   signal?: AbortSignal,
 ): Promise<ClientIpDiscoveryResult | null> {
-  if (signal?.aborted) return null;
-
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   const abortFromCaller = () => controller.abort();

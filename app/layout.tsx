@@ -87,12 +87,10 @@ export async function generateMetadata(): Promise<Metadata> {
     description: getSiteDescription(locale),
     keywords: getSiteKeywords(locale),
     openGraph: {
-      ...baseMetadata.openGraph,
       locale: getLocaleOpenGraphLanguage(locale),
       description: getSiteDescription(locale),
     },
     twitter: {
-      ...baseMetadata.twitter,
       description: getSiteDescription(locale),
     },
   };

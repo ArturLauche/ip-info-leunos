@@ -13,7 +13,6 @@ export type CdnReasonCode =
   | "microsoft_fingerprint"
   | "generic_proxy_headers"
   | "unreachable"
-  | "unknown_provider"
   | "no_known_signature";
 
 export interface CdnDetection {

@@ -61,24 +61,13 @@ interface PingResult {
   details?: Record<string, unknown>;
 }
 
-const DEFAULT_TIMEOUT_MS = 3000;
 // The schema's fields total well under 2 KiB; anything larger is abuse, not a
 // lookup. Route handlers impose no body limit of their own, so the read itself
 // must be capped (content-length pre-check plus a streamed byte cap).
 const MAX_PING_BODY_BYTES = 16_384;
 
-function sanitizeHost(target: string) {
-  return target.trim().replace(/^\[|\]$/g, "");
-}
-
 function formatHostForUrl(hostname: string) {
   return isIPv6Address(hostname) ? `[${hostname}]` : hostname;
-}
-
-function normalizePort(value: number | undefined, fallback = 0): number {
-  if (typeof value !== "number" || !Number.isInteger(value)) return fallback;
-  if (value < 1 || value > 65535) return fallback;
-  return value;
 }
 
 class PortPolicyError extends TargetValidationError {}
@@ -326,12 +315,12 @@ export async function POST(request: Request) {
   }
 
   const payload = parsedPayload.data satisfies PingRequest;
-  const mode = payload.mode || "tcp";
-  const timeoutMs = Math.min(Math.max(payload.timeoutMs || DEFAULT_TIMEOUT_MS, 500), 10000);
+  const mode = payload.mode;
+  const timeoutMs = payload.timeoutMs;
 
-  const databaseType = payload.databaseType || "generic";
-  const defaultPort = mode === "database" ? DB_DEFAULT_PORTS[databaseType] || 0 : 0;
-  const port = normalizePort(payload.port, defaultPort);
+  const databaseType = payload.databaseType;
+  const defaultPort = mode === "database" ? DB_DEFAULT_PORTS[databaseType] : 0;
+  const port = payload.port ?? defaultPort;
 
   if (!port) {
     return apiError("bad_request", "Please provide a valid port (1-65535).", 400);
@@ -343,7 +332,7 @@ export async function POST(request: Request) {
 
   try {
     validatePublicPort(port);
-    const publicTarget = await assertPublicTarget(sanitizeHost(payload.target || ""));
+    const publicTarget = await assertPublicTarget(payload.target);
     target = publicTarget.hostname;
     addresses = publicTarget.addresses;
     connectionTarget = addresses[0] || publicTarget.hostname;

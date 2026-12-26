@@ -82,7 +82,6 @@ export const legalWestern = {
           heading: "7. Cookies",
           paragraphs: [
             "Este sitio no establece cookies de consentimiento, seguimiento o publicidad, ni utiliza técnicas comparables para reconocerle entre distintos dispositivos. Solo se realiza el almacenamiento técnicamente necesario descrito en «Almacenamiento local»: tu preferencia de tema y tu elección de idioma, en el almacenamiento local de tu navegador.",
-            "Como no se utilizan cookies ni rastreadores que exijan consentimiento, este sitio no necesita un aviso de cookies.",
           ],
         },
         {
@@ -301,7 +300,6 @@ export const legalWestern = {
           heading: "7. Cookies",
           paragraphs: [
             "Ce site ne dépose aucun cookie de consentement, de suivi ou publicitaire et n’utilise aucune technique comparable pour vous reconnaître entre plusieurs appareils. Seul le stockage techniquement nécessaire décrit sous « Stockage local » a lieu : votre préférence de thème et votre choix de langue, dans le stockage local de votre navigateur.",
-            "Comme aucun cookie ni traceur soumis à consentement n’est utilisé, ce site n’a pas besoin d’un bandeau de consentement aux cookies.",
           ],
         },
         {
@@ -520,7 +518,6 @@ export const legalWestern = {
           heading: "7. Cookie",
           paragraphs: [
             "Questo sito non imposta cookie di consenso, di tracciamento o pubblicitari e non utilizza tecniche analoghe per riconoscere l’utente tra dispositivi diversi. Viene effettuato soltanto l’archiviazione tecnicamente necessaria descritta in «Archiviazione locale»: la preferenza sul tema e la scelta della lingua, nell’archiviazione locale del browser.",
-            "Poiché non vengono utilizzati cookie o tracker che richiedono il consenso, questo sito non necessita di un avviso sui cookie.",
           ],
         },
         {
@@ -739,7 +736,6 @@ export const legalWestern = {
           heading: "7. Cookies",
           paragraphs: [
             "Deze site plaatst geen toestemmings-, tracking- of advertentiecookies en gebruikt geen vergelijkbare technieken om u op verschillende apparaten te herkennen. Alleen de technisch noodzakelijke opslag wordt uitgevoerd die is beschreven onder “Lokale opslag”: uw themavoorkeur en uw taalkeuze, in de lokale opslag van uw browser.",
-            "Omdat er geen cookies of trackers worden gebruikt waarvoor toestemming is vereist, is voor deze site geen cookiebanner nodig.",
           ],
         },
         {

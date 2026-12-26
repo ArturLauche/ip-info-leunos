@@ -9,8 +9,6 @@ const badgeVariants = cva(
   {
     variants: {
       variant: {
-        default:
-          "border-transparent bg-primary text-primary-foreground [a&]:hover:bg-primary/90",
         secondary:
           "border-transparent bg-secondary text-secondary-foreground [a&]:hover:bg-secondary/90",
         outline: "text-foreground border-border [a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
@@ -23,19 +21,17 @@ const badgeVariants = cva(
         info: "border-info/30 bg-info/10 text-info dark:bg-info/15 [a&]:hover:bg-info/20",
       },
     },
-    defaultVariants: {
-      variant: "default",
-    },
   },
 );
+
+type BadgeVariant = NonNullable<VariantProps<typeof badgeVariants>["variant"]>;
 
 function Badge({
   className,
   variant,
   asChild = false,
   ...props
-}: React.ComponentProps<"span"> &
-  VariantProps<typeof badgeVariants> & { asChild?: boolean }) {
+}: React.ComponentProps<"span"> & { variant: BadgeVariant; asChild?: boolean }) {
   const Comp = asChild ? Slot : "span";
 
   return (
@@ -47,4 +43,4 @@ function Badge({
   );
 }
 
-export { Badge, badgeVariants };
+export { Badge };

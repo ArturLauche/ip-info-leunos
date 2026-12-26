@@ -233,7 +233,7 @@ export function dedupeAsnWarningDetails(
   return result;
 }
 
-export function createEmptyAsnProfile(
+function createEmptyAsnProfile(
   normalized: NormalizedAsn,
   sources: AsnProfile["sources"],
   warningDetails: AsnWarningDetail[],

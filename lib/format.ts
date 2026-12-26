@@ -19,8 +19,3 @@ export function formatNumber(value: number | null | undefined, locale: Locale): 
   }
   return format.format(value);
 }
-
-export function valueOrDash(value: string | number | null | undefined): string {
-  if (value === null || value === undefined || value === "") return "-";
-  return String(value);
-}

@@ -21,7 +21,7 @@ let lastSweepAt = 0;
  * Unset keeps the existing behavior for CDN-fronted deployments. In-memory
  * buckets additionally don't share across instances.
  */
-export function forwardingHeadersTrusted(): boolean {
+function forwardingHeadersTrusted(): boolean {
   const raw = process.env.TRUSTED_PROXY_HEADERS?.trim().toLowerCase();
   if (!raw) return true;
   return !["0", "false", "no", "off"].includes(raw);

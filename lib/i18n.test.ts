@@ -181,6 +181,19 @@ describe("locale registry and negotiation", () => {
     );
   });
 
+  it("ignores malformed or out-of-range quality values instead of excluding the language", () => {
+    // A malformed q parameter must not read as q=0, which would exclude the language.
+    expect(resolveLocale("de;q=, fr;q=0.5")).toBe("de");
+    expect(resolveLocale("de;q=abc, fr;q=0.5")).toBe("de");
+    expect(resolveLocale("de;q=-1, fr;q=0.5")).toBe("de");
+    // An out-of-range qvalue is ignored rather than honored above 1.
+    expect(resolveLocale("de;q=1, fr;q=2")).toBe("de");
+    // The q parameter name is case-insensitive (RFC 7231 §5.3.1).
+    expect(resolveLocale("fr;q=0.95, de;Q=0.9")).toBe("fr");
+    // A well-formed q=0 still excludes.
+    expect(resolveLocale("de;q=0, fr;q=0.5")).toBe("fr");
+  });
+
   it("gives an explicit saved preference priority over browser negotiation", () => {
     expect(resolveLocale("de-DE", "it-IT")).toBe("it");
     expect(resolveLocale("ar-SA", "zh-Hant")).toBe("zh-TW");
@@ -386,6 +399,14 @@ describe("legal content and safe fallback", () => {
     expect(JSON.stringify(getPrivacyContent("zh-CN"))).not.toBe(
       JSON.stringify(getPrivacyContent("zh-TW")),
     );
+  });
+
+  it("pins the terms last-updated date in every supported catalog", () => {
+    // Bumping LAST_UPDATED in lib/terms.ts must update every locale copy;
+    // unlike the privacy date, no test pinned the terms date before.
+    for (const locale of SUPPORTED_LOCALES) {
+      expect(getTermsContent(locale).lastUpdated, locale).toBe("2026-06-15");
+    }
   });
 
   it("provides complete legal content without English fallback aliases", () => {

@@ -5,7 +5,6 @@ import {
   assessNetworkProxyHints,
   assessProxyRisk,
   createProxyHintAssessment,
-  detectConnectionType,
   mergeProxyHintAssessments,
   type BrowserDeviceHints,
   type LocalProxyHintIpData,
@@ -20,36 +19,36 @@ const baseSignals = {
   hosting: false,
 };
 
-describe("detectConnectionType", () => {
+describe("assessConnectionType connectionType", () => {
   it("prioritizes hosting over keyword matches", () => {
     expect(
-      detectConnectionType({ ...baseSignals, hosting: true, isp: "Deutsche Glasfaser" }),
+      assessConnectionType({ ...baseSignals, hosting: true, isp: "Deutsche Glasfaser" }).connectionType,
     ).toBe("datacenter");
   });
 
   it("maps proxy types to dedicated codes", () => {
-    expect(detectConnectionType({ ...baseSignals, proxy: true, proxyType: "tor" })).toBe("tor");
-    expect(detectConnectionType({ ...baseSignals, proxy: true, proxyType: "vpn" })).toBe("vpn");
-    expect(detectConnectionType({ ...baseSignals, proxy: true, proxyType: "hosting-proxy" })).toBe("proxy");
-    expect(detectConnectionType({ ...baseSignals, proxy: true })).toBe("proxy");
+    expect(assessConnectionType({ ...baseSignals, proxy: true, proxyType: "tor" }).connectionType).toBe("tor");
+    expect(assessConnectionType({ ...baseSignals, proxy: true, proxyType: "vpn" }).connectionType).toBe("vpn");
+    expect(assessConnectionType({ ...baseSignals, proxy: true, proxyType: "hosting-proxy" }).connectionType).toBe("proxy");
+    expect(assessConnectionType({ ...baseSignals, proxy: true }).connectionType).toBe("proxy");
   });
 
   it("detects mobile before access-technology keywords", () => {
-    expect(detectConnectionType({ ...baseSignals, mobile: true, isp: "Vodafone Kabel" })).toBe("mobile");
+    expect(assessConnectionType({ ...baseSignals, mobile: true, isp: "Vodafone Kabel" }).connectionType).toBe("mobile");
   });
 
   it("detects access technologies from provider keywords", () => {
-    expect(detectConnectionType({ ...baseSignals, isp: "SpaceX Starlink" })).toBe("starlink");
-    expect(detectConnectionType({ ...baseSignals, isp: "ViaSat Inc." })).toBe("satellite");
-    expect(detectConnectionType({ ...baseSignals, isp: "Deutsche Glasfaser GmbH" })).toBe("fiber");
-    expect(detectConnectionType({ ...baseSignals, org: "Comcast Cable Communications" })).toBe("cable");
-    expect(detectConnectionType({ ...baseSignals, isp: "Regional WiMAX Provider" })).toBe("fixed_wireless");
-    expect(detectConnectionType({ ...baseSignals, isp: "Telekom VDSL" })).toBe("dsl");
-    expect(detectConnectionType({ ...baseSignals, org: "Acme MPLS Networks" })).toBe("business");
+    expect(assessConnectionType({ ...baseSignals, isp: "SpaceX Starlink" }).connectionType).toBe("starlink");
+    expect(assessConnectionType({ ...baseSignals, isp: "ViaSat Inc." }).connectionType).toBe("satellite");
+    expect(assessConnectionType({ ...baseSignals, isp: "Deutsche Glasfaser GmbH" }).connectionType).toBe("fiber");
+    expect(assessConnectionType({ ...baseSignals, org: "Comcast Cable Communications" }).connectionType).toBe("cable");
+    expect(assessConnectionType({ ...baseSignals, isp: "Regional WiMAX Provider" }).connectionType).toBe("fixed_wireless");
+    expect(assessConnectionType({ ...baseSignals, isp: "Telekom VDSL" }).connectionType).toBe("dsl");
+    expect(assessConnectionType({ ...baseSignals, org: "Acme MPLS Networks" }).connectionType).toBe("business");
   });
 
   it("falls back to fixed for unrecognized providers", () => {
-    expect(detectConnectionType({ ...baseSignals, isp: "Some Local Provider" })).toBe("fixed");
+    expect(assessConnectionType({ ...baseSignals, isp: "Some Local Provider" }).connectionType).toBe("fixed");
   });
 });
 
@@ -89,7 +88,7 @@ describe("assessConnectionType", () => {
 
   it("detects cable from PTR labels", () => {
     expect(
-      detectConnectionType({ ...baseSignals, reverse: "ip-1-2-3-4.pool.kabel.example.net" }),
+      assessConnectionType({ ...baseSignals, reverse: "ip-1-2-3-4.pool.kabel.example.net" }).connectionType,
     ).toBe("cable");
 
     const comcast = assessConnectionType({
@@ -114,7 +113,7 @@ describe("assessConnectionType", () => {
       confidence: "high",
       evidence: ["name-fiber"],
     });
-    expect(detectConnectionType({ ...baseSignals, isp: "Telekom VDSL" })).toBe("dsl");
+    expect(assessConnectionType({ ...baseSignals, isp: "Telekom VDSL" }).connectionType).toBe("dsl");
     expect(assessConnectionType({ ...baseSignals, isp: "Some Local Provider" })).toMatchObject({
       connectionType: "fixed",
       confidence: "low",
@@ -123,15 +122,15 @@ describe("assessConnectionType", () => {
 
   it("does not infer a medium from a mixed operator brand", () => {
     for (const isp of ["Vodafone GmbH", "Comcast", "AT&T Services", "BT", "Telefonica", "Verizon"]) {
-      expect(detectConnectionType({ ...baseSignals, isp })).toBe("fixed");
+      expect(assessConnectionType({ ...baseSignals, isp }).connectionType).toBe("fixed");
     }
   });
 
   it("matches tokens on word and label boundaries only", () => {
-    expect(detectConnectionType({ ...baseSignals, isp: "Media Company" })).toBe("fixed");
-    expect(detectConnectionType({ ...baseSignals, reverse: "host.nocable.example.net" })).toBe("fixed");
-    expect(detectConnectionType({ ...baseSignals, reverse: "fiberoptic-host.example.net" })).toBe("fixed");
-    expect(detectConnectionType({ ...baseSignals, reverse: "vdsl2-1-2-3-4.example.net" })).toBe("dsl");
+    expect(assessConnectionType({ ...baseSignals, isp: "Media Company" }).connectionType).toBe("fixed");
+    expect(assessConnectionType({ ...baseSignals, reverse: "host.nocable.example.net" }).connectionType).toBe("fixed");
+    expect(assessConnectionType({ ...baseSignals, reverse: "fiberoptic-host.example.net" }).connectionType).toBe("fixed");
+    expect(assessConnectionType({ ...baseSignals, reverse: "vdsl2-1-2-3-4.example.net" }).connectionType).toBe("dsl");
   });
 
   it("lowers confidence and records both codes when strong tokens disagree", () => {
@@ -154,14 +153,14 @@ describe("assessConnectionType", () => {
     expect(
       assessConnectionType({ ...baseSignals, isp: "Example Telecom", asname: "EXAMPLE-MOBILE-AS" }),
     ).toMatchObject({ connectionType: "mobile", evidence: ["name-mobile"] });
-    expect(detectConnectionType({ ...baseSignals, isp: "T-Mobile US" })).toBe("fixed");
+    expect(assessConnectionType({ ...baseSignals, isp: "T-Mobile US" }).connectionType).toBe("fixed");
     expect(
       assessConnectionType({ ...baseSignals, reverse: "1-2-3-4.lte.ftth.example.net" }),
     ).toMatchObject({ connectionType: "fiber", confidence: "medium" });
   });
 
   it("treats FTTC as DSL and CGNAT as no medium", () => {
-    expect(detectConnectionType({ ...baseSignals, reverse: "fttc-1-2-3-4.example.net" })).toBe("dsl");
+    expect(assessConnectionType({ ...baseSignals, reverse: "fttc-1-2-3-4.example.net" }).connectionType).toBe("dsl");
     expect(assessConnectionType({ ...baseSignals, reverse: "cgnat-1-2-3-4.example.net" })).toMatchObject({
       connectionType: "fixed",
       confidence: "low",
