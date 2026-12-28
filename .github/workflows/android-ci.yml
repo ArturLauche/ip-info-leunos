@@ -23,7 +23,7 @@ concurrency:
 jobs:
   build:
     name: Build, test, lint, and inspect APK
-    runs-on: ubuntu-latest
+    runs-on: luxor-ubuntu-medium-4c-8g
     timeout-minutes: 40
     steps:
       - name: Check out source
@@ -114,7 +114,7 @@ jobs:
 
   release-dry-run:
     name: Signed release and update-contract dry run
-    runs-on: ubuntu-latest
+    runs-on: luxor-ubuntu-medium-4c-8g
     timeout-minutes: 40
     permissions:
       contents: read
@@ -264,7 +264,7 @@ jobs:
 
   instrumented:
     name: Instrumented tests (API ${{ matrix.api-level }})
-    runs-on: ubuntu-latest
+    runs-on: luxor-ubuntu-medium-4c-8g
     timeout-minutes: 45
     strategy:
       fail-fast: false
