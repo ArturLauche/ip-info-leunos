@@ -134,10 +134,12 @@ export async function GET(request: Request) {
   }
 
   let hostname: string;
+  let addresses: string[];
 
   try {
     const target = await assertPublicTarget(parsedQuery.data.target);
     hostname = target.hostname;
+    addresses = target.addresses;
   } catch (error) {
     if (error instanceof TargetValidationError) {
       return apiError(error.code, error.message, error.status, error.details);
@@ -155,10 +157,23 @@ export async function GET(request: Request) {
     return apiOk(cachedPayload);
   }
 
-  return apiOk(await dnsFlights.run(hostname, () => resolveDnsPayload(hostname)));
+  return apiOk(
+    await dnsFlights.run(hostname, () => resolveDnsPayload(hostname, addresses)),
+  );
 }
 
-async function resolveDnsPayload(hostname: string): Promise<unknown> {
+async function resolveDnsPayload(
+  hostname: string,
+  addresses: string[],
+): Promise<unknown> {
+  // The address set validated by assertPublicTarget, displayed as-is instead
+  // of re-resolving: the payload only ever shows addresses that passed the
+  // public-target check.
+  const payloadAddresses = addresses.map((address) => ({
+    address,
+    family: net.isIP(address),
+  }));
+
   // IP targets only support reverse (PTR) lookups.
   if (isIpAddress(hostname)) {
     const ptrResult = await resolvePtr(hostname);
@@ -180,7 +195,7 @@ async function resolveDnsPayload(hostname: string): Promise<unknown> {
         : [];
     const payload = {
       target: hostname,
-      addresses: [{ address: hostname, family: net.isIP(hostname) }],
+      addresses: payloadAddresses,
       records: ptrResult.records,
       lookupError: null,
       lookupErrorCode: null,
@@ -192,24 +207,11 @@ async function resolveDnsPayload(hostname: string): Promise<unknown> {
     return payload;
   }
 
-  const [lookupResult, recordsByType] = await Promise.all([
-    raceResolveTimeout(dns.lookup(hostname, { all: true })).then(
-      (value) => ({ ok: true as const, value }),
-      (error) => ({
-        ok: false as const,
-        error: error as NodeJS.ErrnoException,
-      }),
-    ),
-    Promise.all(RECORD_TYPES.map((type) => resolveByType(hostname, type))),
-  ]);
+  const recordsByType = await Promise.all(
+    RECORD_TYPES.map((type) => resolveByType(hostname, type)),
+  );
 
   const records = recordsByType.flatMap((entry) => entry.records);
-  const addresses = lookupResult.ok ? lookupResult.value : [];
-
-  const lookupError = lookupResult.ok
-    ? null
-    : lookupResult.error.code || lookupResult.error.message;
-  const lookupErrorCode = lookupError ? dnsLookupErrorCode(lookupError) : null;
   const recordErrors = recordsByType
     // A type without records (ENODATA/ENOTFOUND) is normal, not noteworthy.
     .filter(
@@ -223,13 +225,15 @@ async function resolveDnsPayload(hostname: string): Promise<unknown> {
     }));
   const payload = {
     target: hostname,
-    addresses,
+    addresses: payloadAddresses,
     records,
-    lookupError,
-    lookupErrorCode,
+    // Hostname resolution already succeeded inside assertPublicTarget; a
+    // failure there answers 400 network_error before this payload is built.
+    lookupError: null,
+    lookupErrorCode: null,
     recordErrors,
   };
-  if (isCacheableDnsResult(lookupError, recordErrors)) {
+  if (isCacheableDnsResult(null, recordErrors)) {
     dnsCache.set(hostname, payload);
   }
   return payload;
