@@ -27,6 +27,7 @@ export function AppSidebar({ active }: AppSidebarProps) {
       <div className="flex min-h-18 items-center px-5 py-3">
         <Link
           href="/"
+          prefetch={false}
           className="flex items-center gap-2.5 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
         >
           <BrandMark />

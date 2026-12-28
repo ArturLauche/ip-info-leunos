@@ -80,6 +80,7 @@ function NavGroupList({
           <Link
             key={item.key}
             href={item.href}
+            prefetch={false}
             ref={(node) => setItemRef(item.key, node)}
             onNavigate={onNavigate}
             aria-current={isActive ? "page" : undefined}
