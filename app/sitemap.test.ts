@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { canonicalUrl, siteConfig } from "@/lib/seo";
+import robots from "./robots";
 import sitemap from "./sitemap";
 import { execFileSync } from "node:child_process";
 
@@ -38,6 +39,18 @@ describe("sitemap", () => {
     const urls = entries.map((entry) => entry.url);
 
     expect(new Set(urls).size).toBe(urls.length);
+  });
+
+  it("keeps detail and API paths out of the sitemap and limits crawling of them", () => {
+    const blockedPrefixes = ["/api/", "/asn/"];
+    expect(robots()).toEqual({
+      rules: { userAgent: "*", allow: "/", disallow: blockedPrefixes },
+      sitemap: canonicalUrl("/sitemap.xml"),
+    });
+    for (const { url } of entries) {
+      const path = new URL(url).pathname;
+      expect(blockedPrefixes.some((prefix) => path.startsWith(prefix))).toBe(false);
+    }
   });
 
   it("carries a tracked modification date per entry, or none at all", () => {

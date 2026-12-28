@@ -5,10 +5,9 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: '*',
-      // API responses are no-store JSON: crawlable but wasteful and never
-      // indexable content. Keep crawlers on the tool pages.
       allow: '/',
-      disallow: '/api/',
+      // The trailing slash keeps the /asn tool page crawlable.
+      disallow: ['/api/', '/asn/'],
     },
     sitemap: `${siteConfig.url}/sitemap.xml`,
   }
