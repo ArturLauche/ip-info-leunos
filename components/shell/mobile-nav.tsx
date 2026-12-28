@@ -50,6 +50,7 @@ export function MobileNav({ active }: MobileNavProps) {
     <nav aria-label={toolT.sidebarLabel} className="app-mobile-nav sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b border-border bg-background px-4 lg:hidden">
       <Link
         href="/"
+        prefetch={false}
         aria-label={siteConfig.name}
         className="flex min-h-[44px] min-w-0 min-[241px]:min-w-[44px] items-center gap-2.5 rounded-md outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/60"
       >
