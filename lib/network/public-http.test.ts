@@ -1,7 +1,7 @@
 import dns from "node:dns/promises";
 import http from "node:http";
 import https from "node:https";
-import { EventEmitter } from "node:events";
+import { EventEmitter, getEventListeners } from "node:events";
 import { PassThrough } from "node:stream";
 import { gzipSync } from "node:zlib";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -107,6 +107,62 @@ describe("public HTTP transport", () => {
     mockTransport([message]);
     await expect(fetchPublicUrl("http://1.1.1.1", { maxContentLengthBytes: 100 })).rejects.toMatchObject({ code: "target_blocked", status: 413 });
     expect(message.destroyed).toBe(true);
+  });
+
+  it("resolves with headers only past the declared-length cap in headers-only mode", async () => {
+    const message = reply(200, { "content-length": "2000000", "cf-ray": "abc-FRA" });
+    mockTransport([message]);
+    const response = await fetchPublicUrl("http://1.1.1.1", {
+      headersOnly: true,
+      maxContentLengthBytes: 1_000_000,
+    });
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-length")).toBe("2000000");
+    expect(response.headers.get("cf-ray")).toBe("abc-FRA");
+    expect(response.body).toBeNull();
+    expect(message.destroyed).toBe(true);
+    expect(message.listenerCount("data")).toBe(0);
+  });
+
+  it("follows public redirects in headers-only mode without reading any body", async () => {
+    const first = reply(302, { location: "/next", "content-length": "2000000" });
+    const second = reply(200, { "content-length": "2000000" });
+    const { spy } = mockTransport([first, second]);
+    const response = await fetchPublicUrl("http://1.1.1.1", {
+      headersOnly: true,
+      maxContentLengthBytes: 1_000_000,
+    });
+    expect(response.status).toBe(200);
+    expect(spy).toHaveBeenCalledTimes(2);
+    expect(first.destroyed).toBe(true);
+    expect(second.destroyed).toBe(true);
+  });
+
+  it("revalidates every redirect hop in headers-only mode", async () => {
+    const first = reply(302, { location: "http://127.0.0.1/secret", "content-length": "2000000" });
+    const { spy } = mockTransport([first]);
+    await expect(
+      fetchPublicUrl("http://1.1.1.1", { headersOnly: true, maxContentLengthBytes: 1_000_000 }),
+    ).rejects.toMatchObject({ code: "target_blocked", status: 403 });
+    expect(first.destroyed).toBe(true);
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+
+  it("clears the deadline and abort listener on the headers-only path", async () => {
+    vi.useFakeTimers();
+    const message = reply(200, { "content-length": "2000000" });
+    mockTransport([message]);
+    const controller = new AbortController();
+    const response = await fetchPublicUrl("http://1.1.1.1", {
+      headersOnly: true,
+      maxContentLengthBytes: 1_000_000,
+      signal: controller.signal,
+    });
+    expect(response.status).toBe(200);
+    expect(response.body).toBeNull();
+    expect(message.destroyed).toBe(true);
+    expect(getEventListeners(controller.signal, "abort")).toHaveLength(0);
+    expect(vi.getTimerCount()).toBe(0);
   });
 
   it.each<Record<string, string>>([{}, { "content-length": "1" }])("counts actual body bytes regardless of declared length: %j", async (headers) => {
