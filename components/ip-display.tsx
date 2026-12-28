@@ -23,6 +23,7 @@ import { formatTemplate } from "@/lib/format";
 import {
   discoverClientIp,
   resolveDisplayIps,
+  shouldDiscoverClientIpv6,
   type ClientIpDiscoveryResult,
   type LocalIpCheck,
 } from "@/lib/client-ip-discovery";
@@ -326,7 +327,10 @@ function IpDisplayContent({
   const [retryNonce, setRetryNonce] = useState(0);
   const [clientIpv6, setClientIpv6] = useState<ClientIpDiscoveryResult | null>(null);
   const [clientIpv4, setClientIpv4] = useState<ClientIpDiscoveryResult | null>(null);
-  const [ipv6Loading, setIpv6Loading] = useState(false);
+  // Starts true so that when the /api/ip data arrives without an IPv6 address
+  // the row keeps its skeleton instead of flashing "not available" for one
+  // frame before the gated discovery below starts.
+  const [ipv6Loading, setIpv6Loading] = useState(true);
   const [localProxyHints, setLocalProxyHints] = useState<ProxyHintAssessment | null>(null);
   const [visitorBrowser, setVisitorBrowser] = useState<DetectedBrowserInfo | null>(null);
   const [fingerprint, setFingerprint] = useState<string | null>(null);
@@ -386,17 +390,41 @@ function IpDisplayContent({
     return () => controller.abort();
   }, [targetIp, locale, retryNonce]);
 
+  // Mount-scoped guard for the IPv6 discovery: the effect below re-runs when
+  // the /api/ip data changes (locale switch, retry), but the third-party
+  // request fires at most once per mount and is aborted only on unmount or
+  // when the view switches to an explicit target.
+  const ipv6DiscoveryRef = useRef<{ started: boolean; controller: AbortController | null }>({
+    started: false,
+    controller: null,
+  });
+
+  useEffect(() => {
+    const discovery = ipv6DiscoveryRef.current;
+    // Aborting on unmount stops third-party requests after navigation.
+    return () => discovery.controller?.abort();
+  }, []);
+
   useEffect(() => {
     if (targetIp) {
       // The IPv6 discovery belongs to the visitor view only; clear its state
       // so it cannot stay pending if the same component later shows a target.
+      ipv6DiscoveryRef.current.controller?.abort();
+      ipv6DiscoveryRef.current.controller = null;
       setIpv6Loading(false);
       setClientIpv6(null);
       return;
     }
 
-    // Aborting on unmount stops third-party requests after navigation.
+    // Wait for the /api/ip answer: when it already contains an IPv6 address,
+    // resolveDisplayIps() discards the discovery result, so the third-party
+    // request would be pure waste.
+    if (loading || error || !data) return;
+    if (ipv6DiscoveryRef.current.started || !shouldDiscoverClientIpv6(data)) return;
+
+    ipv6DiscoveryRef.current.started = true;
     const controller = new AbortController();
+    ipv6DiscoveryRef.current.controller = controller;
     setIpv6Loading(true);
     setClientIpv6(null);
 
@@ -405,9 +433,7 @@ function IpDisplayContent({
       setClientIpv6(result);
       setIpv6Loading(false);
     });
-
-    return () => controller.abort();
-  }, [targetIp]);
+  }, [data, error, loading, targetIp]);
 
   useEffect(() => {
     if (targetIp || loading || error || !data) return;
