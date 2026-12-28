@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { clearRateLimitBucketsForTests } from "@/lib/api/rate-limit";
 import { GET } from "./route";
 
 const originalIpinfoToken = process.env.IPINFO_TOKEN;
@@ -16,6 +17,11 @@ function invoke(asn = "AS8881", query = "") {
   return GET(new Request(`http://localhost/api/asn/${asn}${query}`), {
     params: Promise.resolve({ asn }),
   });
+}
+
+function expectNoSharedCache(response: Response) {
+  expect(response.headers.get("cache-control")).toBe("no-store");
+  expect(response.headers.get("vercel-cdn-cache-control")).toBeNull();
 }
 
 function ripeStatPayload(url: string) {
@@ -48,6 +54,7 @@ function peeringDbPayload(asn: number) {
 }
 
 afterEach(() => {
+  clearRateLimitBucketsForTests();
   if (originalIpinfoToken === undefined) {
     delete process.env.IPINFO_TOKEN;
   } else {
@@ -132,6 +139,11 @@ describe("ASN API route", () => {
     const body = await response.json();
 
     expect(response.status).toBe(200);
+    expect(response.headers.get("vercel-cdn-cache-control")).toBe(
+      "public, s-maxage=3600, stale-while-revalidate=86400",
+    );
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(response.headers.get("x-robots-tag")).toBe("noindex");
     expect(body).toMatchObject({
       ok: true,
       data: {
@@ -158,6 +170,13 @@ describe("ASN API route", () => {
     expect(JSON.stringify(body)).not.toContain("secret-token");
     expect(JSON.stringify(body)).not.toContain("private@example.net");
     expect(body.data.sourceDiagnostics).toBeUndefined();
+
+    for (const flag of ["?source-info=1", "?sourceInfo"]) {
+      const debug = await invoke("AS8881", flag);
+      expect(debug.status).toBe(200);
+      expectNoSharedCache(debug);
+      expect((await debug.json()).data.sourceDiagnostics).toHaveLength(3);
+    }
   });
 
   it("skips IPinfo when no token is configured", async () => {
@@ -187,6 +206,7 @@ describe("ASN API route", () => {
     const body = await response.json();
 
     expect(response.status).toBe(200);
+    expect(response.headers.get("vercel-cdn-cache-control")).toContain("s-maxage=3600");
     expect(fetchMock).toHaveBeenCalledTimes(4);
     expect(fetchMock).toHaveBeenCalledWith(
       "https://www.peeringdb.com/api/net?asn=8882&depth=2",
@@ -235,6 +255,7 @@ describe("ASN API route", () => {
     const body = await response.json();
 
     expect(response.status).toBe(200);
+    expectNoSharedCache(response);
     expect(body).toMatchObject({
       ok: true,
       data: {
@@ -310,19 +331,22 @@ describe("ASN API route", () => {
     });
     vi.stubGlobal("fetch", fetchMock);
 
-    const responsePromise = invoke("AS64520", "?source-info=1");
+    const responsePromise = invoke("AS64520");
+    const debugPromise = invoke("AS64520", "?source-info=1");
     await vi.advanceTimersByTimeAsync(2_000);
     const response = await responsePromise;
     const body = await response.json();
 
     expect(response.status).toBe(200);
+    expectNoSharedCache(response);
     expect(body.data).toMatchObject({
       // The RIPEstat overview (holder name) survived the deadline.
       name: "RIPE Holder",
       sources: { peeringdb: "available", ripestat: "unavailable" },
     });
     // Overview and prefixes survived instead of the whole source failing.
-    expect(body.data.sourceDiagnostics).toEqual(
+    const debugBody = await (await debugPromise).json();
+    expect(debugBody.data.sourceDiagnostics).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ source: "ripestat", status: "unavailable", cache: "miss" }),
       ]),
@@ -405,6 +429,7 @@ describe("ASN API route", () => {
     const body = await response.json();
 
     expect(response.status).toBe(502);
+    expectNoSharedCache(response);
     expect(body).toMatchObject({
       ok: false,
       error: {
@@ -532,6 +557,12 @@ describe("ASN API route", () => {
       ]),
     );
 
+    const publicResponsePromise = invoke("AS64513");
+    await vi.runAllTimersAsync();
+    const publicResponse = await publicResponsePromise;
+    expect(publicResponse.status).toBe(200);
+    expectNoSharedCache(publicResponse);
+
     vi.setSystemTime(new Date("2026-01-01T00:05:01.000Z"));
     // A permanent status avoids another backoff wait here; this phase only
     // verifies that data older than the stale window is not served.
@@ -545,9 +576,49 @@ describe("ASN API route", () => {
     const body = await response.json();
 
     expect(response.status).toBe(400);
+    expectNoSharedCache(response);
     expect(body).toMatchObject({
       ok: false,
       error: { code: "bad_request" },
     });
   });
+
+  it("keeps rate-limit responses out of the shared cache", async () => {
+    for (let count = 0; count < 30; count++) {
+      expect((await invoke("not-an-asn")).status).toBe(400);
+    }
+
+    const response = await invoke("not-an-asn");
+    expect(response.status).toBe(429);
+    expectNoSharedCache(response);
+  });
+
+  it.each([
+    {
+      asn: 64523,
+      provider: "RIPEstat",
+      endpoint: "stat.ripe.net/data/asn-neighbours",
+      payload: { status: "error", data: {} },
+    },
+    {
+      asn: 64524,
+      provider: "PeeringDB",
+      endpoint: "www.peeringdb.com",
+      payload: { error: "temporarily unavailable" },
+    },
+  ])(
+    "does not cache partial profiles when $provider sends a failure as HTTP 200",
+    async ({ asn, endpoint, payload }) => {
+      delete process.env.IPINFO_TOKEN;
+      vi.stubGlobal("fetch", vi.fn(async (url: string) => {
+        if (url.includes(endpoint)) return jsonResponse(payload);
+        return jsonResponse(ripeStatPayload(url) ?? peeringDbPayload(asn));
+      }));
+
+      const response = await invoke(`AS${asn}`);
+      expect(response.status).toBe(200);
+      expect((await response.json()).data.found).toBe(true);
+      expectNoSharedCache(response);
+    },
+  );
 });

@@ -42,6 +42,7 @@ const RIPESTAT_PARTIAL_DEADLINE_MS = AGGREGATION_DEADLINE_MS - 250;
 const PROVIDER_CACHE_FRESH_MS = 60_000;
 const PROVIDER_CACHE_STALE_MS = 5 * 60_000;
 const PROVIDER_CACHE_MAX_ENTRIES = 256;
+const PUBLIC_ASN_CACHE_CONTROL = "public, s-maxage=3600, stale-while-revalidate=86400";
 
 const asnParamSchema = z.object({
   asn: z
@@ -65,6 +66,22 @@ const asnParamSchema = z.object({
     }),
 });
 
+// Check the fields each RIPEstat endpoint supplies without walking its lists.
+// The normalizer can still use partial payloads for the current response.
+const ripeStatCacheEnvelope = z.object({ status: z.literal("ok").optional() });
+const ripeStatCacheSchemas = {
+  overview: ripeStatCacheEnvelope.extend({
+    data: z.object({ holder: z.string().nullable() }),
+  }),
+  prefixes: ripeStatCacheEnvelope.extend({
+    data: z.object({ prefixes: z.custom(Array.isArray) }),
+  }),
+  neighbours: ripeStatCacheEnvelope.extend({
+    data: z.object({ neighbours: z.custom(Array.isArray) }),
+  }),
+};
+const emptyPeeringDbResponse = z.object({ data: z.tuple([]) });
+
 type ProviderErrorKind =
   | "timeout"
   | "network"
@@ -87,6 +104,7 @@ type ProviderResult<TData, TStatus extends SourceStatus = SourceStatus> = {
   status: TStatus;
   data: TData | null;
   warnings: AsnWarningDetail[];
+  incomplete?: boolean;
 };
 
 type TimedProviderResult<
@@ -178,6 +196,23 @@ export async function GET(request: Request, context: RouteContext) {
 
   if (includeDiagnostics) {
     profile.sourceDiagnostics = sourceDiagnostics;
+  }
+
+  // Only public, complete profiles go to Vercel's CDN. The standard
+  // no-store header still applies to clients and downstream caches.
+  if (
+    !includeDiagnostics &&
+    profile.found &&
+    (sources.ipinfo === "available" || sources.ipinfo === "not_configured") &&
+    sources.peeringdb !== "error" &&
+    !peeringDbResult.incomplete &&
+    sources.ripestat === "available" &&
+    !ripeStatResult.incomplete &&
+    sourceDiagnostics.every(({ cache }) => cache !== "stale")
+  ) {
+    return apiOk(profile, {
+      headers: { "Vercel-CDN-Cache-Control": PUBLIC_ASN_CACHE_CONTROL },
+    });
   }
 
   return apiOk(profile);
@@ -306,11 +341,11 @@ async function fetchRipeStatAsn(
   normalized: NormalizedAsn,
   signal: AbortSignal,
 ): Promise<RipeStatProviderResult> {
-  const endpoints = {
-    overview: `https://stat.ripe.net/data/as-overview/data.json?resource=${normalized.asn}`,
-    prefixes: `https://stat.ripe.net/data/announced-prefixes/data.json?resource=${normalized.asn}`,
-    neighbours: `https://stat.ripe.net/data/asn-neighbours/data.json?resource=${normalized.asn}`,
-  };
+  const endpoints = [
+    ["overview", `https://stat.ripe.net/data/as-overview/data.json?resource=${normalized.asn}`],
+    ["prefixes", `https://stat.ripe.net/data/announced-prefixes/data.json?resource=${normalized.asn}`],
+    ["neighbours", `https://stat.ripe.net/data/asn-neighbours/data.json?resource=${normalized.asn}`],
+  ] as const;
 
   const endpointController = new AbortController();
   const endpointTimer = setTimeout(
@@ -320,7 +355,7 @@ async function fetchRipeStatAsn(
   endpointTimer.unref?.();
   const endpointSignal = AbortSignal.any([signal, endpointController.signal]);
   const entries = await Promise.allSettled(
-    Object.entries(endpoints).map(async ([key, url]) => {
+    endpoints.map(async ([key, url]) => {
       // Raced against the endpoint deadline as well, so a transport that does
       // not honor the abort can never hold back the endpoints that answered.
       const { response, json } = await Promise.race([
@@ -349,11 +384,13 @@ async function fetchRipeStatAsn(
 
   const payload: Parameters<typeof normalizeRipeStatPayload>[0] = {};
   const warnings: AsnWarningDetail[] = [];
+  let incomplete = false;
 
   for (const entry of entries) {
     if (entry.status === "fulfilled") {
       const [key, value] = entry.value;
-      payload[key as keyof typeof payload] = value;
+      payload[key] = value;
+      incomplete ||= !ripeStatCacheSchemas[key].safeParse(value).success;
     } else {
       warnings.push(providerWarning("RIPEstat", entry.reason));
     }
@@ -381,11 +418,12 @@ async function fetchRipeStatAsn(
 
   return {
     status:
-      successfulRequests === Object.keys(endpoints).length
+      successfulRequests === endpoints.length
         ? "available"
         : "unavailable",
     data,
     warnings,
+    incomplete,
   };
 }
 
@@ -433,6 +471,7 @@ async function fetchPeeringDbAsn(
         status: "unavailable",
         data: null,
         warnings: [{ code: "peeringdb_no_profile" }],
+        incomplete: !emptyPeeringDbResponse.safeParse(json).success,
       };
     }
 
